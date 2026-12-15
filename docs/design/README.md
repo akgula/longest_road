@@ -1,0 +1,79 @@
+# Longest Road: agreed designs
+
+The designs the product owner has agreed for Longest Road. Build UI to these. If something here turns out wrong or impossible while building, raise it in the PR instead of improvising.
+
+Vocabulary follows `GLOSSARY.md`. Components are official shadcn/ui (ui.shadcn.com, `base-nova` style on Base UI, in `src/components/ui/`) unless a section says otherwise. Add missing ones with `pnpm dlx shadcn@latest add <name>`, and don't overwrite existing ones.
+
+## How design works in this project
+
+Design ticket #11 agreed only the **frame** every screen sits in: the [look](#look), the [app shell](#p1--app-shell-and-navigation) and the [Group switcher](#p2--group-switcher). Every other screen is designed **inside its own ticket, before any UI code is written**:
+
+1. **Prototype.** The agent builds a throwaway prototype of the ticket's screens with fake data, inside the agreed frame, and runs it so the product owner can open it on their phone (e.g. `pnpm next dev -H 0.0.0.0` on the local network). Keep it in its own route folder (e.g. `src/app/prototype/`), apart from real app code.
+2. **Agree.** The agent proposes and asks the product owner **one question at a time**, with a recommended answer, about anything that changes what people see or how the app behaves. It decides small details itself (limits, wording, validation) and lists them. Nothing is built until the product owner agrees.
+3. **Flag shared pieces.** When something being designed will be reused by other tickets (e.g. a Player row or a Player picker), the agent says so explicitly, so the product owner knows they are setting a shared pattern.
+4. **Record.** The agent adds the agreed design to this folder: a section per screen in `docs/design/<ticket>-<slug>.md` (decisions, shadcn components, states, phone screenshots in `docs/design/img/`), any new shared pattern under [Shared patterns](#shared-patterns) below, and a link in [Screens](#screens).
+5. **Build.** The agent deletes the prototype and builds the real screens to the recorded design. A deviation found while building is raised in the PR.
+
+So UI tickets can't run unattended: each one starts with a session with the product owner.
+
+## Look
+
+- **Light theme only.** shadcn's neutral palette, with one accent.
+- **Accent: dark brick red**, `--primary: oklch(0.44 0.15 28)` in `src/styles/globals.css` (already set). It is used for the ＋ Record Game button, the active tab and primary buttons. Don't introduce other accent colours.
+- **Font: Geist** (`next/font`), shadcn's default radius and spacing.
+- **Mobile first**: designed for a phone held one-handed at the table. Single column, touch targets at least 44 px (`h-11`), nothing hover-only. It scales up to desktop.
+
+## Shared patterns
+
+### P1 · App shell and navigation
+
+Used by: every signed-in screen.
+
+<img src="img/shell.png" width="260" alt="App shell on a phone: Group switcher top left, avatar top right, bottom bar with Games, Leaderboard, a red plus button, Head-to-Head and Players">
+
+- **You are always inside a Group.** There are no screens "outside a Group", and the bottom bar is always shown when signed in.
+- **Top bar** (sticky, `border-b`): the [Group switcher](#p2--group-switcher) on the left, Clerk's `UserButton` (Profile, sign out) on the right, nothing else. There is no settings page or gear icon. Admin-only actions (e.g. sharing the Public Stats Page link, managing roles) live on the screens they affect.
+- **Bottom bar** (fixed, `border-t`, safe-area padding), in this order: `Games · Leaderboard · (＋) · Head-to-Head · Players`.
+  - Each tab is a lucide icon with a short label under it: `List`, `Trophy`, `Swords`, `Users`. The active tab is in `text-primary` with a bolder stroke, and the others are muted.
+  - **＋ Record Game** is a round primary `Button` in the centre, on every screen.
+  - **Games is the Group's home**: opening the app or signing in lands on the Games tab of the Group last visited.
+  - Head-to-Head is its own tab. If stats beyond v1 are ever added, this tab is where they would go, and it could be renamed then.
+- **Not an official shadcn component**: shadcn has no bottom navigation. It is composed from `Button` (`variant="ghost"` for tabs, `variant="default"` for ＋) rendering Next `Link`s in a fixed `<nav>`. Don't add a third-party bottom-navigation component (e.g. shadcn.io's, which is built on Ark UI).
+- **Desktop (≥ `md`)**: the bottom bar is hidden. Its four tabs move into the top bar as ghost `Button`s after the Group switcher, and ＋ becomes a "Record Game" button on the right before the `UserButton`. Content stays a centred column (`max-w-2xl`).
+- **Each screen** starts with its title as an `h1` (`text-2xl font-semibold`), under the top bar.
+
+### P2 · Group switcher
+
+Used by: every screen (top bar, left).
+
+<img src="img/group-switcher.png" width="260" alt="Group switcher drawer listing Your Groups with a check on the current one, a pencil icon to rename it, and a New Group button"> <img src="img/rename-group.png" width="260" alt="Rename Group drawer with a Name field, a red Save button and Cancel">
+
+- **Trigger**: the current Group's name with a `ChevronsUpDown` icon, as a ghost `Button`. Long names truncate with "…".
+- Tapping it opens a bottom **`Drawer`** titled "Your Groups", on desktop too. It has one row per Group (✓ on the current one, tap to switch) and a full-width outline **＋ New Group** button at the bottom.
+- For **Admins** (which includes the Owner), the current Group's row has a ✏️ icon button that opens **Rename Group**. Members who aren't Admins don't see it.
+- **New Group** and **Rename Group** open the same small bottom `Drawer`: a `Label` + `Input` "Name", a primary submit button ("Create Group" / "Save") and a ghost "Cancel". On success a `Sonner` toast confirms, and a new Group opens straight away on its (empty) Games tab.
+- **Group name**: required (trimmed; an empty name shows "Give the Group a name." under the field), at most 40 characters (the `Input` stops at the limit), duplicates allowed.
+
+### Behaviour that goes with the frame
+
+These came out of designing the frame. They are user stories 2a and 6a in spec #1, built by #12 unless noted.
+
+- The first time a person signs in, they get a **default Group named "Sunday Catan"** and are its Owner. Invitees get one too, with no special case.
+- **Accepting an Invite** lands the person on the Group they just joined (built by #5).
+- An **Admin** (which includes the Owner) can **rename** a Group.
+
+## Screens
+
+Each ticket links its screens here once its design step is done.
+
+| Ticket                          | Screens                                          | Design             |
+| ------------------------------- | ------------------------------------------------ | ------------------ |
+| #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players | _not designed yet_ |
+| #3 Leaderboard and Player stats | Leaderboard, Player stats                        | _not designed yet_ |
+| #4 Head-to-Head                 | Head-to-Head                                     | _not designed yet_ |
+| #5 Invites and Claims           | Invite a Guest, accept Invite                    | _not designed yet_ |
+| #7 Correcting Games             | Edit Game, delete confirmation                   | _not designed yet_ |
+| #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_ |
+| #9 Roles                        | Roles on the Players screen                      | _not designed yet_ |
+
+Sign-in, sign-up and Profile use Clerk's prebuilt components with Clerk's shadcn theme, and get no design of their own.
