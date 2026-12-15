@@ -1,3 +1,5 @@
+export const UNNAMED_PLAYER = "Unnamed player";
+
 export interface Profile {
   name: string;
   imageUrl: string;

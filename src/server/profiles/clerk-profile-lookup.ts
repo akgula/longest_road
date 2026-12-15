@@ -2,14 +2,19 @@ import "server-only";
 
 import { clerkClient, type User } from "@clerk/nextjs/server";
 
-import { type Profile, type ProfileLookup, withProfileCache } from "./profile-lookup";
+import {
+  type Profile,
+  type ProfileLookup,
+  UNNAMED_PLAYER,
+  withProfileCache,
+} from "./profile-lookup";
 
 const CLERK_USER_LIST_PAGE_LIMIT = 500;
 const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 function toProfile(user: User): Profile {
   return {
-    name: user.fullName ?? user.username ?? "Unnamed",
+    name: user.fullName ?? user.username ?? UNNAMED_PLAYER,
     imageUrl: user.imageUrl,
   };
 }

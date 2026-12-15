@@ -2,17 +2,19 @@ import { asc, eq } from "drizzle-orm";
 
 import { type Database } from "~/server/db/database";
 import { players } from "~/server/db/schema";
-import { type ProfileLookup } from "~/server/profiles/profile-lookup";
+import { isOwnerOf } from "~/server/domain/group";
+import {
+  type ProfileLookup,
+  UNNAMED_PLAYER,
+} from "~/server/profiles/profile-lookup";
 
-const UNKNOWN_PROFILE_NAME = "Unknown player";
-
-export type PlayerStanding = "owner" | "admin" | "member" | "guest";
+export type PlayerRole = "owner" | "admin" | "member" | "guest";
 
 export interface DisplayedPlayer {
   id: string;
   name: string;
   imageUrl: string | null;
-  role: PlayerStanding;
+  role: PlayerRole;
 }
 
 export async function listPlayersOf(
@@ -33,7 +35,7 @@ export async function listPlayersOf(
     if (row.userId === null || row.role === null) {
       return {
         id: row.id,
-        name: row.guestName ?? UNKNOWN_PROFILE_NAME,
+        name: row.guestName ?? UNNAMED_PLAYER,
         imageUrl: null,
         role: "guest",
       };
@@ -42,9 +44,9 @@ export async function listPlayersOf(
     const profile = profilesByUserId.get(row.userId);
     return {
       id: row.id,
-      name: profile?.name ?? row.guestName ?? UNKNOWN_PROFILE_NAME,
+      name: profile?.name ?? row.guestName ?? UNNAMED_PLAYER,
       imageUrl: profile?.imageUrl ?? null,
-      role: row.userId === group.ownerUserId ? "owner" : row.role,
+      role: isOwnerOf(group, row.userId) ? "owner" : row.role,
     };
   });
 }

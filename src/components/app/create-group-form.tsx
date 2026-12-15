@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { GROUP_NAME_MAX_LENGTH } from "~/lib/group-rules";
 import { api } from "~/trpc/react";
 
 export function CreateGroupForm() {
@@ -32,7 +33,7 @@ export function CreateGroupForm() {
         value={name}
         onChange={(event) => setName(event.target.value)}
         placeholder="Catan Sundays"
-        maxLength={60}
+        maxLength={GROUP_NAME_MAX_LENGTH}
         autoComplete="off"
         required
         className="h-12 text-base"

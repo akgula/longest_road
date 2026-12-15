@@ -2,10 +2,10 @@ import { TRPCError } from "@trpc/server";
 import { notFound } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
-import { type PlayerStanding } from "~/server/domain/player";
+import { type PlayerRole } from "~/server/domain/player";
 import { api } from "~/trpc/server";
 
-const STANDING_LABELS: Record<PlayerStanding, string> = {
+const ROLE_LABELS: Record<PlayerRole, string> = {
   owner: "Owner",
   admin: "Admin",
   member: "Member",
@@ -64,7 +64,7 @@ export default async function GroupPage({
                 {player.name}
               </span>
               <span className="shrink-0 text-sm text-muted-foreground">
-                {STANDING_LABELS[player.role]}
+                {ROLE_LABELS[player.role]}
               </span>
             </li>
           ))}

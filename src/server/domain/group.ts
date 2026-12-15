@@ -3,12 +3,17 @@ import { randomBytes } from "node:crypto";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
+import { GROUP_NAME_MAX_LENGTH } from "~/lib/group-rules";
 import { type Database } from "~/server/db/database";
 import { groups, players } from "~/server/db/schema";
 
 const PUBLIC_SLUG_BYTES = 16;
 
-export const groupName = z.string().trim().min(1).max(60);
+export const groupName = z.string().trim().min(1).max(GROUP_NAME_MAX_LENGTH);
+
+export function isOwnerOf(group: { ownerUserId: string }, userId: string) {
+  return group.ownerUserId === userId;
+}
 
 function generatePublicSlug() {
   return randomBytes(PUBLIC_SLUG_BYTES).toString("base64url");
@@ -45,9 +50,9 @@ export async function listGroupsOf(db: Database, userId: string) {
     .where(eq(players.userId, userId))
     .orderBy(asc(groups.name), asc(groups.createdAt));
 
-  return rows.map(({ id, name, ownerUserId }) => ({
-    id,
-    name,
-    isOwner: ownerUserId === userId,
+  return rows.map((group) => ({
+    id: group.id,
+    name: group.name,
+    isOwner: isOwnerOf(group, userId),
   }));
 }

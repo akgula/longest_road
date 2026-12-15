@@ -14,13 +14,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { type RouterOutputs } from "~/trpc/react";
 
-interface GroupSummary {
-  id: string;
-  name: string;
-}
-
-export function GroupSwitcher({ groups }: { groups: GroupSummary[] }) {
+export function GroupSwitcher({
+  groups,
+}: {
+  groups: RouterOutputs["group"]["listMine"];
+}) {
   const { groupId } = useParams<{ groupId?: string }>();
   const current = groups.find((group) => group.id === groupId);
 

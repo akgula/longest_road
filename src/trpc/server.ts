@@ -10,7 +10,7 @@ import { createQueryClient } from "./query-client";
 const getQueryClient = cache(createQueryClient);
 const caller = createCaller(cache(createTRPCContext));
 
-export const { trpc: api, HydrateClient } = createHydrationHelpers<AppRouter>(
+export const { trpc: api } = createHydrationHelpers<AppRouter>(
   caller,
   getQueryClient,
 );

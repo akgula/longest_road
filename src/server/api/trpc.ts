@@ -4,6 +4,7 @@ import superjson from "superjson";
 import { z, ZodError } from "zod";
 
 import { type Database } from "~/server/db/database";
+import { isOwnerOf } from "~/server/domain/group";
 import { groups, players } from "~/server/db/schema";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
@@ -59,7 +60,7 @@ export const memberProcedure = signedInProcedure
       ctx: {
         group: membership.group,
         player: membership.player,
-        isOwner: membership.group.ownerUserId === ctx.userId,
+        isOwner: isOwnerOf(membership.group, ctx.userId),
       },
     });
   });

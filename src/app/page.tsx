@@ -26,7 +26,7 @@ export default async function Home() {
           href="/sign-up"
           className={cn(buttonVariants({ variant: "outline" }), "h-12 text-base")}
         >
-          Create an account
+          Sign up
         </Link>
       </div>
     </main>
