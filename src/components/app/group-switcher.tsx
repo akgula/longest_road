@@ -30,7 +30,7 @@ export function GroupSwitcher({
         render={
           <Button
             variant="ghost"
-            className="h-11 min-w-0 max-w-[70vw] justify-start gap-2 px-2 text-base font-semibold sm:max-w-sm"
+            className="h-11 max-w-[70vw] min-w-0 justify-start gap-2 px-2 text-base font-semibold sm:max-w-sm"
           />
         }
       >

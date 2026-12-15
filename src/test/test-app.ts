@@ -5,7 +5,10 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 
 import { createCaller } from "~/server/api/root";
 import * as schema from "~/server/db/schema";
-import { type Profile, type ProfileLookup } from "~/server/profiles/profile-lookup";
+import {
+  type Profile,
+  type ProfileLookup,
+} from "~/server/profiles/profile-lookup";
 
 export interface TestApp {
   callerFor(userId: string): ReturnType<typeof createCaller>;
@@ -15,12 +18,14 @@ export interface TestApp {
 
 function stubProfileLookup(profiles: Record<string, Profile>): ProfileLookup {
   return {
-    async getProfiles(userIds) {
-      return new Map(
-        userIds.flatMap((userId) => {
-          const profile = profiles[userId];
-          return profile ? [[userId, profile] as const] : [];
-        }),
+    getProfiles(userIds) {
+      return Promise.resolve(
+        new Map(
+          userIds.flatMap((userId) => {
+            const profile = profiles[userId];
+            return profile ? [[userId, profile] as const] : [];
+          }),
+        ),
       );
     },
   };

@@ -14,7 +14,10 @@ export default async function AppLayout({
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center gap-2 px-3 sm:px-6">
           <GroupSwitcher groups={groups} />
           <div className="ml-auto flex size-11 shrink-0 items-center justify-center">
-            <UserButton userProfileMode="navigation" userProfileUrl="/profile" />
+            <UserButton
+              userProfileMode="navigation"
+              userProfileUrl="/profile"
+            />
           </div>
         </div>
       </header>

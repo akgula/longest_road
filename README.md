@@ -10,11 +10,11 @@ Next.js (App Router) + tRPC + Tailwind from create-t3-app, Clerk for identity on
 
 Each environment has its own Neon database branch. Until the app has its own domain, every environment uses the development instance of the Clerk application "Longest Road": Clerk production instances can't run on `*.vercel.app`.
 
-| Environment | Neon branch | Clerk instance |
-| --- | --- | --- |
-| Production (Vercel, from `main`) | `main` | Development |
-| Preview (Vercel, any other Git branch) | `preview/<git-branch>`, created from `main` by the Neon integration | Development |
-| Local (`.env`) | `dev` | Development |
+| Environment                            | Neon branch                                                         | Clerk instance |
+| -------------------------------------- | ------------------------------------------------------------------- | -------------- |
+| Production (Vercel, from `main`)       | `main`                                                              | Development    |
+| Preview (Vercel, any other Git branch) | `preview/<git-branch>`, created from `main` by the Neon integration | Development    |
+| Local (`.env`)                         | `dev`                                                               | Development    |
 
 ## Local development
 
@@ -32,6 +32,11 @@ After changing `src/server/db/schema.ts`, run `pnpm db:generate` to write a new 
 ## Tests
 
 `pnpm test` runs the scenario tests. They call the tRPC router server-side with a test context (a Clerk user id or none, plus a stubbed Profile lookup) against an in-memory Postgres (PGlite) migrated with the app's own Drizzle migrations. No database or Clerk account is needed. Start new scenarios from `createTestApp` in `src/test/test-app.ts`.
+
+## Linting and formatting
+
+- `pnpm lint` runs ESLint: Next.js's Core Web Vitals rules, typescript-eslint's type-checked recommended and stylistic rules, and a ban on `as` type assertions (`as const` is allowed). `pnpm lint:fix` fixes what it can.
+- `pnpm format` formats everything with Prettier, sorting Tailwind classes; `pnpm format:check` only reports.
 
 ## Deploying to Vercel
 

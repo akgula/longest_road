@@ -19,12 +19,18 @@ export default async function Home() {
         </p>
       </div>
       <div className="flex flex-col gap-3">
-        <Link href="/sign-in" className={cn(buttonVariants(), "h-12 text-base")}>
+        <Link
+          href="/sign-in"
+          className={cn(buttonVariants(), "h-12 text-base")}
+        >
           Sign in
         </Link>
         <Link
           href="/sign-up"
-          className={cn(buttonVariants({ variant: "outline" }), "h-12 text-base")}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-12 text-base",
+          )}
         >
           Sign up
         </Link>

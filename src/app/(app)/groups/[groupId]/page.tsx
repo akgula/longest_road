@@ -53,7 +53,10 @@ export default async function GroupPage({
         <h2 className="text-lg font-semibold">Players</h2>
         <ul className="flex flex-col divide-y rounded-xl border">
           {group.players.map((player) => (
-            <li key={player.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
+            <li
+              key={player.id}
+              className="flex min-h-14 items-center gap-3 px-4 py-2"
+            >
               <Avatar size="lg">
                 {player.imageUrl && (
                   <AvatarImage src={player.imageUrl} alt="" />

@@ -24,7 +24,11 @@ const clerkProfileSource: ProfileLookup = {
     const client = await clerkClient();
     const profiles = new Map<string, Profile>();
 
-    for (let start = 0; start < userIds.length; start += CLERK_USER_LIST_PAGE_LIMIT) {
+    for (
+      let start = 0;
+      start < userIds.length;
+      start += CLERK_USER_LIST_PAGE_LIMIT
+    ) {
       const batch = userIds.slice(start, start + CLERK_USER_LIST_PAGE_LIMIT);
       const { data } = await client.users.getUserListWithoutCount({
         userId: [...batch],
