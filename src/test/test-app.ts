@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 
 import { createCaller } from "~/server/api/root";
-import * as schema from "~/server/db/schema";
+import { databaseOptions } from "~/server/db/database";
 import {
   type Profile,
   type ProfileLookup,
@@ -35,7 +35,7 @@ export async function createTestApp(
   profiles: Record<string, Profile> = {},
 ): Promise<TestApp> {
   const client = new PGlite();
-  const db = drizzle(client, { schema, casing: "snake_case" });
+  const db = drizzle(client, databaseOptions);
   await migrate(db, { migrationsFolder: "./drizzle" });
   const profileLookup = stubProfileLookup(profiles);
 
@@ -43,7 +43,7 @@ export async function createTestApp(
     createCaller({ db, userId, profiles: profileLookup });
 
   return {
-    callerFor: (userId) => callerAs(userId),
+    callerFor: callerAs,
     anonymousCaller: () => callerAs(null),
     async reset() {
       const { rows } = await client.query<{ tablename: string }>(

@@ -26,7 +26,7 @@ export const groupRouter = createTRPCRouter({
   get: memberProcedure.query(async ({ ctx }) => ({
     id: ctx.group.id,
     name: ctx.group.name,
-    isOwner: ctx.isOwner,
+    isOwner: ctx.role === "owner",
     players: await listPlayersOf(ctx.db, ctx.profiles, ctx.group),
   })),
 });

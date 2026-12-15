@@ -4,7 +4,7 @@ import superjson from "superjson";
 import { z, ZodError } from "zod";
 
 import { type Database } from "~/server/db/database";
-import { isOwnerOf } from "~/server/domain/group";
+import { roleIn } from "~/server/domain/group";
 import { groups, players } from "~/server/db/schema";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
@@ -52,7 +52,7 @@ export const memberProcedure = signedInProcedure
         and(eq(players.groupId, input.groupId), eq(players.userId, ctx.userId)),
       );
 
-    if (!membership) {
+    if (!membership?.player.role) {
       throw new TRPCError({ code: "NOT_FOUND" });
     }
 
@@ -60,20 +60,23 @@ export const memberProcedure = signedInProcedure
       ctx: {
         group: membership.group,
         player: membership.player,
-        isOwner: isOwnerOf(membership.group, ctx.userId),
+        role: roleIn(membership.group, {
+          userId: ctx.userId,
+          role: membership.player.role,
+        }),
       },
     });
   });
 
 export const adminProcedure = memberProcedure.use(({ ctx, next }) => {
-  if (!ctx.isOwner && ctx.player.role !== "admin") {
+  if (ctx.role === "member") {
     throw new TRPCError({ code: "FORBIDDEN" });
   }
   return next();
 });
 
 export const ownerProcedure = adminProcedure.use(({ ctx, next }) => {
-  if (!ctx.isOwner) {
+  if (ctx.role !== "owner") {
     throw new TRPCError({ code: "FORBIDDEN" });
   }
   return next();

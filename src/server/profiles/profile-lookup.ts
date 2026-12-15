@@ -10,7 +10,7 @@ export interface ProfileLookup {
 }
 
 interface CachedProfile {
-  profile: Profile;
+  profile: Profile | null;
   expiresAt: number;
 }
 
@@ -29,7 +29,7 @@ export function withProfileCache(
       for (const userId of new Set(userIds)) {
         const cached = cache.get(userId);
         if (cached && cached.expiresAt > now()) {
-          result.set(userId, cached.profile);
+          if (cached.profile) result.set(userId, cached.profile);
         } else {
           missing.push(userId);
         }
@@ -38,9 +38,10 @@ export function withProfileCache(
       if (missing.length > 0) {
         const fetched = await source.getProfiles(missing);
         const expiresAt = now() + ttlMs;
-        for (const [userId, profile] of fetched) {
+        for (const userId of missing) {
+          const profile = fetched.get(userId) ?? null;
           cache.set(userId, { profile, expiresAt });
-          result.set(userId, profile);
+          if (profile) result.set(userId, profile);
         }
       }
 

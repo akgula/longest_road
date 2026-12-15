@@ -5,14 +5,25 @@ import { z } from "zod";
 
 import { GROUP_NAME_MAX_LENGTH } from "~/lib/group-rules";
 import { type Database } from "~/server/db/database";
-import { groups, players } from "~/server/db/schema";
+import { groups, type memberRole, players } from "~/server/db/schema";
 
 const PUBLIC_SLUG_BYTES = 16;
 
 export const groupName = z.string().trim().min(1).max(GROUP_NAME_MAX_LENGTH);
 
-export function isOwnerOf(group: { ownerUserId: string }, userId: string) {
+export type Group = typeof groups.$inferSelect;
+
+export type GroupRole = "owner" | (typeof memberRole.enumValues)[number];
+
+export function isOwnerOf(group: Pick<Group, "ownerUserId">, userId: string) {
   return group.ownerUserId === userId;
+}
+
+export function roleIn(
+  group: Pick<Group, "ownerUserId">,
+  member: { userId: string; role: Exclude<GroupRole, "owner"> },
+): GroupRole {
+  return isOwnerOf(group, member.userId) ? "owner" : member.role;
 }
 
 function generatePublicSlug() {

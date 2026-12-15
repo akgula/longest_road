@@ -2,13 +2,13 @@ import { asc, eq } from "drizzle-orm";
 
 import { type Database } from "~/server/db/database";
 import { players } from "~/server/db/schema";
-import { isOwnerOf } from "~/server/domain/group";
+import { type Group, type GroupRole, roleIn } from "~/server/domain/group";
 import {
   type ProfileLookup,
   UNNAMED_PLAYER,
 } from "~/server/profiles/profile-lookup";
 
-export type PlayerRole = "owner" | "admin" | "member" | "guest";
+export type PlayerRole = GroupRole | "guest";
 
 export interface DisplayedPlayer {
   id: string;
@@ -20,7 +20,7 @@ export interface DisplayedPlayer {
 export async function listPlayersOf(
   db: Database,
   profiles: ProfileLookup,
-  group: { id: string; ownerUserId: string },
+  group: Pick<Group, "id" | "ownerUserId">,
 ): Promise<DisplayedPlayer[]> {
   const rows = await db
     .select()
@@ -46,7 +46,7 @@ export async function listPlayersOf(
       id: row.id,
       name: profile?.name ?? row.guestName ?? UNNAMED_PLAYER,
       imageUrl: profile?.imageUrl ?? null,
-      role: isOwnerOf(group, row.userId) ? "owner" : row.role,
+      role: roleIn(group, { userId: row.userId, role: row.role }),
     };
   });
 }
