@@ -1,6 +1,7 @@
 import "~/styles/globals.css";
 
 import { ClerkProvider } from "@clerk/nextjs";
+import { shadcn } from "@clerk/ui/themes";
 import { type Metadata, type Viewport } from "next";
 import { Geist } from "next/font/google";
 
@@ -29,6 +30,7 @@ export default function RootLayout({
     <html lang="en" className={geist.variable}>
       <body className="min-h-dvh overflow-x-hidden bg-background font-sans text-foreground antialiased">
         <ClerkProvider
+          appearance={{ theme: shadcn }}
           signInUrl="/sign-in"
           signUpUrl="/sign-up"
           signInFallbackRedirectUrl="/groups"
