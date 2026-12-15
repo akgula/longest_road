@@ -1,0 +1,48 @@
+export interface Profile {
+  name: string;
+  imageUrl: string;
+}
+
+export interface ProfileLookup {
+  getProfiles(userIds: readonly string[]): Promise<Map<string, Profile>>;
+}
+
+interface CachedProfile {
+  profile: Profile;
+  expiresAt: number;
+}
+
+export function withProfileCache(
+  source: ProfileLookup,
+  ttlMs: number,
+  now: () => number = Date.now,
+): ProfileLookup {
+  const cache = new Map<string, CachedProfile>();
+
+  return {
+    async getProfiles(userIds) {
+      const result = new Map<string, Profile>();
+      const missing: string[] = [];
+
+      for (const userId of new Set(userIds)) {
+        const cached = cache.get(userId);
+        if (cached && cached.expiresAt > now()) {
+          result.set(userId, cached.profile);
+        } else {
+          missing.push(userId);
+        }
+      }
+
+      if (missing.length > 0) {
+        const fetched = await source.getProfiles(missing);
+        const expiresAt = now() + ttlMs;
+        for (const [userId, profile] of fetched) {
+          cache.set(userId, { profile, expiresAt });
+          result.set(userId, profile);
+        }
+      }
+
+      return result;
+    },
+  };
+}

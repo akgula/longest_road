@@ -1,0 +1,52 @@
+import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+
+import { createCaller } from "~/server/api/root";
+import * as schema from "~/server/db/schema";
+import { type Profile, type ProfileLookup } from "~/server/profiles/profile-lookup";
+
+export interface TestApp {
+  callerFor(userId: string): ReturnType<typeof createCaller>;
+  anonymousCaller(): ReturnType<typeof createCaller>;
+  reset(): Promise<void>;
+}
+
+function stubProfileLookup(profiles: Record<string, Profile>): ProfileLookup {
+  return {
+    async getProfiles(userIds) {
+      return new Map(
+        userIds.flatMap((userId) => {
+          const profile = profiles[userId];
+          return profile ? [[userId, profile] as const] : [];
+        }),
+      );
+    },
+  };
+}
+
+export async function createTestApp(
+  profiles: Record<string, Profile> = {},
+): Promise<TestApp> {
+  const client = new PGlite();
+  const db = drizzle(client, { schema, casing: "snake_case" });
+  await migrate(db, { migrationsFolder: "./drizzle" });
+  const profileLookup = stubProfileLookup(profiles);
+
+  const callerAs = (userId: string | null) =>
+    createCaller({ db, userId, profiles: profileLookup });
+
+  return {
+    callerFor: (userId) => callerAs(userId),
+    anonymousCaller: () => callerAs(null),
+    async reset() {
+      const { rows } = await client.query<{ tablename: string }>(
+        "select tablename from pg_tables where schemaname = 'public'",
+      );
+      if (rows.length === 0) return;
+      const tableList = rows.map((row) => `"${row.tablename}"`).join(", ");
+      await db.execute(sql.raw(`truncate ${tableList} cascade`));
+    },
+  };
+}
