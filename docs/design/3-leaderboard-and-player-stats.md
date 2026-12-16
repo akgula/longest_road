@@ -2,11 +2,11 @@
 
 Screens for ticket #3. Vocabulary follows `GLOSSARY.md`; everything sits inside the agreed [frame](README.md).
 
-| Screen                        | Status              |
-| ----------------------------- | ------------------- |
-| [Leaderboard](#leaderboard)   | Agreed, to be built |
-| [Player page](#player-page)   | Agreed, to be built |
-| [Players rows](#players-rows) | Agreed, to be built |
+| Screen                        | Status           |
+| ----------------------------- | ---------------- |
+| [Leaderboard](#leaderboard)   | Agreed and built |
+| [Player page](#player-page)   | Agreed and built |
+| [Players rows](#players-rows) | Agreed and built |
 
 The screenshots were taken from a throwaway prototype with fake data and fake Profile pictures.
 

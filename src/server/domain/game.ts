@@ -112,11 +112,17 @@ export async function listGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
+  { wonBy }: { wonBy?: string } = {},
 ): Promise<RecordedGame[]> {
   const gameRows = await db
     .select()
     .from(games)
-    .where(eq(games.groupId, group.id))
+    .where(
+      and(
+        eq(games.groupId, group.id),
+        wonBy === undefined ? undefined : eq(games.winnerPlayerId, wonBy),
+      ),
+    )
     .orderBy(desc(games.playedOn), desc(games.createdAt), desc(games.id));
   if (gameRows.length === 0) return [];
 
