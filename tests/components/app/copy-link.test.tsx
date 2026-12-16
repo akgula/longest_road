@@ -74,16 +74,27 @@ describe("CopyLink", () => {
       configurable: true,
     });
     renderWithApp(
+      <CopyLink link={null} copiedMessage="Invite link copied" share={share} />,
+    );
+
+    expect(
+      screen.getByRole("status", { name: "Loading the link" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Share…" })).toBeDisabled();
+  });
+
+  it("shows why there's no link when it couldn't be made", () => {
+    renderWithApp(
       <CopyLink
         link={null}
-        placeholder="Making the link…"
+        error="Couldn't make the link."
         copiedMessage="Invite link copied"
-        share={share}
       />,
     );
 
-    expect(screen.getByText("Making the link…")).toBeVisible();
+    expect(screen.getByText("Couldn't make the link.")).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Share…" })).toBeDisabled();
   });
 });

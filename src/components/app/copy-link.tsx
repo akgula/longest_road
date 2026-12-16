@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
+import { Skeleton } from "~/components/ui/skeleton";
 
 const COPIED_FOR_MS = 2000;
 
@@ -31,12 +32,12 @@ function withoutScheme(link: string) {
 
 export function CopyLink({
   link,
-  placeholder,
+  error,
   copiedMessage,
   share,
 }: {
   link: string | null;
-  placeholder?: React.ReactNode;
+  error?: string;
   copiedMessage: string;
   share?: ShareDetails;
 }) {
@@ -72,13 +73,17 @@ export function CopyLink({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex h-11 min-w-0 items-center gap-2 rounded-lg border bg-muted px-3 text-sm text-muted-foreground">
-        {link === null ? (
-          placeholder
+        <LinkIcon className="size-4 shrink-0" />
+        {link !== null ? (
+          <span className="truncate select-all">{withoutScheme(link)}</span>
+        ) : error ? (
+          <span className="truncate text-destructive">{error}</span>
         ) : (
-          <>
-            <LinkIcon className="size-4 shrink-0" />
-            <span className="truncate select-all">{withoutScheme(link)}</span>
-          </>
+          <Skeleton
+            role="status"
+            aria-label="Loading the link"
+            className="h-4 w-3/4 bg-foreground/10"
+          />
         )}
       </div>
       <Button

@@ -30,7 +30,7 @@ An **Admin** invites a **Guest** from that Guest's [Player page](3-leaderboard-a
 ### Small details (decided, not asked)
 
 - **Copied feedback**: Copy link turns into "✓ Copied" for 2 seconds, and a `Sonner` toast says "Invite link copied". If the browser refuses the clipboard, a toast says "Couldn't copy. Press and hold the link to copy it.", and the link box text stays selectable.
-- **While the link loads** (every time the drawer opens, even for the same link), the link box stays in place with a spinner and "Making the link…", and Copy link and Share… are shown but disabled. If it fails, the box says "Couldn't make the link. Close this and try again."
+- **While the link loads** (every time the drawer opens, even for the same link), the link box stays in place with its link icon and a pulsing shadcn `Skeleton` bar where the address goes (no text), and Copy link and Share… are shown but disabled. If it fails, the box says "Couldn't make the link. Close this and try again."
 - **Make a new link** asks for no confirmation. It swaps the link in place and toasts "New link made. The old one no longer works."
 - **Invites don't expire.** A link stops working only once it has been used or replaced.
 - **The link**: `/invite/{token}`, with an unguessable token (at least 128 random bits, base64url).
@@ -76,5 +76,5 @@ The public page the link opens, `/invite/{token}`. Anyone can open it, signed in
 
 ## Shared patterns this ticket sets
 
-- **Copy-link control** (P11): a link someone has to send, shown as a muted, bordered, non-editable box (lucide `Link` icon, the address without `https://`, truncated), with a full-width primary **Copy link** `Button` (`h-11`) under it that copies in one tap. The button turns into "✓ Copied" for 2 seconds and a toast confirms. Under it, an optional full-width outline **Share…** `Button` opens the phone's share sheet, and is hidden where the browser can't share. Until the link is ready, the box shows a placeholder and both buttons stay in place, disabled. Build it as its own component in `src/components/app/`, taking the link, the toast text and the share text. #8 reuses it for the Public Stats Page link.
+- **Copy-link control** (P11): a link someone has to send, shown as a muted, bordered, non-editable box (lucide `Link` icon, the address without `https://`, truncated), with a full-width primary **Copy link** `Button` (`h-11`) under it that copies in one tap. The button turns into "✓ Copied" for 2 seconds and a toast confirms. Under it, an optional full-width outline **Share…** `Button` opens the phone's share sheet, and is hidden where the browser can't share. Until the link is ready, the box shows a pulsing `Skeleton` bar instead of the address and both buttons stay in place, disabled; it can show an error message in the box instead. Build it as its own component in `src/components/app/`, taking the link, the toast text and the share text. #8 reuses it for the Public Stats Page link.
 - **Player page** (P7): the Invite is added as the Admin-only "Invite {Guest}" button, as #3 planned.

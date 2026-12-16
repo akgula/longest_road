@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Loader2Icon, RefreshCwIcon, UserPlusIcon } from "lucide-react";
+import { RefreshCwIcon, UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -72,17 +72,10 @@ export function InviteGuest({
                     ? `${window.location.origin}${invitePath(invite.token)}`
                     : null
                 }
-                placeholder={
-                  linkFor.isError ? (
-                    <span className="text-destructive">
-                      Couldn&apos;t make the link. Close this and try again.
-                    </span>
-                  ) : (
-                    <>
-                      <Loader2Icon className="size-4 shrink-0 animate-spin" />
-                      Making the link…
-                    </>
-                  )
+                error={
+                  linkFor.isError
+                    ? "Couldn't make the link. Close this and try again."
+                    : undefined
                 }
                 copiedMessage="Invite link copied"
                 share={{

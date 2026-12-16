@@ -89,7 +89,9 @@ describe("InviteGuest", () => {
 
     await user.click(screen.getByRole("button", { name: "Invite Cem" }));
 
-    expect(await screen.findByText("Making the link…")).toBeVisible();
+    expect(
+      await screen.findByRole("status", { name: "Loading the link" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeDisabled();
     giveLink({ token: "first-token", ...sharing });
     expect(
