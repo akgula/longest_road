@@ -14,7 +14,7 @@ The screenshots were taken from a throwaway prototype with fake data and fake Pr
 
 An **Admin** invites a **Guest** from that Guest's [Player page](3-leaderboard-and-player-stats.md#player-page). (Prototype variant A, "Button → Drawer".)
 
-<img src="img/invite-guest.png" width="260" alt="Cem's Player page seen by an Admin: back button to Players, Cem's dashed guest avatar, the name Cem and a Guest badge, three stat cards (9 Wins, 43 Games, 21% Win Rate), a full-width outline Head-to-Head with you button, then a full-width outline button with a user-plus icon reading Invite Cem, then Victories"> <img src="img/invite-drawer.png" width="260" alt="The Invite Cem drawer over the Player page: the title Invite Cem, a line explaining that when Cem opens the link and signs in, Cem's 43 Games become theirs and they show up with their own name and picture, a box with a link icon and the truncated invite link, a full-width red Copy link button, a full-width outline Share button, a muted line The link works once, for Cem only, and a ghost Make a new link button">
+<img src="img/invite-guest.png" width="260" alt="Cem's Player page seen by an Admin: back button to Players, Cem's dashed guest avatar, the name Cem and a Guest badge, three stat cards (9 Wins, 43 Games, 21% Win Rate), a full-width outline Head-to-Head with you button, then a full-width outline button with a user-plus icon reading Invite Cem, then Victories"> <img src="img/invite-drawer.png" width="260" alt="The Invite Cem drawer over the Player page: the title Invite Cem, a line explaining that when Cem opens the link and signs in, Cem's 43 Games become theirs and they show up with their own name and picture, a box with a link icon and the truncated invite link, a full-width red Copy link button, a full-width outline Share button, and a ghost Make a new link button">
 
 ### Decisions
 
@@ -24,7 +24,7 @@ An **Admin** invites a **Guest** from that Guest's [Player page](3-leaderboard-a
   - the link in a muted, bordered box (lucide `Link` icon, the address without `https://`, truncated with "…"). It is shown, not editable.
   - **Copy link**: a full-width primary `Button` (`h-11`, lucide `Copy`). One tap copies the link. See [Copy-link control](#shared-patterns-this-ticket-sets).
   - **Share…**: a full-width outline `Button` (`h-11`, lucide `Share2`) that opens the phone's own share sheet (the Web Share API, `navigator.share`), so the Admin can send the link straight to a chat. It shares the title "Join {Group}", the text "{Admin} invited you to join {Group} on Longest Road as {Guest}." and the link. **It is hidden where the browser can't share** (no `navigator.share`, e.g. some desktop browsers and any non-HTTPS page).
-  - a muted `text-xs` line, "The link works once, for {Guest} only.", and a ghost **Make a new link** button (lucide `RefreshCw`).
+  - a ghost **Make a new link** button (lucide `RefreshCw`). There is no "works once" note under the buttons; the product owner dropped it after trying the build. The link box has the same 12 px (`gap-3`) above it as between it and Copy link.
 - **One live link per Guest.** The first time the drawer is opened for a Guest, it makes the Invite. Opening it again shows **the same link** for as long as it's unused, so a link already pasted in a chat keeps working. **Make a new link** replaces it: the old link stops working at once and gets the ["no longer valid"](#accept-invite) page.
 
 ### Small details (decided, not asked)

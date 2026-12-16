@@ -65,7 +65,7 @@ export function InviteGuest({
                 show up with their own name and picture.
               </DrawerDescription>
             </DrawerHeader>
-            <div className="px-4">
+            <div className="px-4 py-3">
               <CopyLink
                 link={
                   invite
@@ -92,9 +92,6 @@ export function InviteGuest({
               />
             </div>
             <DrawerFooter className="items-center">
-              <p className="text-xs text-muted-foreground">
-                The link works once, for {guest.name} only.
-              </p>
               <Button
                 variant="ghost"
                 className="h-11 text-base"

@@ -41,9 +41,6 @@ describe("InviteGuest", () => {
       await screen.findByText(/\/invite\/first-token$/),
     ).toBeInTheDocument();
     expect(linkFor).toHaveBeenCalledWith({ groupId: "g1", playerId: cem.id });
-    expect(
-      screen.getByText("The link works once, for Cem only."),
-    ).toBeVisible();
   });
 
   it("replaces the link with a new one", async () => {
