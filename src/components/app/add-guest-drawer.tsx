@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { GUEST_NAME_MAX_LENGTH } from "~/lib/player-rules";
 import { type DisplayedPlayer } from "~/server/domain/player";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 
 export function AddGuestDrawer({
   groupId,
@@ -58,7 +59,8 @@ function AddGuestForm({
 }) {
   const [name, setName] = useState("");
   const [showEmptyError, setShowEmptyError] = useState(false);
-  const createGuest = api.player.createGuest.useMutation();
+  const trpc = useTRPC();
+  const createGuest = useMutation(trpc.player.createGuest.mutationOptions());
   const failed = createGuest.isError;
 
   return (

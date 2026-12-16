@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { createTestApp, type TestApp } from "~/test/test-app";
+import { createTestApp, type TestApp } from "@tests/support/test-app";
 
 describe("Adding Guests to a Group", () => {
   let app: TestApp;

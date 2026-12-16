@@ -31,7 +31,7 @@ After changing `src/server/db/schema.ts`, run `pnpm db:generate` to write a new 
 
 ## Tests
 
-`pnpm test` runs the scenario tests. They call the tRPC router server-side with a test context (a Clerk user id or none, plus a stubbed Profile lookup) against an in-memory Postgres (PGlite) migrated with the app's own Drizzle migrations. No database or Clerk account is needed. Start new scenarios from `createTestApp` in `src/test/test-app.ts`.
+`pnpm test` runs the scenario tests. They call the tRPC router server-side with a test context (a Clerk user id or none, plus a stubbed Profile lookup) against an in-memory Postgres (PGlite) migrated with the app's own Drizzle migrations. No database or Clerk account is needed. Start new scenarios from `createTestApp` in `tests/support/test-app.ts`.
 
 ## Linting and formatting
 

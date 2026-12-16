@@ -11,7 +11,6 @@ Build to the agreed designs, not to these files. If a design leaves one of them 
 - The signed-out landing page, the sign-in and sign-up pages, and the 404 page under `src/app/`.
 - The placeholder pages under the Group tabs not designed yet (`src/app/groups/[groupId]/leaderboard` and `head-to-head`): each is only a title until its ticket designs it.
 - A small rule nobody agreed on: the "Unnamed player" fallback name.
-- The browser-side tRPC client (`src/trpc/react.tsx`) and `@trpc/react-query`, which is deprecated in favour of `@trpc/tanstack-react-query`.
 
 ## Settled: build on these
 
@@ -25,3 +24,5 @@ Build to the agreed designs, not to these files. If a design leaves one of them 
 - The tRPC procedure tiers: public, signed-in, Member, Admin and Owner.
 - The batched, cached Profile lookup.
 - The test seam: the server-side tRPC caller against PGlite migrated with the app's migrations.
+- The browser-side tRPC client (`src/trpc/react.tsx`) on `@trpc/tanstack-react-query`: components call `useTRPC()` and pass its `mutationOptions` / `queryOptions` to TanStack Query's own `useMutation` / `useQuery`. Server components call procedures through the cached caller in `src/trpc/server.ts`.
+- The component test seam: tests live in `tests/`, mirroring `src/`. `*.test.tsx` files run in jsdom and render through `renderWithApp` in `tests/support/render.tsx`, which fakes tRPC procedures at the client link and stands in for Next's router and Clerk.
