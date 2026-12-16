@@ -3,8 +3,8 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, expect, vi } from "vitest";
 
-import { fakeClerk, fakeRouter } from "~/test/fakes";
-import { takeUnfakedCalls } from "~/test/render";
+import { fakeClerk, fakeRouter } from "@tests/support/fakes";
+import { takeUnfakedCalls } from "@tests/support/render";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => fakeRouter,

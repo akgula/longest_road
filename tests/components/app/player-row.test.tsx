@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { PlayerRow } from "~/components/app/player-row";
-import { renderWithApp } from "~/test/render";
+import { renderWithApp } from "@tests/support/render";
 
 describe("PlayerRow", () => {
   it("shows the Guest badge on a Guest", () => {

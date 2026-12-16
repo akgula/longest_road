@@ -2,8 +2,8 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { PlayerPicker } from "~/components/app/player-picker";
-import { member } from "~/test/players";
-import { renderWithApp } from "~/test/render";
+import { member } from "@tests/support/players";
+import { renderWithApp } from "@tests/support/render";
 
 const players = ["Ada", "Ben", "Cleo", "Dev"].map(member);
 

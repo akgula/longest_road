@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { AddGuestDrawer } from "~/components/app/add-guest-drawer";
-import { renderWithApp, type FakeProcedures } from "~/test/render";
+import { renderWithApp, type FakeProcedures } from "@tests/support/render";
 
 function renderDrawer(procedures: FakeProcedures = {}) {
   const onAdded = vi.fn();

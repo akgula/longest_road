@@ -3,9 +3,9 @@ import { TRPCError } from "@trpc/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecordGameForm } from "~/components/app/record-game-form";
-import { fakeRouter } from "~/test/fakes";
-import { member } from "~/test/players";
-import { renderWithApp, type FakeProcedures } from "~/test/render";
+import { fakeRouter } from "@tests/support/fakes";
+import { member } from "@tests/support/players";
+import { renderWithApp, type FakeProcedures } from "@tests/support/render";
 
 const players = ["Ada", "Ben", "Cleo", "Dev", "Eli", "Fay", "Gus"].map(member);
 

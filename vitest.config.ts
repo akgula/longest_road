@@ -11,7 +11,7 @@ export default defineConfig({
         test: {
           name: "server",
           environment: "node",
-          include: ["src/**/*.test.ts"],
+          include: ["tests/**/*.test.ts"],
         },
       },
       {
@@ -19,8 +19,8 @@ export default defineConfig({
         test: {
           name: "components",
           environment: "jsdom",
-          include: ["src/**/*.test.tsx"],
-          setupFiles: ["src/test/dom-setup.ts"],
+          include: ["tests/**/*.test.tsx"],
+          setupFiles: ["tests/support/dom-setup.ts"],
         },
       },
     ],

@@ -4,7 +4,7 @@ import {
   type Profile,
   type ProfileLookup,
   withProfileCache,
-} from "./profile-lookup";
+} from "~/server/profiles/profile-lookup";
 
 const ana: Profile = {
   name: "Ana Santos",

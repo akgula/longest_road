@@ -25,4 +25,4 @@ Build to the agreed designs, not to these files. If a design leaves one of them 
 - The batched, cached Profile lookup.
 - The test seam: the server-side tRPC caller against PGlite migrated with the app's migrations.
 - The browser-side tRPC client (`src/trpc/react.tsx`) on `@trpc/tanstack-react-query`: components call `useTRPC()` and pass its `mutationOptions` / `queryOptions` to TanStack Query's own `useMutation` / `useQuery`. Server components call procedures through the cached caller in `src/trpc/server.ts`.
-- The component test seam: `*.test.tsx` files run in jsdom and render through `renderWithApp` in `src/test/render.tsx`, which fakes tRPC procedures at the client link and stands in for Next's router and Clerk.
+- The component test seam: tests live in `tests/`, mirroring `src/`. `*.test.tsx` files run in jsdom and render through `renderWithApp` in `tests/support/render.tsx`, which fakes tRPC procedures at the client link and stands in for Next's router and Clerk.

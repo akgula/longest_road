@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
 import { todayIn } from "~/lib/played-on";
-import { createTestApp, type TestApp } from "~/test/test-app";
+import { createTestApp, type TestApp } from "@tests/support/test-app";
 
 const ana = { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" };
 const cem = { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" };
