@@ -1,12 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-import { formatPlayedOn, isoDate, localIsoDate } from "~/lib/played-on";
-
-function subscribe() {
-  return () => undefined;
-}
+import { formatPlayedOn } from "~/lib/played-on";
+import { useToday } from "~/lib/use-today";
 
 export function PlayedOn({
   playedOn,
@@ -15,11 +10,7 @@ export function PlayedOn({
   playedOn: string;
   className?: string;
 }) {
-  const today = useSyncExternalStore(
-    subscribe,
-    () => localIsoDate(),
-    () => isoDate(new Date()),
-  );
+  const today = useToday();
 
   return (
     <time dateTime={playedOn} className={className}>

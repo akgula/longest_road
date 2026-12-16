@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import { isGuest, type PlayerIdentity } from "~/lib/player-identity";
 import { cn } from "~/lib/utils";
-import { type DisplayedPlayer } from "~/server/domain/player";
 
 function initials(name: string) {
   return name
@@ -15,16 +15,14 @@ export function PlayerAvatar({
   player,
   className,
 }: {
-  player: Pick<DisplayedPlayer, "name" | "imageUrl" | "role">;
+  player: PlayerIdentity;
   className?: string;
 }) {
   return (
     <Avatar className={className}>
       {player.imageUrl && <AvatarImage src={player.imageUrl} alt="" />}
       <AvatarFallback
-        className={cn(
-          player.role === "guest" && "border border-dashed bg-background",
-        )}
+        className={cn(isGuest(player) && "border border-dashed bg-background")}
       >
         {initials(player.name)}
       </AvatarFallback>

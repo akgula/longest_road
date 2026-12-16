@@ -17,12 +17,8 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { GUEST_NAME_MAX_LENGTH } from "~/lib/player-rules";
+import { type DisplayedPlayer } from "~/server/domain/player";
 import { api } from "~/trpc/react";
-
-export interface AddedGuest {
-  id: string;
-  name: string;
-}
 
 export function AddGuestDrawer({
   groupId,
@@ -33,7 +29,7 @@ export function AddGuestDrawer({
   groupId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdded: (guest: AddedGuest) => void;
+  onAdded: (guest: DisplayedPlayer) => void;
 }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -58,7 +54,7 @@ function AddGuestForm({
   onAdded,
 }: {
   groupId: string;
-  onAdded: (guest: AddedGuest) => void;
+  onAdded: (guest: DisplayedPlayer) => void;
 }) {
   const [name, setName] = useState("");
   const [showEmptyError, setShowEmptyError] = useState(false);
@@ -77,10 +73,7 @@ function AddGuestForm({
           setShowEmptyError(true);
           return;
         }
-        createGuest.mutate(
-          { groupId, name: trimmed },
-          { onSuccess: ({ id }) => onAdded({ id, name: trimmed }) },
-        );
+        createGuest.mutate({ groupId, name: trimmed }, { onSuccess: onAdded });
       }}
     >
       <DrawerHeader>

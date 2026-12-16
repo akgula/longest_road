@@ -2,13 +2,13 @@
 
 import { CalendarIcon, TrophyIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { AddGuestDrawer, AddGuestRow } from "~/components/app/add-guest-drawer";
 import { groupPath } from "~/components/app/group-tabs";
-import { PlayerAvatar } from "~/components/app/player-avatar";
 import { PlayerPicker } from "~/components/app/player-picker";
+import { PlayerRow } from "~/components/app/player-row";
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
 import { Input } from "~/components/ui/input";
@@ -19,25 +19,14 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
-import { formatPlayedOn, isoDate, localIsoDate } from "~/lib/played-on";
-import { membersThenGuests } from "~/lib/player-order";
+import { browserTimeZone, formatPlayedOn, localIsoDate } from "~/lib/played-on";
+import { membersThenGuests } from "~/lib/player-identity";
+import { useToday } from "~/lib/use-today";
 import { cn } from "~/lib/utils";
 import { type DisplayedPlayer } from "~/server/domain/player";
 import { api } from "~/trpc/react";
 
 const FINAL_SCORE_DIGITS = String(MAX_FINAL_SCORE).length;
-
-function subscribe() {
-  return () => undefined;
-}
-
-function useToday() {
-  return useSyncExternalStore(
-    subscribe,
-    () => localIsoDate(),
-    () => isoDate(new Date()),
-  );
-}
 
 function localDate(iso: string) {
   return new Date(`${iso}T00:00:00`);
@@ -57,22 +46,27 @@ export function RecordGameForm({
   const [players, setPlayers] = useState(initialPlayers);
   const [chosenDate, setChosenDate] = useState<string | null>(null);
   const [pickingDate, setPickingDate] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [winnerId, setWinnerId] = useState<string | null>(null);
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const [winnerPlayerId, setWinnerPlayerId] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, string>>({});
   const [addingGuest, setAddingGuest] = useState(false);
 
   const playedOn = chosenDate ?? today;
-  const picked = selected.flatMap((id) => {
+  const pickedPlayers = pickedIds.flatMap((id) => {
     const player = players.find((candidate) => candidate.id === id);
     return player ? [player] : [];
   });
+  const scoreTooHigh = pickedIds.some(
+    (id) => Number(scores[id] ?? 0) > MAX_FINAL_SCORE,
+  );
   const missing =
-    selected.length < MIN_PLAYERS
+    pickedIds.length < MIN_PLAYERS
       ? `Pick at least ${MIN_PLAYERS} Players.`
-      : winnerId === null
+      : winnerPlayerId === null
         ? "Tap the Winner's trophy."
-        : null;
+        : scoreTooHigh
+          ? `Final Scores go up to ${MAX_FINAL_SCORE}.`
+          : null;
 
   const recordGame = api.game.record.useMutation({
     onSuccess: () => {
@@ -85,12 +79,12 @@ export function RecordGameForm({
   });
 
   function toggle(playerId: string) {
-    setSelected((current) =>
+    setPickedIds((current) =>
       current.includes(playerId)
         ? current.filter((id) => id !== playerId)
         : [...current, playerId],
     );
-    if (winnerId === playerId) setWinnerId(null);
+    if (winnerPlayerId === playerId) setWinnerPlayerId(null);
   }
 
   return (
@@ -100,12 +94,13 @@ export function RecordGameForm({
         className="flex flex-col gap-8"
         onSubmit={(event) => {
           event.preventDefault();
-          if (missing !== null || winnerId === null) return;
+          if (missing !== null || winnerPlayerId === null) return;
           recordGame.mutate({
             groupId,
             playedOn,
-            winnerId,
-            players: selected.map((playerId) => ({
+            timeZone: browserTimeZone(),
+            winnerPlayerId,
+            players: pickedIds.map((playerId) => ({
               playerId,
               finalScore: scores[playerId] ? Number(scores[playerId]) : null,
             })),
@@ -158,12 +153,12 @@ export function RecordGameForm({
           <div className="flex items-baseline justify-between">
             <h2 className="text-base font-medium">Who played?</h2>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {selected.length} of {MIN_PLAYERS}–{MAX_PLAYERS}
+              {pickedIds.length} of {MIN_PLAYERS}–{MAX_PLAYERS}
             </span>
           </div>
           <PlayerPicker
             players={players}
-            selected={selected}
+            selected={pickedIds}
             onToggle={toggle}
             max={MAX_PLAYERS}
             footer={
@@ -174,7 +169,7 @@ export function RecordGameForm({
           />
         </section>
 
-        {picked.length > 0 && (
+        {pickedPlayers.length > 0 && (
           <section className="flex flex-col gap-2">
             <div className="flex flex-col">
               <h2 className="text-base font-medium">Who won?</h2>
@@ -183,12 +178,12 @@ export function RecordGameForm({
               </p>
             </div>
             <ul className="flex flex-col divide-y rounded-lg border">
-              {picked.map((player) => (
+              {pickedPlayers.map((player) => (
                 <WinnerRow
                   key={player.id}
                   player={player}
-                  isWinner={winnerId === player.id}
-                  onWin={() => setWinnerId(player.id)}
+                  isWinner={winnerPlayerId === player.id}
+                  onWin={() => setWinnerPlayerId(player.id)}
                   score={scores[player.id] ?? ""}
                   onScore={(score) =>
                     setScores((current) => ({
@@ -217,15 +212,10 @@ export function RecordGameForm({
         groupId={groupId}
         open={addingGuest}
         onOpenChange={setAddingGuest}
-        onAdded={({ id, name }) => {
-          setPlayers((current) =>
-            [
-              ...current,
-              { id, name, imageUrl: null, role: "guest" as const },
-            ].sort(membersThenGuests),
-          );
-          setSelected((current) =>
-            current.length < MAX_PLAYERS ? [...current, id] : current,
+        onAdded={(guest) => {
+          setPlayers((current) => [...current, guest].sort(membersThenGuests));
+          setPickedIds((current) =>
+            current.length < MAX_PLAYERS ? [...current, guest.id] : current,
           );
           router.refresh();
         }}
@@ -269,12 +259,9 @@ function WinnerRow({
         type="button"
         tabIndex={-1}
         onClick={onWin}
-        className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left"
+        className="flex min-w-0 flex-1 text-left"
       >
-        <PlayerAvatar player={player} />
-        <span className={cn("truncate text-base", isWinner && "font-semibold")}>
-          {player.name}
-        </span>
+        <PlayerRow player={player} bold={isWinner} />
       </button>
       <Input
         aria-label={`${player.name}'s Final Score`}

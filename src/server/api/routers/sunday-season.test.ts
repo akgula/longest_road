@@ -1,10 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import { todayIn } from "~/lib/played-on";
 import { createTestApp, type TestApp } from "~/test/test-app";
 
 const ana = { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" };
 const cem = { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" };
+const timeZone = "Europe/London";
 
 describe("A Sunday season of Games", () => {
   let app: TestApp;
@@ -37,25 +39,28 @@ describe("A Sunday season of Games", () => {
 
     const lastSunday = await asCem.game.record({
       groupId,
+      timeZone,
       playedOn: "2026-11-29",
       players: [
         { playerId: anaId, finalScore: 7 },
         { playerId: sara.id, finalScore: 10 },
         { playerId: cemId, finalScore: 8 },
       ],
-      winnerId: sara.id,
+      winnerPlayerId: sara.id,
     });
     const firstTonight = await asAna.game.record({
       groupId,
+      timeZone,
       playedOn: "2026-12-06",
       players: [
         { playerId: deniz.id, finalScore: null },
         { playerId: anaId, finalScore: null },
       ],
-      winnerId: anaId,
+      winnerPlayerId: anaId,
     });
     const rematch = await asCem.game.record({
       groupId,
+      timeZone,
       playedOn: "2026-12-06",
       players: [
         { playerId: anaId, finalScore: 6 },
@@ -63,7 +68,7 @@ describe("A Sunday season of Games", () => {
         { playerId: deniz.id, finalScore: null },
         { playerId: sara.id, finalScore: 9 },
       ],
-      winnerId: cemId,
+      winnerPlayerId: cemId,
     });
 
     const history = await asCem.game.list({ groupId });
@@ -164,14 +169,14 @@ describe("A Sunday season of Games", () => {
 
     const lineUp = (ids: string[]) =>
       ids.map((playerId) => ({ playerId, finalScore: null }));
-    const twoDaysAhead = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10);
+    const furthestAheadZone = "Pacific/Kiritimati";
+    const furthestBehindZone = "Pacific/Pago_Pago";
     const valid = {
       groupId,
+      timeZone,
       playedOn: "2026-12-06",
       players: lineUp([anaId, cemId]),
-      winnerId: anaId,
+      winnerPlayerId: anaId,
     };
 
     const invalidGames = {
@@ -187,13 +192,25 @@ describe("A Sunday season of Games", () => {
         ...valid,
         players: lineUp([anaId, cemId, cemId]),
       },
-      "a Winner who didn't play": { ...valid, winnerId: guests[0]!.id },
-      "a date in the future": { ...valid, playedOn: twoDaysAhead },
+      "a Winner who didn't play": { ...valid, winnerPlayerId: guests[0]!.id },
+      "a date in the future for the recorder": {
+        ...valid,
+        timeZone: furthestBehindZone,
+        playedOn: todayIn(furthestAheadZone),
+      },
+      "an unknown time zone": { ...valid, timeZone: "Mars/Olympus_Mons" },
       "a negative Final Score": {
         ...valid,
         players: [
           { playerId: anaId, finalScore: 10 },
           { playerId: cemId, finalScore: -1 },
+        ],
+      },
+      "a Final Score over the maximum": {
+        ...valid,
+        players: [
+          { playerId: anaId, finalScore: MAX_FINAL_SCORE + 1 },
+          { playerId: cemId, finalScore: 7 },
         ],
       },
       "a fractional Final Score": {
@@ -217,15 +234,36 @@ describe("A Sunday season of Games", () => {
     expect(await asAna.game.list({ groupId })).toEqual([]);
   });
 
+  it("accepts today's Game wherever the recorder is, even a day ahead of UTC", async () => {
+    const furthestAheadZone = "Pacific/Kiritimati";
+    const playedOn = todayIn(furthestAheadZone);
+
+    await app.callerFor("user_ana").game.record({
+      groupId,
+      timeZone: furthestAheadZone,
+      playedOn,
+      players: [
+        { playerId: anaId, finalScore: MAX_FINAL_SCORE },
+        { playerId: cemId, finalScore: 0 },
+      ],
+      winnerPlayerId: anaId,
+    });
+
+    expect(
+      await app.callerFor("user_ana").game.list({ groupId }),
+    ).toMatchObject([{ playedOn }]);
+  });
+
   it("keeps people outside the Group, and people not signed in, from recording Games or reading the history", async () => {
     const game = {
       groupId,
+      timeZone,
       playedOn: "2026-12-06",
       players: [
         { playerId: anaId, finalScore: null },
         { playerId: cemId, finalScore: null },
       ],
-      winnerId: cemId,
+      winnerPlayerId: cemId,
     };
     await app.callerFor("user_cem").game.record(game);
 

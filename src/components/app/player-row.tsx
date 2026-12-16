@@ -1,19 +1,24 @@
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { Badge } from "~/components/ui/badge";
-import { type DisplayedPlayer } from "~/server/domain/player";
+import { isGuest, type PlayerIdentity } from "~/lib/player-identity";
+import { cn } from "~/lib/utils";
 
 export function PlayerRow({
   player,
+  bold = false,
   trailing,
 }: {
-  player: Pick<DisplayedPlayer, "name" | "imageUrl" | "role">;
+  player: PlayerIdentity;
+  bold?: boolean;
   trailing?: React.ReactNode;
 }) {
   return (
     <div className="flex min-h-12 min-w-0 flex-1 items-center gap-3">
       <PlayerAvatar player={player} />
-      <span className="truncate text-base">{player.name}</span>
-      {player.role === "guest" && (
+      <span className={cn("truncate text-base", bold && "font-semibold")}>
+        {player.name}
+      </span>
+      {isGuest(player) && (
         <Badge variant="secondary" className="shrink-0">
           Guest
         </Badge>

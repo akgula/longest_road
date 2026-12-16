@@ -26,7 +26,7 @@ The Group's history and home tab.
 
 ### Small details (decided, not asked)
 
-- Date wording: "Today", "Yesterday", otherwise "Sun 13 Dec"; the year is added only for a past year ("Sun 29 Dec 2025"). "Today" is the viewer's local day.
+- Date wording: "Today", "Yesterday", otherwise "Sun 13 Dec"; the year is added only for a past year ("Sun 29 Dec 2025"). "Today" is the viewer's local day. Recording sends the browser's time zone, and the server rejects any date after today in that zone.
 - Several Games on one date: the one recorded last is on top.
 - The other Players in the group are ordered by Final Score, then name, so the order carries meaning without showing scores.
 - Members show their Profile picture; a Guest has no picture, so their avatar is their initials in a dashed circle.
@@ -48,8 +48,8 @@ The form a Member fills in at the table, opened by ＋ on every screen.
 - **One scrolling form**, not steps: Date, then **Who played?**, then **Who won?**, then Save.
 - **Date** is shadcn's Date Picker: an outline `Button` with a calendar icon showing the date in the Games wording ("Today", "Yesterday", "Sun 13 Dec"), opening a `Calendar` in a `Popover`. It starts on today. Future days are greyed out and can't be picked. **On phones the calendar is as wide as the Date button.**
 - **Who played?** is the [Player picker](#player-picker) with a "4 of 2–6" counter beside the heading. Admins get an **＋ Add Guest** row at the end of the list, which opens [Add Guest](#add-guest).
-- **Who won?** appears once a Player is picked. It has one row per picked Player: a trophy to tap for the Winner (the row is highlighted and the name turns bold), the Player's avatar and name, and an optional **Final Score** box that opens the numeric keypad.
-- **Save Game** is pinned above the bottom bar. While the form isn't ready, the button is disabled and **its own text says what's missing** ("Pick at least 2 Players.", "Tap the Winner's trophy."), so the bar never changes height and nothing on the page jumps.
+- **Who won?** appears once a Player is picked. It has one row per picked Player: a trophy to tap for the Winner (the row is highlighted and the name turns bold), the Player's [Player row](#player-row) (so Guests keep their badge), and an optional **Final Score** box that opens the numeric keypad.
+- **Save Game** is pinned above the bottom bar. While the form isn't ready, the button is disabled and **its own text says what's missing** ("Pick at least 2 Players.", "Tap the Winner's trophy.", "Final Scores go up to 15."), so the bar never changes height and nothing on the page jumps.
 - Saving shows a "Game recorded" toast and opens the Games tab, with the new Game on top.
 
 ### Small details (decided, not asked)
@@ -57,7 +57,7 @@ The form a Member fills in at the table, opened by ＋ on every screen.
 - The calendar's days are at least 44 px. Weeks start on Monday. The calendar opens on the chosen date's month, and picking a day closes it. On desktop the calendar keeps its natural width, lined up with the button's left edge.
 - Once 6 Players are picked, the rest of the list is dimmed and can't be tapped until one is unticked.
 - Who won? lists the Players in the order they were picked. Tapping anywhere on the row also picks the Winner. Unticking the Winner in Who played? clears the Winner.
-- Final Scores are whole numbers, at most two digits (0–99), with "–" shown when empty. An empty box means no score for that Player.
+- Final Scores are whole numbers from 0 to 15, with "–" shown when empty. An empty box means no score for that Player. The box takes two digits; a score over 15 keeps Save disabled with the text "Final Scores go up to 15."
 - If saving fails, a toast says "Couldn't save the Game. Try again." and the form keeps what was entered.
 - Members who aren't Admins don't see the Add Guest row. Asking an Admin is the way to get a newcomer added.
 

@@ -6,11 +6,7 @@ import { createGuest, guestName } from "~/server/domain/player";
 export const playerRouter = createTRPCRouter({
   createGuest: adminProcedure
     .input(z.object({ name: guestName }))
-    .mutation(async ({ ctx, input }) => {
-      const guest = await createGuest(ctx.db, {
-        groupId: ctx.group.id,
-        name: input.name,
-      });
-      return { id: guest.id };
-    }),
+    .mutation(({ ctx, input }) =>
+      createGuest(ctx.db, { groupId: ctx.group.id, name: input.name }),
+    ),
 });

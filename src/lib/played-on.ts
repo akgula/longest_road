@@ -8,6 +8,28 @@ export function localIsoDate(now = new Date()) {
   return isoDate(new Date(now.getTime() - now.getTimezoneOffset() * 60_000));
 }
 
+export function isTimeZone(timeZone: string) {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function todayIn(timeZone: string, now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export function browserTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 export function formatPlayedOn(playedOn: string, today: string) {
   const daysAgo = Math.round(
     (Date.parse(today) - Date.parse(playedOn)) / DAY_MS,

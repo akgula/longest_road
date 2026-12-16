@@ -2,6 +2,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import { isTimeZone, todayIn } from "~/lib/played-on";
 import { type Database } from "~/server/db/database";
 import { gamePlayers, games, players } from "~/server/db/schema";
 import { type Group } from "~/server/domain/group";
@@ -9,21 +10,12 @@ import { type DisplayedPlayer, listPlayersOf } from "~/server/domain/player";
 import { RuleViolation } from "~/server/domain/rule-violation";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
-const EARLIEST_UTC_OFFSET_HOURS = 14;
-
-export function latestPlayableDate(now = new Date()) {
-  const aheadOfUtc = now.getTime() + EARLIEST_UTC_OFFSET_HOURS * 60 * 60 * 1000;
-  return new Date(aheadOfUtc).toISOString().slice(0, 10);
-}
-
-export const gameRecord = z
+export const recordGameInput = z
   .object({
-    playedOn: z
-      .string()
-      .date()
-      .refine((date) => date <= latestPlayableDate(), {
-        message: "A Game can't be played in the future.",
-      }),
+    playedOn: z.string().date(),
+    timeZone: z.string().refine(isTimeZone, {
+      message: "Send the recorder's time zone, e.g. Europe/London.",
+    }),
     players: z
       .array(
         z.object({
@@ -39,14 +31,22 @@ export const gameRecord = z
           lineUp.length,
         { message: "Each Player can play only once in a Game." },
       ),
-    winnerId: z.string().uuid(),
+    winnerPlayerId: z.string().uuid(),
+  })
+  .refine((game) => game.playedOn <= todayIn(game.timeZone), {
+    message: "A Game can't be played in the future.",
+    path: ["playedOn"],
   })
   .refine(
-    (game) => game.players.some((player) => player.playerId === game.winnerId),
-    { message: "The Winner must be one of the Players.", path: ["winnerId"] },
+    (game) =>
+      game.players.some((player) => player.playerId === game.winnerPlayerId),
+    {
+      message: "The Winner must be one of the Players.",
+      path: ["winnerPlayerId"],
+    },
   );
 
-export type GameRecord = z.infer<typeof gameRecord>;
+export type RecordGameInput = z.infer<typeof recordGameInput>;
 
 export interface GamePlayer extends DisplayedPlayer {
   finalScore: number | null;
@@ -65,7 +65,7 @@ export async function recordGame(
     groupId,
     recordedByUserId,
     game,
-  }: { groupId: string; recordedByUserId: string; game: GameRecord },
+  }: { groupId: string; recordedByUserId: string; game: RecordGameInput },
 ) {
   return db.transaction(async (tx) => {
     const playerIds = game.players.map((player) => player.playerId);
@@ -82,7 +82,7 @@ export async function recordGame(
       .values({
         groupId,
         playedOn: game.playedOn,
-        winnerPlayerId: game.winnerId,
+        winnerPlayerId: game.winnerPlayerId,
         recordedByUserId,
       })
       .returning();
