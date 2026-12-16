@@ -2,12 +2,10 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { PlayerPicker } from "~/components/app/player-picker";
-import { type DisplayedPlayer } from "~/server/domain/player";
+import { member } from "~/test/players";
 import { renderWithApp } from "~/test/render";
 
-const players: DisplayedPlayer[] = ["Ada", "Ben", "Cleo", "Dev"].map(
-  (name) => ({ id: name.toLowerCase(), name, imageUrl: null, role: "member" }),
-);
+const players = ["Ada", "Ben", "Cleo", "Dev"].map(member);
 
 describe("PlayerPicker", () => {
   it("ticks the Players that are picked", () => {

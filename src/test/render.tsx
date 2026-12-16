@@ -13,8 +13,6 @@ import {
   type inferRouterOutputs,
 } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
-import { vi } from "vitest";
-
 import { Toaster } from "~/components/ui/sonner";
 import { type AppRouter } from "~/server/api/root";
 import { TRPCProvider } from "~/trpc/react";
@@ -30,43 +28,22 @@ export type FakeProcedures = {
   };
 };
 
-type AnyFake = {
+type FakeAcceptingAnyInput = {
   bivariance(input: unknown): unknown;
 }["bivariance"];
 
-export const fakeRouter = {
-  push: vi.fn(),
-  replace: vi.fn(),
-  refresh: vi.fn(),
-  back: vi.fn(),
-  forward: vi.fn(),
-  prefetch: vi.fn(),
-};
+const unfakedCalls: string[] = [];
 
-export const fakeClerk = {
-  useUser: () => ({
-    isLoaded: true,
-    isSignedIn: true,
-    user: {
-      id: "user_test",
-      fullName: "Test User",
-      imageUrl: "",
-      primaryEmailAddress: { emailAddress: "test@example.com" },
-    },
-  }),
-  clerk: {
-    signOut: vi.fn(),
-    openUserProfile: vi.fn(),
-  },
-  useClerk: () => fakeClerk.clerk,
-};
+export function takeUnfakedCalls() {
+  return unfakedCalls.splice(0);
+}
 
 function fakesByPath(procedures: FakeProcedures) {
-  const fakes = new Map<string, AnyFake>();
+  const fakes = new Map<string, FakeAcceptingAnyInput>();
   for (const [routerName, router] of Object.entries(procedures)) {
-    for (const [procedureName, fake] of Object.entries<AnyFake | undefined>(
-      router ?? {},
-    )) {
+    for (const [procedureName, fake] of Object.entries<
+      FakeAcceptingAnyInput | undefined
+    >(router ?? {})) {
       if (fake) fakes.set(`${routerName}.${procedureName}`, fake);
     }
   }
@@ -82,6 +59,7 @@ function fakeLink(procedures: FakeProcedures): TRPCLink<AppRouter> {
         Promise.resolve()
           .then(() => {
             if (!fake) {
+              unfakedCalls.push(op.path);
               throw new TRPCError({
                 code: "NOT_IMPLEMENTED",
                 message: `No fake for ${op.path}`,

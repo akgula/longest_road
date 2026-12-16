@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterEach, expect, vi } from "vitest";
 
-import { fakeClerk, fakeRouter } from "~/test/render";
+import { fakeClerk, fakeRouter } from "~/test/fakes";
+import { takeUnfakedCalls } from "~/test/render";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => fakeRouter,
@@ -19,4 +20,5 @@ vi.mock("@clerk/nextjs", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  expect(takeUnfakedCalls(), "procedures called without a fake").toEqual([]);
 });
