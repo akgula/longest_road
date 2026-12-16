@@ -1,5 +1,7 @@
 import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
 
+import { GUEST_NAME_MAX_LENGTH } from "~/lib/player-rules";
 import { type Database } from "~/server/db/database";
 import { players } from "~/server/db/schema";
 import { type Group, type GroupRole, roleIn } from "~/server/domain/group";
@@ -7,6 +9,8 @@ import {
   type ProfileLookup,
   UNNAMED_PLAYER,
 } from "~/server/profiles/profile-lookup";
+
+export const guestName = z.string().trim().min(1).max(GUEST_NAME_MAX_LENGTH);
 
 export type PlayerRole = GroupRole | "guest";
 
@@ -49,4 +53,16 @@ export async function listPlayersOf(
       role: roleIn(group, { userId: row.userId, role: row.role }),
     };
   });
+}
+
+export async function createGuest(
+  db: Database,
+  { groupId, name }: { groupId: string; name: string },
+) {
+  const [guest] = await db
+    .insert(players)
+    .values({ groupId, guestName: name })
+    .returning();
+  if (!guest) throw new Error("Inserting a Guest returned no row");
+  return guest;
 }

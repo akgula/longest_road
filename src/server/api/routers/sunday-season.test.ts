@@ -1,0 +1,251 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import { createTestApp, type TestApp } from "~/test/test-app";
+
+const ana = { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" };
+const cem = { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" };
+
+describe("A Sunday season of Games", () => {
+  let app: TestApp;
+  let groupId: string;
+  let anaId: string;
+  let cemId: string;
+
+  beforeAll(async () => {
+    app = await createTestApp({ user_ana: ana, user_cem: cem });
+  });
+
+  beforeEach(async () => {
+    await app.reset();
+    const created = await app
+      .callerFor("user_ana")
+      .group.create({ name: "Catan Sundays" });
+    groupId = created.id;
+    await app.addMember(groupId, { userId: "user_cem", role: "member" });
+
+    const { players } = await app.callerFor("user_ana").group.get({ groupId });
+    anaId = players.find((player) => player.name === ana.name)!.id;
+    cemId = players.find((player) => player.name === cem.name)!.id;
+  });
+
+  it("lets Admins add the regulars as Guests, any Member record the Games, and everyone read them back newest first", async () => {
+    const asAna = app.callerFor("user_ana");
+    const asCem = app.callerFor("user_cem");
+    const sara = await asAna.player.createGuest({ groupId, name: "Sara" });
+    const deniz = await asAna.player.createGuest({ groupId, name: "Deniz" });
+
+    const lastSunday = await asCem.game.record({
+      groupId,
+      playedOn: "2026-11-29",
+      players: [
+        { playerId: anaId, finalScore: 7 },
+        { playerId: sara.id, finalScore: 10 },
+        { playerId: cemId, finalScore: 8 },
+      ],
+      winnerId: sara.id,
+    });
+    const firstTonight = await asAna.game.record({
+      groupId,
+      playedOn: "2026-12-06",
+      players: [
+        { playerId: deniz.id, finalScore: null },
+        { playerId: anaId, finalScore: null },
+      ],
+      winnerId: anaId,
+    });
+    const rematch = await asCem.game.record({
+      groupId,
+      playedOn: "2026-12-06",
+      players: [
+        { playerId: anaId, finalScore: 6 },
+        { playerId: cemId, finalScore: 10 },
+        { playerId: deniz.id, finalScore: null },
+        { playerId: sara.id, finalScore: 9 },
+      ],
+      winnerId: cemId,
+    });
+
+    const history = await asCem.game.list({ groupId });
+
+    expect(history).toEqual([
+      {
+        id: rematch.id,
+        playedOn: "2026-12-06",
+        players: [
+          {
+            id: cemId,
+            name: cem.name,
+            imageUrl: cem.imageUrl,
+            role: "member",
+            finalScore: 10,
+            isWinner: true,
+          },
+          {
+            id: sara.id,
+            name: "Sara",
+            imageUrl: null,
+            role: "guest",
+            finalScore: 9,
+            isWinner: false,
+          },
+          {
+            id: anaId,
+            name: ana.name,
+            imageUrl: ana.imageUrl,
+            role: "owner",
+            finalScore: 6,
+            isWinner: false,
+          },
+          {
+            id: deniz.id,
+            name: "Deniz",
+            imageUrl: null,
+            role: "guest",
+            finalScore: null,
+            isWinner: false,
+          },
+        ],
+      },
+      {
+        id: firstTonight.id,
+        playedOn: "2026-12-06",
+        players: [
+          expect.objectContaining({
+            id: anaId,
+            isWinner: true,
+            finalScore: null,
+          }),
+          expect.objectContaining({
+            id: deniz.id,
+            isWinner: false,
+            finalScore: null,
+          }),
+        ],
+      },
+      {
+        id: lastSunday.id,
+        playedOn: "2026-11-29",
+        players: [
+          expect.objectContaining({
+            id: sara.id,
+            isWinner: true,
+            finalScore: 10,
+          }),
+          expect.objectContaining({
+            id: cemId,
+            isWinner: false,
+            finalScore: 8,
+          }),
+          expect.objectContaining({
+            id: anaId,
+            isWinner: false,
+            finalScore: 7,
+          }),
+        ],
+      },
+    ]);
+  });
+
+  it("rejects Games that can't have happened, and records none of them", async () => {
+    const asAna = app.callerFor("user_ana");
+    const guests = await Promise.all(
+      Array.from({ length: MAX_PLAYERS }, (_, n) =>
+        asAna.player.createGuest({ groupId, name: `Guest ${n + 1}` }),
+      ),
+    );
+    const otherGroup = await app
+      .callerFor("user_ben")
+      .group.create({ name: "Ben's Table" });
+    const { players: otherPlayers } = await app
+      .callerFor("user_ben")
+      .group.get({ groupId: otherGroup.id });
+    const stranger = otherPlayers[0]!;
+
+    const lineUp = (ids: string[]) =>
+      ids.map((playerId) => ({ playerId, finalScore: null }));
+    const twoDaysAhead = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+    const valid = {
+      groupId,
+      playedOn: "2026-12-06",
+      players: lineUp([anaId, cemId]),
+      winnerId: anaId,
+    };
+
+    const invalidGames = {
+      "too few Players": {
+        ...valid,
+        players: lineUp([anaId, cemId].slice(0, MIN_PLAYERS - 1)),
+      },
+      "too many Players": {
+        ...valid,
+        players: lineUp([anaId, ...guests.map((guest) => guest.id)]),
+      },
+      "the same Player twice": {
+        ...valid,
+        players: lineUp([anaId, cemId, cemId]),
+      },
+      "a Winner who didn't play": { ...valid, winnerId: guests[0]!.id },
+      "a date in the future": { ...valid, playedOn: twoDaysAhead },
+      "a negative Final Score": {
+        ...valid,
+        players: [
+          { playerId: anaId, finalScore: 10 },
+          { playerId: cemId, finalScore: -1 },
+        ],
+      },
+      "a fractional Final Score": {
+        ...valid,
+        players: [
+          { playerId: anaId, finalScore: 10 },
+          { playerId: cemId, finalScore: 7.5 },
+        ],
+      },
+      "a Player from another Group": {
+        ...valid,
+        players: lineUp([anaId, stranger.id]),
+      },
+    };
+
+    for (const [problem, game] of Object.entries(invalidGames)) {
+      await expect(asAna.game.record(game), problem).rejects.toMatchObject({
+        code: "BAD_REQUEST",
+      });
+    }
+    expect(await asAna.game.list({ groupId })).toEqual([]);
+  });
+
+  it("keeps people outside the Group, and people not signed in, from recording Games or reading the history", async () => {
+    const game = {
+      groupId,
+      playedOn: "2026-12-06",
+      players: [
+        { playerId: anaId, finalScore: null },
+        { playerId: cemId, finalScore: null },
+      ],
+      winnerId: cemId,
+    };
+    await app.callerFor("user_cem").game.record(game);
+
+    const outsider = app.callerFor("user_dan");
+    const anonymous = app.anonymousCaller();
+    await expect(outsider.game.record(game)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(outsider.game.list({ groupId })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(anonymous.game.record(game)).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+    await expect(anonymous.game.list({ groupId })).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+
+    expect(await app.callerFor("user_ana").game.list({ groupId })).toHaveLength(
+      1,
+    );
+  });
+});

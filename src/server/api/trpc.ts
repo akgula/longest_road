@@ -5,6 +5,7 @@ import { z, ZodError } from "zod";
 
 import { type Database } from "~/server/db/database";
 import { isAdminRole, roleIn } from "~/server/domain/group";
+import { RuleViolation } from "~/server/domain/rule-violation";
 import { groups, players } from "~/server/db/schema";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
@@ -32,9 +33,21 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
-export const publicProcedure = t.procedure;
+const ruleViolationsAsBadRequests = t.middleware(async ({ next }) => {
+  const result = await next();
+  if (!result.ok && result.error.cause instanceof RuleViolation) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: result.error.cause.message,
+      cause: result.error.cause,
+    });
+  }
+  return result;
+});
 
-export const signedInProcedure = t.procedure.use(({ ctx, next }) => {
+export const publicProcedure = t.procedure.use(ruleViolationsAsBadRequests);
+
+export const signedInProcedure = publicProcedure.use(({ ctx, next }) => {
   if (ctx.userId === null) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
   }
