@@ -10,7 +10,7 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 ### Provisional code
 
-The UI so far is a placeholder written before the design. Don't build on it or copy its patterns. Read `docs/agents/provisional-code.md` before touching the screens.
+Some UI was written before the design and is a placeholder. Don't build on it or copy its patterns. Read `docs/agents/provisional-code.md` before touching the screens: it lists what is provisional and what is settled.
 
 ### Design before UI
 

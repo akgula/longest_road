@@ -29,7 +29,7 @@ The Group's history and home tab.
 - Date wording: "Today", "Yesterday", otherwise "Sun 13 Dec"; the year is added only for a past year ("Sun 29 Dec 2025"). "Today" is the viewer's local day.
 - Several Games on one date: the one recorded last is on top.
 - The other Players in the group are ordered by Final Score, then name, so the order carries meaning without showing scores.
-- Members show their Profile picture; a Guest has no picture, so their avatar is their initials in a dashed circle. This is provisional until the Player row is designed with the Players screen.
+- Members show their Profile picture; a Guest has no picture, so their avatar is their initials in a dashed circle.
 - The whole history loads at once; paging can come when a Group needs it.
 - Tapping a card does nothing yet. Opening a Game arrives with editing in #7.
 
