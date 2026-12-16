@@ -1,1 +1,1 @@
-export const GROUP_NAME_MAX_LENGTH = 60;
+export const GROUP_NAME_MAX_LENGTH = 40;

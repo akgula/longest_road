@@ -67,3 +67,10 @@ export async function listGroupsOf(db: Database, userId: string) {
     isOwner: isOwnerOf(group, userId),
   }));
 }
+
+export async function renameGroup(
+  db: Database,
+  { groupId, name }: { groupId: string; name: string },
+) {
+  await db.update(groups).set({ name }).where(eq(groups.id, groupId));
+}
