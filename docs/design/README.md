@@ -70,18 +70,26 @@ Set by #6, see [6-guests-and-games.md](6-guests-and-games.md#shared-patterns-thi
 - **Player avatar**: shadcn `Avatar` with the Member's Profile picture, falling back to initials. A Guest, who has no picture, gets initials in a dashed circle.
 - **Empty state**: a dashed box with a muted round icon, a short title, one line of text and an optional primary action.
 
+### P4 · Player row, Player picker and Player order
+
+Set by #6, see [6-guests-and-games.md](6-guests-and-games.md#shared-patterns-this-ticket-sets).
+
+- **Player row**: avatar, name, and a "Guest" `Badge` for Guests, at least 48 px tall, with an optional control on the right.
+- **Player picker**: a bordered list of Player rows you tick (round tick on the right, ticked rows tinted), with an optional maximum and an optional last row for an action such as Add Guest.
+- **Player order**: Members first, then Guests, each A–Z.
+
 ## Screens
 
 Each ticket links its screens here once its design step is done.
 
-| Ticket                          | Screens                                          | Design                                                                            |
-| ------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------- |
-| #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players | [Games agreed](6-guests-and-games.md); Record Game and Players _not designed yet_ |
-| #3 Leaderboard and Player stats | Leaderboard, Player stats                        | _not designed yet_                                                                |
-| #4 Head-to-Head                 | Head-to-Head                                     | _not designed yet_                                                                |
-| #5 Invites and Claims           | Invite a Guest, accept Invite                    | _not designed yet_                                                                |
-| #7 Correcting Games             | Edit Game, delete confirmation                   | _not designed yet_                                                                |
-| #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_                                                                |
-| #9 Roles                        | Roles on the Players screen                      | _not designed yet_                                                                |
+| Ticket                          | Screens                                          | Design                          |
+| ------------------------------- | ------------------------------------------------ | ------------------------------- |
+| #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players | [Agreed](6-guests-and-games.md) |
+| #3 Leaderboard and Player stats | Leaderboard, Player stats                        | _not designed yet_              |
+| #4 Head-to-Head                 | Head-to-Head                                     | _not designed yet_              |
+| #5 Invites and Claims           | Invite a Guest, accept Invite                    | _not designed yet_              |
+| #7 Correcting Games             | Edit Game, delete confirmation                   | _not designed yet_              |
+| #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_              |
+| #9 Roles                        | Roles on the Players screen                      | _not designed yet_              |
 
 Sign-in, sign-up and Profile use Clerk's prebuilt components with Clerk's shadcn theme, and get no design of their own.
