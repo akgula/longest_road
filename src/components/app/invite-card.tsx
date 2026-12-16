@@ -84,7 +84,7 @@ export function InviteCard({
       return null;
     case "open":
       return (
-        <InvitationCard
+        <OpenInviteCard
           invite={shown}
           token={token}
           accepting={accept.isPending || accept.isSuccess}
@@ -95,7 +95,7 @@ export function InviteCard({
   }
 }
 
-function InvitationCard({
+function OpenInviteCard({
   invite,
   token,
   accepting,
@@ -174,7 +174,7 @@ function InvitationCard({
               Signed in as {invite.viewerName} ·{" "}
               <Button
                 variant="link"
-                className="h-auto p-0 text-sm font-medium"
+                className="h-11 px-1 text-sm font-medium"
                 onClick={() =>
                   void clerk.signOut({ redirectUrl: invitePath(token) })
                 }

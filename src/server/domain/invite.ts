@@ -7,7 +7,7 @@ import { type Database } from "~/server/db/database";
 import { groups, invites, players } from "~/server/db/schema";
 import { recordVisit } from "~/server/domain/landing";
 import { RuleViolation } from "~/server/domain/rule-violation";
-import { type DisplayedPlayer } from "~/server/domain/player";
+import { type DisplayedPlayer, displayedGuest } from "~/server/domain/player";
 import { gameCountsOf, type GameCounts } from "~/server/domain/stats";
 import {
   type ProfileLookup,
@@ -15,6 +15,7 @@ import {
 } from "~/server/profiles/profile-lookup";
 
 const TOKEN_BYTES = 16;
+const MEMBERSHIP_CONSTRAINT = "player_group_user_unique";
 
 export interface JoinedGroup {
   state: "joined";
@@ -71,13 +72,15 @@ async function guestOf(db: Database, groupId: string, playerId: string) {
   return guest;
 }
 
+export interface GuestInvite {
+  groupId: string;
+  playerId: string;
+  createdByUserId: string;
+}
+
 export async function inviteLinkFor(
   db: Database,
-  {
-    groupId,
-    playerId,
-    createdByUserId,
-  }: { groupId: string; playerId: string; createdByUserId: string },
+  { groupId, playerId, createdByUserId }: GuestInvite,
 ) {
   await guestOf(db, groupId, playerId);
   const [live] = await db
@@ -97,11 +100,7 @@ export async function inviteLinkFor(
 
 export async function renewInviteLink(
   db: Database,
-  {
-    groupId,
-    playerId,
-    createdByUserId,
-  }: { groupId: string; playerId: string; createdByUserId: string },
+  { groupId, playerId, createdByUserId }: GuestInvite,
 ) {
   await guestOf(db, groupId, playerId);
   return db.transaction(async (tx) => {
@@ -145,7 +144,7 @@ async function findInvite(db: Database, token: string, { lock = false } = {}) {
 
 type FoundInvite = NonNullable<Awaited<ReturnType<typeof findInvite>>>;
 
-async function refusalOrJoined(
+async function outcomeWithoutClaim(
   db: Database,
   profiles: ProfileLookup,
   { invite, group, guest }: FoundInvite,
@@ -212,26 +211,48 @@ export async function lookUpInvite(
   const found = await findInvite(db, token);
   if (!found) return { state: "invalid", groupName: null };
 
-  const verdict = await refusalOrJoined(db, profiles, found, userId);
-  if (verdict) return verdict;
+  const settled = await outcomeWithoutClaim(db, profiles, found, userId);
+  if (settled) return settled;
 
   const { group, guest } = found;
   return {
     state: "open",
     groupName: group.name,
     invitedBy: await invitedByOf(db, profiles, found),
-    guest: {
-      id: guest.id,
-      name: guest.guestName ?? UNNAMED_PLAYER,
-      imageUrl: null,
-      role: "guest",
-    },
+    guest: displayedGuest(guest),
     ...(await gameCountsOf(db, group.id, guest.id)),
     viewerName: userId === null ? null : await profileNameOf(profiles, userId),
   };
 }
 
+function isDuplicateMembership(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (
+    "constraint_name" in error &&
+    error.constraint_name === MEMBERSHIP_CONSTRAINT
+  ) {
+    return true;
+  }
+  if ("constraint" in error && error.constraint === MEMBERSHIP_CONSTRAINT) {
+    return true;
+  }
+  return isDuplicateMembership(error.cause);
+}
+
 export async function acceptInvite(
+  db: Database,
+  profiles: ProfileLookup,
+  claim: { token: string; userId: string },
+): Promise<InviteOutcome> {
+  try {
+    return await claimThroughInvite(db, profiles, claim);
+  } catch (error) {
+    if (!isDuplicateMembership(error)) throw error;
+    return claimThroughInvite(db, profiles, claim);
+  }
+}
+
+async function claimThroughInvite(
   db: Database,
   profiles: ProfileLookup,
   { token, userId }: { token: string; userId: string },
@@ -240,8 +261,8 @@ export async function acceptInvite(
     const found = await findInvite(tx, token, { lock: true });
     if (!found) return { state: "invalid", groupName: null };
 
-    const verdict = await refusalOrJoined(tx, profiles, found, userId);
-    if (verdict) return verdict;
+    const settled = await outcomeWithoutClaim(tx, profiles, found, userId);
+    if (settled) return settled;
 
     await tx
       .update(players)

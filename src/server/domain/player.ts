@@ -17,6 +17,18 @@ export interface DisplayedPlayer extends PlayerIdentity {
   id: string;
 }
 
+export function displayedGuest(guest: {
+  id: string;
+  guestName: string | null;
+}): DisplayedPlayer {
+  return {
+    id: guest.id,
+    name: guest.guestName ?? UNNAMED_PLAYER,
+    imageUrl: null,
+    role: "guest",
+  };
+}
+
 export async function listPlayersOf(
   db: Database,
   profiles: ProfileLookup,
@@ -32,14 +44,7 @@ export async function listPlayersOf(
   const profilesByUserId = await profiles.getProfiles(memberUserIds);
 
   const listed: DisplayedPlayer[] = rows.map((row) => {
-    if (row.userId === null || row.role === null) {
-      return {
-        id: row.id,
-        name: row.guestName ?? UNNAMED_PLAYER,
-        imageUrl: null,
-        role: "guest",
-      };
-    }
+    if (row.userId === null || row.role === null) return displayedGuest(row);
 
     const profile = profilesByUserId.get(row.userId);
     return {
@@ -75,5 +80,5 @@ export async function createGuest(
     .values({ groupId, guestName: name })
     .returning({ id: players.id });
   if (!guest) throw new Error("Inserting a Guest returned no row");
-  return { id: guest.id, name, imageUrl: null, role: "guest" };
+  return displayedGuest({ id: guest.id, guestName: name });
 }
