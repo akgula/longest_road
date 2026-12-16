@@ -23,18 +23,20 @@ export function GameCard({ game }: { game: RecordedGame }) {
           {winner.name}
         </span>
       </div>
-      <AvatarGroup
-        role="img"
-        aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
-      >
-        {others.map((player) => (
-          <PlayerAvatar key={player.id} player={player} className="size-10" />
-        ))}
-      </AvatarGroup>
-      <PlayedOn
-        playedOn={game.playedOn}
-        className="ml-auto shrink-0 self-start text-sm text-muted-foreground"
-      />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <PlayedOn
+          playedOn={game.playedOn}
+          className="text-sm text-muted-foreground"
+        />
+        <AvatarGroup
+          role="img"
+          aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
+        >
+          {others.map((player) => (
+            <PlayerAvatar key={player.id} player={player} className="size-10" />
+          ))}
+        </AvatarGroup>
+      </div>
     </Card>
   );
 }

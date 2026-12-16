@@ -21,7 +21,7 @@ The Group's history and home tab.
 - **The Winner stands apart** on the left of the card: a red lucide `Crown` above a larger avatar (56 px, ringed in `ring-primary`), with the Winner's name underneath. Only the Winner's name is shown.
 - **The other Players** are a shadcn `AvatarGroup` (40 px avatars) to the right of the Winner, **without names**. Screen readers hear "Also played: …".
 - **No Final Scores** on the card. They are recorded and stored, but not shown here.
-- **The date** sits top-right of the card in muted text.
+- **The date** sits right of the Winner, in muted text, directly above the other Players' avatars and in the same column, so a six-Player Game keeps every avatar at full size without pushing the date aside (changed in #4).
 - **Empty state**: a dashed box with a dice icon, "No Games yet", "Record tonight's Game and it shows up here, with every Game after it.", and a primary **Record Game** button (the bottom bar's ＋ also still works).
 
 ### Small details (decided, not asked)

@@ -193,6 +193,23 @@ describe("HeadToHead", () => {
     expect(within(scoreboard).getByText("4 Shared Games")).toBeInTheDocument();
   });
 
+  it("labels the split bar with each share, so a one-sided bar still reads", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={anaVsCem}
+      />,
+    );
+
+    const scoreboard = screen.getByRole("group", { name: "Record" });
+    expect(within(scoreboard).getByText("Ana 50%")).toBeInTheDocument();
+    expect(within(scoreboard).getByText("Draws 25%")).toBeInTheDocument();
+    expect(within(scoreboard).getByText("Cem 25%")).toBeInTheDocument();
+  });
+
   it("crowns nobody when the wins are level", () => {
     renderWithApp(
       <HeadToHead

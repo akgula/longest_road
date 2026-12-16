@@ -51,36 +51,38 @@ export function SpotlightGameCard({
           {winner.name}
         </span>
       </div>
-      <AvatarGroup
-        role="img"
-        aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
-      >
-        {others.map((player) => (
-          <PlayerAvatar
-            key={player.id}
-            player={player}
-            className={cn(
-              "size-10",
-              isLit(player.id)
-                ? "ring-2 ring-foreground"
-                : "opacity-35 grayscale",
-            )}
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <PlayedOn
+            playedOn={game.playedOn}
+            className="text-sm text-muted-foreground"
           />
-        ))}
-      </AvatarGroup>
-      <div className="ml-auto flex shrink-0 flex-col items-end gap-2 self-start">
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            OUTCOME_COLOURS[outcome],
-          )}
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+              OUTCOME_COLOURS[outcome],
+            )}
+          >
+            {outcomeLabel(outcome, pairNames)}
+          </span>
+        </div>
+        <AvatarGroup
+          role="img"
+          aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
         >
-          {outcomeLabel(outcome, pairNames)}
-        </span>
-        <PlayedOn
-          playedOn={game.playedOn}
-          className="text-sm text-muted-foreground"
-        />
+          {others.map((player) => (
+            <PlayerAvatar
+              key={player.id}
+              player={player}
+              className={cn(
+                "size-10",
+                isLit(player.id)
+                  ? "ring-2 ring-foreground"
+                  : "opacity-35 grayscale",
+              )}
+            />
+          ))}
+        </AvatarGroup>
       </div>
     </Card>
   );

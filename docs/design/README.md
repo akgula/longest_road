@@ -114,7 +114,7 @@ Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket
 
 Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket-sets).
 
-- The Game card seen from two Players' side: those two lit, everyone else faded, and a tag in the outcome colours ("Ahmet won", "Cem won", "Draw") above the date. A separate component; the Games tab's card is unchanged.
+- The Game card seen from two Players' side: those two lit, everyone else faded, and a tag in the outcome colours ("Ahmet won", "Cem won", "Draw") at the end of the date's line, above the avatars. A separate component next to the Games tab's card, which shares its layout (date above the avatars).
 
 ## Screens
 

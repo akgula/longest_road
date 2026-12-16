@@ -72,6 +72,7 @@ export function HeadToHeadScoreboard({
 }) {
   const shared = wins + losses + draws;
   const share = (count: number) => `${(count / shared) * 100}%`;
+  const percent = (count: number) => `${Math.round((count / shared) * 100)}%`;
 
   return (
     <Card role="group" aria-label="Record" className="gap-6 px-6">
@@ -97,10 +98,21 @@ export function HeadToHeadScoreboard({
           leads={losses > wins}
         />
       </div>
-      <div aria-hidden className="flex h-2 overflow-hidden rounded-full">
-        <span className="bg-primary" style={{ width: share(wins) }} />
-        <span className="bg-muted" style={{ width: share(draws) }} />
-        <span className="bg-foreground/70" style={{ width: share(losses) }} />
+      <div aria-hidden className="flex flex-col gap-1.5">
+        <div className="flex h-2 overflow-hidden rounded-full">
+          <span className="bg-primary" style={{ width: share(wins) }} />
+          <span className="bg-muted" style={{ width: share(draws) }} />
+          <span className="bg-foreground/70" style={{ width: share(losses) }} />
+        </div>
+        <div className="flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+          <span>
+            {shortNameOf(first.id)} {percent(wins)}
+          </span>
+          <span>Draws {percent(draws)}</span>
+          <span>
+            {shortNameOf(second.id)} {percent(losses)}
+          </span>
+        </div>
       </div>
       <p className="text-center text-sm text-muted-foreground">
         {plural(shared, "Shared Game", "Shared Games")}
