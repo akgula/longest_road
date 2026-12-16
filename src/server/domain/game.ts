@@ -1,0 +1,157 @@
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { z } from "zod";
+
+import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import { isTimeZone, todayIn } from "~/lib/played-on";
+import { type Database } from "~/server/db/database";
+import { gamePlayers, games, players } from "~/server/db/schema";
+import { type Group } from "~/server/domain/group";
+import { type DisplayedPlayer, listPlayersOf } from "~/server/domain/player";
+import { RuleViolation } from "~/server/domain/rule-violation";
+import { type ProfileLookup } from "~/server/profiles/profile-lookup";
+
+export const recordGameInput = z
+  .object({
+    playedOn: z.string().date(),
+    timeZone: z.string().refine(isTimeZone, {
+      message: "Send the recorder's time zone, e.g. Europe/London.",
+    }),
+    players: z
+      .array(
+        z.object({
+          playerId: z.string().uuid(),
+          finalScore: z.number().int().min(0).max(MAX_FINAL_SCORE).nullable(),
+        }),
+      )
+      .min(MIN_PLAYERS)
+      .max(MAX_PLAYERS)
+      .refine(
+        (lineUp) =>
+          new Set(lineUp.map((player) => player.playerId)).size ===
+          lineUp.length,
+        { message: "Each Player can play only once in a Game." },
+      ),
+    winnerPlayerId: z.string().uuid(),
+  })
+  .refine((game) => game.playedOn <= todayIn(game.timeZone), {
+    message: "A Game can't be played in the future.",
+    path: ["playedOn"],
+  })
+  .refine(
+    (game) =>
+      game.players.some((player) => player.playerId === game.winnerPlayerId),
+    {
+      message: "The Winner must be one of the Players.",
+      path: ["winnerPlayerId"],
+    },
+  );
+
+export type RecordGameInput = z.infer<typeof recordGameInput>;
+
+export interface GamePlayer extends DisplayedPlayer {
+  finalScore: number | null;
+  isWinner: boolean;
+}
+
+export interface RecordedGame {
+  id: string;
+  playedOn: string;
+  players: GamePlayer[];
+}
+
+export async function recordGame(
+  db: Database,
+  {
+    groupId,
+    recordedByUserId,
+    game,
+  }: { groupId: string; recordedByUserId: string; game: RecordGameInput },
+) {
+  return db.transaction(async (tx) => {
+    const playerIds = game.players.map((player) => player.playerId);
+    const inGroup = await tx
+      .select({ id: players.id })
+      .from(players)
+      .where(and(eq(players.groupId, groupId), inArray(players.id, playerIds)));
+    if (inGroup.length !== playerIds.length) {
+      throw new RuleViolation("Every Player must belong to the Game's Group.");
+    }
+
+    const [recorded] = await tx
+      .insert(games)
+      .values({
+        groupId,
+        playedOn: game.playedOn,
+        winnerPlayerId: game.winnerPlayerId,
+        recordedByUserId,
+      })
+      .returning();
+    if (!recorded) throw new Error("Inserting a Game returned no row");
+
+    await tx.insert(gamePlayers).values(
+      game.players.map(({ playerId, finalScore }) => ({
+        gameId: recorded.id,
+        playerId,
+        finalScore,
+      })),
+    );
+
+    return recorded;
+  });
+}
+
+function byStanding(a: GamePlayer, b: GamePlayer) {
+  return (
+    Number(b.isWinner) - Number(a.isWinner) ||
+    (b.finalScore ?? -1) - (a.finalScore ?? -1) ||
+    a.name.localeCompare(b.name)
+  );
+}
+
+export async function listGamesOf(
+  db: Database,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
+): Promise<RecordedGame[]> {
+  const gameRows = await db
+    .select()
+    .from(games)
+    .where(eq(games.groupId, group.id))
+    .orderBy(desc(games.playedOn), desc(games.createdAt), desc(games.id));
+  if (gameRows.length === 0) return [];
+
+  const participationRows = await db
+    .select()
+    .from(gamePlayers)
+    .where(
+      inArray(
+        gamePlayers.gameId,
+        gameRows.map((game) => game.id),
+      ),
+    );
+  const playersById = new Map(
+    (await listPlayersOf(db, profiles, group)).map((player) => [
+      player.id,
+      player,
+    ]),
+  );
+
+  return gameRows.map((game) => ({
+    id: game.id,
+    playedOn: game.playedOn,
+    players: participationRows
+      .filter((row) => row.gameId === game.id)
+      .flatMap((row) => {
+        const player = playersById.get(row.playerId);
+        if (!player) return [];
+        return [
+          {
+            ...player,
+            finalScore: row.finalScore,
+            isWinner: row.playerId === game.winnerPlayerId,
+          },
+        ];
+      })
+      .sort(byStanding),
+  }));
+}

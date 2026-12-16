@@ -1,3 +1,50 @@
-export default function GamesPage() {
-  return <h1 className="text-2xl font-semibold">Games</h1>;
+import { DicesIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
+
+import { EmptyState } from "~/components/app/empty-state";
+import { GameCard } from "~/components/app/game-card";
+import { groupPath, RECORD_GAME_SEGMENT } from "~/components/app/group-tabs";
+import { Button } from "~/components/ui/button";
+import { api } from "~/trpc/server";
+
+export default async function GamesPage({
+  params,
+}: {
+  params: Promise<{ groupId: string }>;
+}) {
+  const { groupId } = await params;
+  const games = await api.game.list({ groupId });
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold">Games</h1>
+      {games.length === 0 ? (
+        <EmptyState
+          icon={DicesIcon}
+          title="No Games yet"
+          action={
+            <Button
+              nativeButton={false}
+              className="mt-2 h-11 text-base"
+              render={<Link href={groupPath(groupId, RECORD_GAME_SEGMENT)} />}
+            >
+              <PlusIcon />
+              Record Game
+            </Button>
+          }
+        >
+          Record tonight&apos;s Game and it shows up here, with every Game after
+          it.
+        </EmptyState>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {games.map((game) => (
+            <li key={game.id}>
+              <GameCard game={game} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }

@@ -1,20 +1,20 @@
 import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
 
+import { membersThenGuests, type PlayerIdentity } from "~/lib/player-identity";
+import { GUEST_NAME_MAX_LENGTH } from "~/lib/player-rules";
 import { type Database } from "~/server/db/database";
 import { players } from "~/server/db/schema";
-import { type Group, type GroupRole, roleIn } from "~/server/domain/group";
+import { type Group, roleIn } from "~/server/domain/group";
 import {
   type ProfileLookup,
   UNNAMED_PLAYER,
 } from "~/server/profiles/profile-lookup";
 
-export type PlayerRole = GroupRole | "guest";
+export const guestName = z.string().trim().min(1).max(GUEST_NAME_MAX_LENGTH);
 
-export interface DisplayedPlayer {
+export interface DisplayedPlayer extends PlayerIdentity {
   id: string;
-  name: string;
-  imageUrl: string | null;
-  role: PlayerRole;
 }
 
 export async function listPlayersOf(
@@ -31,7 +31,7 @@ export async function listPlayersOf(
   const memberUserIds = rows.flatMap((row) => (row.userId ? [row.userId] : []));
   const profilesByUserId = await profiles.getProfiles(memberUserIds);
 
-  return rows.map((row) => {
+  const listed: DisplayedPlayer[] = rows.map((row) => {
     if (row.userId === null || row.role === null) {
       return {
         id: row.id,
@@ -49,4 +49,17 @@ export async function listPlayersOf(
       role: roleIn(group, { userId: row.userId, role: row.role }),
     };
   });
+  return listed.sort(membersThenGuests);
+}
+
+export async function createGuest(
+  db: Database,
+  { groupId, name }: { groupId: string; name: string },
+): Promise<DisplayedPlayer> {
+  const [guest] = await db
+    .insert(players)
+    .values({ groupId, guestName: name })
+    .returning({ id: players.id });
+  if (!guest) throw new Error("Inserting a Guest returned no row");
+  return { id: guest.id, name, imageUrl: null, role: "guest" };
 }
