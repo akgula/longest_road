@@ -9,6 +9,7 @@ import {
 import {
   createGroup,
   groupName,
+  isAdminRole,
   listGroupsOf,
   renameGroup,
 } from "~/server/domain/group";
@@ -48,7 +49,7 @@ export const groupRouter = createTRPCRouter({
     id: ctx.group.id,
     name: ctx.group.name,
     isOwner: ctx.role === "owner",
-    canRename: ctx.role !== "member",
+    canRename: isAdminRole(ctx.role),
     players: await listPlayersOf(ctx.db, ctx.profiles, ctx.group),
   })),
 });

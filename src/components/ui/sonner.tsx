@@ -9,7 +9,10 @@ import {
 } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-const toasterStyle: React.CSSProperties & Record<`--${string}`, string> = {
+interface ToasterStyle
+  extends React.CSSProperties, Record<`--${string}`, string> {}
+
+const toasterStyle: ToasterStyle = {
   "--normal-bg": "var(--popover)",
   "--normal-text": "var(--popover-foreground)",
   "--normal-border": "var(--border)",

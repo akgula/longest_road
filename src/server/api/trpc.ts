@@ -4,7 +4,7 @@ import superjson from "superjson";
 import { z, ZodError } from "zod";
 
 import { type Database } from "~/server/db/database";
-import { roleIn } from "~/server/domain/group";
+import { isAdminRole, roleIn } from "~/server/domain/group";
 import { groups, players } from "~/server/db/schema";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
@@ -69,7 +69,7 @@ export const memberProcedure = signedInProcedure
   });
 
 export const adminProcedure = memberProcedure.use(({ ctx, next }) => {
-  if (ctx.role === "member") {
+  if (!isAdminRole(ctx.role)) {
     throw new TRPCError({ code: "FORBIDDEN" });
   }
   return next();

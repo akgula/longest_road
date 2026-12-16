@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { groupPath } from "~/components/app/group-tabs";
+import { groupPath, type CurrentGroup } from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
 import {
   Drawer,
@@ -20,10 +20,10 @@ import { Label } from "~/components/ui/label";
 import { GROUP_NAME_MAX_LENGTH } from "~/lib/group-rules";
 import { api } from "~/trpc/react";
 
-export type GroupForm = "new" | "rename";
+export type GroupNameAction = "new" | "rename";
 
 const COPY: Record<
-  GroupForm,
+  GroupNameAction,
   { title: string; description: string; submit: string; done: string }
 > = {
   new: {
@@ -46,10 +46,10 @@ export function GroupNameDrawer({
   onOpenChange,
   current,
 }: {
-  form: GroupForm;
+  form: GroupNameAction;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  current: { id: string; name: string };
+  current: CurrentGroup;
 }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -70,8 +70,8 @@ function GroupNameForm({
   current,
   onDone,
 }: {
-  form: GroupForm;
-  current: { id: string; name: string };
+  form: GroupNameAction;
+  current: CurrentGroup;
   onDone: () => void;
 }) {
   const router = useRouter();

@@ -19,6 +19,10 @@ export function isOwnerOf(group: Pick<Group, "ownerUserId">, userId: string) {
   return group.ownerUserId === userId;
 }
 
+export function isAdminRole(role: GroupRole) {
+  return role !== "member";
+}
+
 export function roleIn(
   group: Pick<Group, "ownerUserId">,
   member: { userId: string; role: Exclude<GroupRole, "owner"> },

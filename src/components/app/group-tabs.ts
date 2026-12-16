@@ -6,8 +6,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export type GroupSegment =
+  "games" | "leaderboard" | "head-to-head" | "players" | "record";
+
 export interface GroupTab {
-  segment: string;
+  segment: GroupSegment;
   label: string;
   icon: LucideIcon;
 }
@@ -19,8 +22,17 @@ export const GROUP_TABS: readonly GroupTab[] = [
   { segment: "players", label: "Players", icon: UsersIcon },
 ];
 
-export const RECORD_GAME_SEGMENT = "record";
+export const RECORD_GAME_SEGMENT: GroupSegment = "record";
 
-export function groupPath(groupId: string, segment: string) {
+export interface CurrentGroup {
+  id: string;
+  name: string;
+}
+
+export interface SwitcherGroup extends CurrentGroup {
+  canRename: boolean;
+}
+
+export function groupPath(groupId: string, segment: GroupSegment) {
   return `/groups/${groupId}/${segment}`;
 }

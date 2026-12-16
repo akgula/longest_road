@@ -6,6 +6,10 @@ import { createGroup, listGroupsOf } from "~/server/domain/group";
 
 export const DEFAULT_GROUP_NAME = "Sunday Catan";
 
+function createDefaultGroup(db: Database, userId: string) {
+  return createGroup(db, { name: DEFAULT_GROUP_NAME, ownerUserId: userId });
+}
+
 async function welcome(db: Database, userId: string) {
   await db.transaction(async (tx) => {
     const [newcomer] = await tx
@@ -15,7 +19,7 @@ async function welcome(db: Database, userId: string) {
       .returning();
     if (!newcomer) return;
 
-    await createGroup(tx, { name: DEFAULT_GROUP_NAME, ownerUserId: userId });
+    await createDefaultGroup(tx, userId);
   });
 }
 
@@ -38,10 +42,7 @@ export async function landingGroupOf(db: Database, userId: string) {
   const [first] = await listGroupsOf(db, userId);
   if (first) return first.id;
 
-  const group = await createGroup(db, {
-    name: DEFAULT_GROUP_NAME,
-    ownerUserId: userId,
-  });
+  const group = await createDefaultGroup(db, userId);
   return group.id;
 }
 

@@ -7,14 +7,13 @@ import {
   PlusIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
 
 import {
   GroupNameDrawer,
-  type GroupForm,
+  type GroupNameAction,
 } from "~/components/app/group-name-drawer";
-import { groupPath } from "~/components/app/group-tabs";
+import { groupPath, type SwitcherGroup } from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
 import {
   Drawer,
@@ -29,15 +28,14 @@ export function GroupSwitcher({
   current,
   groups,
 }: {
-  current: Pick<RouterOutputs["group"]["get"], "id" | "name" | "canRename">;
+  current: SwitcherGroup;
   groups: RouterOutputs["group"]["listMine"];
 }) {
-  const segment = useSelectedLayoutSegment() ?? "games";
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const [form, setForm] = useState<GroupForm>("new");
+  const [form, setForm] = useState<GroupNameAction>("new");
   const [formOpen, setFormOpen] = useState(false);
 
-  function openForm(next: GroupForm) {
+  function openForm(next: GroupNameAction) {
     setSwitcherOpen(false);
     setForm(next);
     setFormOpen(true);
@@ -66,7 +64,7 @@ export function GroupSwitcher({
                 return (
                   <li key={group.id} className="flex items-center gap-1">
                     <Link
-                      href={groupPath(group.id, segment)}
+                      href={groupPath(group.id, "games")}
                       aria-current={isCurrent ? "page" : undefined}
                       onClick={() => setSwitcherOpen(false)}
                       className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted"
