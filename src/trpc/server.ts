@@ -1,16 +1,8 @@
 import "server-only";
 
-import { createHydrationHelpers } from "@trpc/react-query/rsc";
 import { cache } from "react";
 
 import { createTRPCContext } from "~/server/api/context";
-import { createCaller, type AppRouter } from "~/server/api/root";
-import { createQueryClient } from "./query-client";
+import { createCaller } from "~/server/api/root";
 
-const getQueryClient = cache(createQueryClient);
-const caller = createCaller(cache(createTRPCContext));
-
-export const { trpc: api } = createHydrationHelpers<AppRouter>(
-  caller,
-  getQueryClient,
-);
+export const api = createCaller(cache(createTRPCContext));

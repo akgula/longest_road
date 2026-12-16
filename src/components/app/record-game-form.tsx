@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { CalendarIcon, TrophyIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,7 +25,7 @@ import { membersThenGuests } from "~/lib/player-identity";
 import { useToday } from "~/lib/use-today";
 import { cn } from "~/lib/utils";
 import { type DisplayedPlayer } from "~/server/domain/player";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 
 const FINAL_SCORE_DIGITS = String(MAX_FINAL_SCORE).length;
 
@@ -41,6 +42,7 @@ export function RecordGameForm({
   players: DisplayedPlayer[];
   canAddGuests: boolean;
 }) {
+  const trpc = useTRPC();
   const router = useRouter();
   const today = useToday();
   const [players, setPlayers] = useState(initialPlayers);
@@ -68,15 +70,17 @@ export function RecordGameForm({
           ? `Final Scores go up to ${MAX_FINAL_SCORE}.`
           : null;
 
-  const recordGame = api.game.record.useMutation({
-    onSuccess: () => {
-      toast.success("Game recorded");
-      router.push(groupPath(groupId, "games"));
-    },
-    onError: () => {
-      toast.error("Couldn't save the Game. Try again.");
-    },
-  });
+  const recordGame = useMutation(
+    trpc.game.record.mutationOptions({
+      onSuccess: () => {
+        toast.success("Game recorded");
+        router.push(groupPath(groupId, "games"));
+      },
+      onError: () => {
+        toast.error("Couldn't save the Game. Try again.");
+      },
+    }),
+  );
 
   function toggle(playerId: string) {
     setPickedIds((current) =>

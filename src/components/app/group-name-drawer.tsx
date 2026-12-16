@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { GROUP_NAME_MAX_LENGTH } from "~/lib/group-rules";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 
 export type GroupNameAction = "new" | "rename";
 
@@ -74,25 +75,30 @@ function GroupNameForm({
   current: CurrentGroup;
   onDone: () => void;
 }) {
+  const trpc = useTRPC();
   const router = useRouter();
   const copy = COPY[form];
   const [name, setName] = useState(form === "rename" ? current.name : "");
   const [showEmptyError, setShowEmptyError] = useState(false);
 
-  const createGroup = api.group.create.useMutation({
-    onSuccess: ({ id }) => {
-      onDone();
-      toast.success(copy.done);
-      router.push(groupPath(id, "games"));
-    },
-  });
-  const renameGroup = api.group.rename.useMutation({
-    onSuccess: () => {
-      onDone();
-      toast.success(copy.done);
-      router.refresh();
-    },
-  });
+  const createGroup = useMutation(
+    trpc.group.create.mutationOptions({
+      onSuccess: ({ id }) => {
+        onDone();
+        toast.success(copy.done);
+        router.push(groupPath(id, "games"));
+      },
+    }),
+  );
+  const renameGroup = useMutation(
+    trpc.group.rename.mutationOptions({
+      onSuccess: () => {
+        onDone();
+        toast.success(copy.done);
+        router.refresh();
+      },
+    }),
+  );
   const saving = createGroup.isPending || renameGroup.isPending;
   const failed = createGroup.isError || renameGroup.isError;
   const isEmpty = name.trim() === "";
