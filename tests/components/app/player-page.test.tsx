@@ -68,7 +68,7 @@ describe("PlayerPage", () => {
 
     const medals = screen.getAllByRole("listitem");
     expect(medals).toHaveLength(2);
-    expect(medals[0]).toHaveTextContent("5 Oct 2025");
+    expect(medals[0]).toHaveTextContent("Sun 5 Oct 2025");
     expect(
       screen.getByLabelText("Also played: Zeynep Kaya, Cem"),
     ).toBeInTheDocument();
