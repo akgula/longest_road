@@ -54,7 +54,7 @@ export interface HeadToHeadPair {
 
 export function headToHeadPath(groupId: string, pair: HeadToHeadPair) {
   const query = new URLSearchParams();
-  if (pair.first) query.set("a", pair.first);
+  if (pair.first || pair.second) query.set("a", pair.first ?? "");
   if (pair.second) query.set("b", pair.second);
   const search = query.toString();
   return `${groupPath(groupId, "head-to-head")}${search ? `?${search}` : ""}`;

@@ -136,6 +136,25 @@ describe("HeadToHead", () => {
     );
   });
 
+  it("keeps Player 1 empty in the URL when swapping a single pick", async () => {
+    const { user } = renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={null}
+        record={null}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Swap Players" }));
+
+    expect(fakeRouter.replace).toHaveBeenCalledWith(
+      "/groups/g1/head-to-head?a=&b=ana+santos",
+      { scroll: false },
+    );
+  });
+
   it("can't swap while nobody is picked", () => {
     renderWithApp(
       <HeadToHead

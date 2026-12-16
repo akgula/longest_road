@@ -14,7 +14,7 @@ import {
 import { HeadToHeadScoreboard } from "~/components/app/head-to-head-scoreboard";
 import { SpotlightGameCard } from "~/components/app/spotlight-game-card";
 import { Button } from "~/components/ui/button";
-import { outcomeLabel, outcomeOf } from "~/lib/head-to-head";
+import { outcomeLabel, outcomeOfGame } from "~/lib/head-to-head";
 import { shortNames } from "~/lib/short-names";
 import { cn } from "~/lib/utils";
 import { type DisplayedPlayer } from "~/server/domain/player";
@@ -44,8 +44,7 @@ function RecentForm({
       <FormStrip
         label="Recent form"
         dots={oldestFirst.map((game) => {
-          const winner = game.players.find((player) => player.isWinner);
-          const outcome = outcomeOf(winner?.id, pair);
+          const outcome = outcomeOfGame(game, pair);
           return {
             id: game.id,
             playedOn: game.playedOn,
@@ -67,7 +66,7 @@ function RecentForm({
   );
 }
 
-function Outcome({
+function PairResult({
   players,
   first,
   second,
@@ -83,15 +82,15 @@ function Outcome({
   const firstPlayer = players.find((player) => player.id === first);
   const secondPlayer = players.find((player) => player.id === second);
 
-  if (!firstPlayer && !secondPlayer) {
-    return (
-      <EmptyState icon={SwordsIcon} title="Pick two Players">
-        See how they do when they play each other.
-      </EmptyState>
-    );
-  }
   if (!firstPlayer || !secondPlayer || !record) {
-    const picked = (firstPlayer ?? secondPlayer)!;
+    const picked = firstPlayer ?? secondPlayer;
+    if (!picked) {
+      return (
+        <EmptyState icon={SwordsIcon} title="Pick two Players">
+          See how they do when they play each other.
+        </EmptyState>
+      );
+    }
     return (
       <EmptyState icon={SwordsIcon} title="Pick a second Player">
         See how {shortNameOf(picked.id)} does against them.
@@ -203,7 +202,7 @@ export function HeadToHead({
           isPending && "opacity-60",
         )}
       >
-        <Outcome
+        <PairResult
           players={players}
           first={first}
           second={second}

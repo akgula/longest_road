@@ -4,7 +4,11 @@ import { useEffect, useRef } from "react";
 
 import { ScrollArea, ScrollBar } from "~/components/ui/scroll-area";
 import { formatPlayedOn } from "~/lib/played-on";
-import { OUTCOME_COLOURS, type Outcome } from "~/lib/head-to-head";
+import {
+  OUTCOME_COLOURS,
+  OUTCOME_LETTERS,
+  type Outcome,
+} from "~/lib/head-to-head";
 import { useToday } from "~/lib/use-today";
 import { cn } from "~/lib/utils";
 
@@ -14,8 +18,6 @@ export interface FormDot {
   outcome: Outcome;
   label: string;
 }
-
-const LETTERS: Record<Outcome, string> = { first: "W", second: "L", draw: "D" };
 
 const monthFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
@@ -77,7 +79,7 @@ export function FormStrip({
                   dot.id === selected && "ring-2 ring-ring ring-offset-2",
                 )}
               >
-                {LETTERS[dot.outcome]}
+                {OUTCOME_LETTERS[dot.outcome]}
               </span>
               <span className="h-3 text-[10px] leading-3 whitespace-nowrap text-muted-foreground">
                 {firstOfMonth && monthOf(dot.playedOn, today)}

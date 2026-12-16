@@ -9,6 +9,19 @@ export function outcomeOf(
   return "draw";
 }
 
+export function outcomeOfGame(
+  game: { players: { id: string; isWinner: boolean }[] },
+  pair: readonly [string, string],
+) {
+  return outcomeOf(game.players.find((player) => player.isWinner)?.id, pair);
+}
+
+export const OUTCOME_LETTERS: Record<Outcome, string> = {
+  first: "W",
+  second: "L",
+  draw: "D",
+};
+
 export const OUTCOME_COLOURS: Record<Outcome, string> = {
   first: "bg-primary text-primary-foreground",
   second: "bg-foreground/85 text-background",
@@ -24,8 +37,13 @@ export function outcomeLabel(
   return "Draw";
 }
 
+export interface HeadToHeadSearch {
+  a?: string | string[];
+  b?: string | string[];
+}
+
 export function pickedPair(
-  { a, b }: { a?: string | string[]; b?: string | string[] },
+  { a, b }: HeadToHeadSearch,
   playerIds: ReadonlySet<string>,
   viewerPlayerId: string,
 ) {

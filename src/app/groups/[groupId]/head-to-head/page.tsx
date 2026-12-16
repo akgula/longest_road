@@ -1,5 +1,5 @@
 import { HeadToHead } from "~/components/app/head-to-head";
-import { pickedPair } from "~/lib/head-to-head";
+import { type HeadToHeadSearch, pickedPair } from "~/lib/head-to-head";
 import { api } from "~/trpc/server";
 
 export default async function HeadToHeadPage({
@@ -7,7 +7,7 @@ export default async function HeadToHeadPage({
   searchParams,
 }: {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ a?: string | string[]; b?: string | string[] }>;
+  searchParams: Promise<HeadToHeadSearch>;
 }) {
   const { groupId } = await params;
   const { players, viewerPlayerId } = await api.group.get({ groupId });

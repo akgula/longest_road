@@ -4,7 +4,11 @@ import { PlayedOn } from "~/components/app/played-on";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { AvatarGroup } from "~/components/ui/avatar";
 import { Card } from "~/components/ui/card";
-import { OUTCOME_COLOURS, outcomeLabel, outcomeOf } from "~/lib/head-to-head";
+import {
+  OUTCOME_COLOURS,
+  outcomeLabel,
+  outcomeOfGame,
+} from "~/lib/head-to-head";
 import { cn } from "~/lib/utils";
 import { type RecordedGame } from "~/server/domain/game";
 
@@ -24,7 +28,7 @@ export function SpotlightGameCard({
   const others = game.players
     .filter((player) => !player.isWinner)
     .sort((a, b) => Number(isLit(b.id)) - Number(isLit(a.id)));
-  const outcome = outcomeOf(winner.id, pair);
+  const outcome = outcomeOfGame(game, pair);
 
   return (
     <Card
