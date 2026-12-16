@@ -2,7 +2,7 @@ import { UserPlusIcon } from "lucide-react";
 
 import { AddGuestButton } from "~/components/app/add-guest-button";
 import { EmptyState } from "~/components/app/empty-state";
-import { PlayerRow } from "~/components/app/player-row";
+import { PlayerList } from "~/components/app/player-list";
 import { api } from "~/trpc/server";
 
 export default async function PlayersPage({
@@ -19,13 +19,7 @@ export default async function PlayersPage({
         <h1 className="text-2xl font-semibold">Players</h1>
         {canAddGuests && <AddGuestButton groupId={groupId} />}
       </div>
-      <ul className="flex flex-col divide-y">
-        {players.map((player) => (
-          <li key={player.id}>
-            <PlayerRow player={player} />
-          </li>
-        ))}
-      </ul>
+      <PlayerList groupId={groupId} players={players} />
       {players.length === 1 && (
         <EmptyState icon={UserPlusIcon} title="Just you so far">
           {canAddGuests

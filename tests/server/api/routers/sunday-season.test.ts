@@ -150,6 +150,23 @@ describe("A Sunday season of Games", () => {
         ],
       },
     ]);
+
+    const { entries } = await asCem.stats.leaderboard({ groupId });
+
+    expect(
+      entries.map(({ rank, player, wins, games, winRate }) => ({
+        rank,
+        id: player.id,
+        wins,
+        games,
+        winRate,
+      })),
+    ).toEqual([
+      { rank: 1, id: cemId, wins: 1, games: 2, winRate: 0.5 },
+      { rank: 1, id: sara.id, wins: 1, games: 2, winRate: 0.5 },
+      { rank: 3, id: anaId, wins: 1, games: 3, winRate: 1 / 3 },
+      { rank: 4, id: deniz.id, wins: 0, games: 2, winRate: 0 },
+    ]);
   });
 
   it("rejects Games that can't have happened, and records none of them", async () => {

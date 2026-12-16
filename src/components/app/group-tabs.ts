@@ -36,3 +36,13 @@ export interface SwitcherGroup extends CurrentGroup {
 export function groupPath(groupId: string, segment: GroupSegment) {
   return `/groups/${groupId}/${segment}`;
 }
+
+export type PlayerPageOrigin = "leaderboard" | "players";
+
+export function playerPath(
+  groupId: string,
+  playerId: string,
+  from: PlayerPageOrigin,
+) {
+  return `${groupPath(groupId, "players")}/${playerId}?from=${from}`;
+}

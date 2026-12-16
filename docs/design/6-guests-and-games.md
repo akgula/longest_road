@@ -97,7 +97,7 @@ The Group's Members and Guests.
 
 ### Small details (decided, not asked)
 
-- Tapping a row does nothing yet. Invites (#5) and Roles (#9) add actions to it.
+- Tapping a row does nothing yet. Invites (#5) and Roles (#9) add actions to it. _Since #3: a row opens that Player's [Player page](3-leaderboard-and-player-stats.md#players-rows), where those actions will go._
 - The Owner and Admins aren't marked yet; Roles (#9) decides how.
 
 ### Components
