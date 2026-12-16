@@ -51,6 +51,7 @@ export const groupRouter = createTRPCRouter({
     isOwner: ctx.role === "owner",
     canRename: isAdminRole(ctx.role),
     canAddGuests: isAdminRole(ctx.role),
+    viewerPlayerId: ctx.player.id,
     players: await listPlayersOf(ctx.db, ctx.profiles, ctx.group),
   })),
 });

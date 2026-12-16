@@ -31,11 +31,14 @@ export default async function PlayerRoute({
   const origin: PlayerPageOrigin =
     from === "leaderboard" ? "leaderboard" : "players";
 
+  const { viewerPlayerId, ...summary } = await summaryOf(groupId, playerId);
+
   return (
     <PlayerPage
       groupId={groupId}
-      summary={await summaryOf(groupId, playerId)}
+      summary={summary}
       from={origin}
+      viewerPlayerId={viewerPlayerId}
     />
   );
 }

@@ -7,7 +7,9 @@ import { renderWithApp } from "@tests/support/render";
 describe("PlayerRow", () => {
   it("shows the Guest badge on a Guest", () => {
     renderWithApp(
-      <PlayerRow player={{ name: "Ada", imageUrl: null, role: "guest" }} />,
+      <PlayerRow
+        player={{ id: "ada", name: "Ada", imageUrl: null, role: "guest" }}
+      />,
     );
 
     expect(screen.getByText("Ada")).toBeInTheDocument();
@@ -16,7 +18,9 @@ describe("PlayerRow", () => {
 
   it("shows no badge on a Member", () => {
     renderWithApp(
-      <PlayerRow player={{ name: "Ben", imageUrl: null, role: "member" }} />,
+      <PlayerRow
+        player={{ id: "ben", name: "Ben", imageUrl: null, role: "member" }}
+      />,
     );
 
     expect(screen.getByText("Ben")).toBeInTheDocument();

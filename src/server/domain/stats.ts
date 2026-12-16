@@ -1,10 +1,19 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { type Database } from "~/server/db/database";
 import { gamePlayers, games } from "~/server/db/schema";
-import { listGamesOf, type RecordedGame } from "~/server/domain/game";
+import {
+  listGamesOf,
+  type RecordedGame,
+  sharedGameIds,
+} from "~/server/domain/game";
 import { type Group } from "~/server/domain/group";
-import { type DisplayedPlayer, listPlayersOf } from "~/server/domain/player";
+import { type PlayerPair } from "~/lib/head-to-head";
+import {
+  arePlayersOf,
+  type DisplayedPlayer,
+  listPlayersOf,
+} from "~/server/domain/player";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
 export interface GameCounts {
@@ -24,6 +33,13 @@ export interface PlayerSummary extends PlayerStats {
 export interface LeaderboardEntry extends PlayerStats {
   rank: number;
   player: DisplayedPlayer;
+}
+
+export interface HeadToHeadRecord {
+  wins: number;
+  losses: number;
+  draws: number;
+  sharedGames: RecordedGame[];
 }
 
 async function countGamesAndWins(
@@ -109,5 +125,44 @@ export async function playerSummaryOf(
     player,
     ...statsFrom(counts ?? { wins: 0, games: 0 }),
     victories: await listGamesOf(db, profiles, group, { wonBy: player.id }),
+  };
+}
+
+export async function headToHeadOf(
+  db: Database,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
+  pair: PlayerPair,
+): Promise<HeadToHeadRecord | null> {
+  if (!(await arePlayersOf(db, group.id, pair))) return null;
+  const [firstPlayerId, secondPlayerId] = pair;
+
+  const [counts] = await db
+    .select({
+      wins: sql<number>`count(*) filter (where ${games.winnerPlayerId} = ${firstPlayerId})`.mapWith(
+        Number,
+      ),
+      losses:
+        sql<number>`count(*) filter (where ${games.winnerPlayerId} = ${secondPlayerId})`.mapWith(
+          Number,
+        ),
+      draws:
+        sql<number>`count(*) filter (where ${games.winnerPlayerId} not in (${firstPlayerId}, ${secondPlayerId}))`.mapWith(
+          Number,
+        ),
+    })
+    .from(games)
+    .where(
+      and(
+        eq(games.groupId, group.id),
+        inArray(games.id, sharedGameIds(db, pair)),
+      ),
+    );
+
+  return {
+    wins: counts?.wins ?? 0,
+    losses: counts?.losses ?? 0,
+    draws: counts?.draws ?? 0,
+    sharedGames: await listGamesOf(db, profiles, group, { sharedBy: pair }),
   };
 }

@@ -49,7 +49,12 @@ const denizSummary: PlayerSummary = {
 describe("PlayerPage", () => {
   it("shows the Player's name, wins, Games and Win Rate", () => {
     renderWithApp(
-      <PlayerPage groupId="g1" summary={denizSummary} from="players" />,
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="players"
+        viewerPlayerId="ana"
+      />,
     );
 
     expect(
@@ -63,7 +68,12 @@ describe("PlayerPage", () => {
 
   it("shows each Victory newest first with its date and who else played", () => {
     renderWithApp(
-      <PlayerPage groupId="g1" summary={denizSummary} from="players" />,
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="players"
+        viewerPlayerId="ana"
+      />,
     );
 
     const medals = screen.getAllByRole("listitem");
@@ -76,7 +86,12 @@ describe("PlayerPage", () => {
 
   it("goes back to where the Player was opened from", () => {
     const { unmount } = renderWithApp(
-      <PlayerPage groupId="g1" summary={denizSummary} from="leaderboard" />,
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="leaderboard"
+        viewerPlayerId="ana"
+      />,
     );
     expect(screen.getByRole("button", { name: "Leaderboard" })).toHaveAttribute(
       "href",
@@ -85,7 +100,12 @@ describe("PlayerPage", () => {
     unmount();
 
     renderWithApp(
-      <PlayerPage groupId="g1" summary={denizSummary} from="players" />,
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="players"
+        viewerPlayerId="ana"
+      />,
     );
     expect(screen.getByRole("button", { name: "Players" })).toHaveAttribute(
       "href",
@@ -105,6 +125,7 @@ describe("PlayerPage", () => {
           victories: [],
         }}
         from="players"
+        viewerPlayerId="ana"
       />,
     );
 
@@ -114,5 +135,35 @@ describe("PlayerPage", () => {
     expect(
       screen.getByText("Zeynep Kaya's first win will show up here."),
     ).toBeInTheDocument();
+  });
+
+  it("opens the Head-to-Head between you and this Player", () => {
+    renderWithApp(
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="players"
+        viewerPlayerId="ana"
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Head-to-Head with you" }),
+    ).toHaveAttribute("href", "/groups/g1/head-to-head?a=ana&b=deniz");
+  });
+
+  it("has no Head-to-Head with you on your own page", () => {
+    renderWithApp(
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="players"
+        viewerPlayerId="deniz"
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Head-to-Head with you" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -1,8 +1,12 @@
-import { ChevronLeftIcon, CrownIcon } from "lucide-react";
+import { ChevronLeftIcon, CrownIcon, SwordsIcon } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "~/components/app/empty-state";
-import { groupPath, type PlayerPageOrigin } from "~/components/app/group-tabs";
+import {
+  groupPath,
+  headToHeadPath,
+  type PlayerPageOrigin,
+} from "~/components/app/group-tabs";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { StatFigures } from "~/components/app/stat-figures";
 import { VictoryMedal } from "~/components/app/victory-medal";
@@ -21,10 +25,12 @@ export function PlayerPage({
   groupId,
   summary,
   from,
+  viewerPlayerId,
 }: {
   groupId: string;
   summary: PlayerSummary;
   from: PlayerPageOrigin;
+  viewerPlayerId: string;
 }) {
   const { player, wins, games, winRate, victories } = summary;
 
@@ -53,6 +59,24 @@ export function PlayerPage({
           { label: "Win Rate", value: formatWinRate(winRate) },
         ]}
       />
+      {player.id !== viewerPlayerId && (
+        <Button
+          variant="outline"
+          nativeButton={false}
+          className="h-11 w-full text-base"
+          render={
+            <Link
+              href={headToHeadPath(groupId, {
+                first: viewerPlayerId,
+                second: player.id,
+              })}
+            />
+          }
+        >
+          <SwordsIcon />
+          Head-to-Head with you
+        </Button>
+      )}
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Victories</h2>
         {victories.length === 0 ? (
