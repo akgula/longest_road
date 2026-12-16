@@ -82,7 +82,7 @@ export function CopyLink({
           <Skeleton
             role="status"
             aria-label="Loading the link"
-            className="h-4 w-3/4 bg-foreground/10"
+            className="h-4 flex-1 bg-foreground/10"
           />
         )}
       </div>
