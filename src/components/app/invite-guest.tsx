@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { RefreshCwIcon, UserPlusIcon } from "lucide-react";
+import { Loader2Icon, RefreshCwIcon, UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -66,22 +66,30 @@ export function InviteGuest({
               </DrawerDescription>
             </DrawerHeader>
             <div className="px-4">
-              {invite ? (
-                <CopyLink
-                  link={`${window.location.origin}${invitePath(invite.token)}`}
-                  copiedMessage="Invite link copied"
-                  share={{
-                    title: `Join ${invite.groupName}`,
-                    text: `${invite.invitedBy} invited you to join ${invite.groupName} on Longest Road as ${guest.name}.`,
-                  }}
-                />
-              ) : (
-                <p className="flex h-11 items-center text-sm text-muted-foreground">
-                  {linkFor.isError
-                    ? "Couldn't make the link. Close this and try again."
-                    : "Making the link…"}
-                </p>
-              )}
+              <CopyLink
+                link={
+                  invite
+                    ? `${window.location.origin}${invitePath(invite.token)}`
+                    : null
+                }
+                placeholder={
+                  linkFor.isError ? (
+                    <span className="text-destructive">
+                      Couldn&apos;t make the link. Close this and try again.
+                    </span>
+                  ) : (
+                    <>
+                      <Loader2Icon className="size-4 shrink-0 animate-spin" />
+                      Making the link…
+                    </>
+                  )
+                }
+                copiedMessage="Invite link copied"
+                share={{
+                  title: `Join ${invite?.groupName ?? ""}`,
+                  text: `${invite?.invitedBy ?? ""} invited you to join ${invite?.groupName ?? ""} on Longest Road as ${guest.name}.`,
+                }}
+              />
             </div>
             <DrawerFooter className="items-center">
               <p className="text-xs text-muted-foreground">

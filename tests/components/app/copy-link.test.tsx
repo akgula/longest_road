@@ -67,4 +67,23 @@ describe("CopyLink", () => {
       screen.queryByRole("button", { name: "Share…" }),
     ).not.toBeInTheDocument();
   });
+
+  it("holds its place with Copy and Share… disabled until the link is ready", () => {
+    Object.defineProperty(navigator, "share", {
+      value: vi.fn(),
+      configurable: true,
+    });
+    renderWithApp(
+      <CopyLink
+        link={null}
+        placeholder="Making the link…"
+        copiedMessage="Invite link copied"
+        share={share}
+      />,
+    );
+
+    expect(screen.getByText("Making the link…")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Share…" })).toBeDisabled();
+  });
 });

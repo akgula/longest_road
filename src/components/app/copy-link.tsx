@@ -31,10 +31,12 @@ function withoutScheme(link: string) {
 
 export function CopyLink({
   link,
+  placeholder,
   copiedMessage,
   share,
 }: {
-  link: string;
+  link: string | null;
+  placeholder?: React.ReactNode;
   copiedMessage: string;
   share?: ShareDetails;
 }) {
@@ -48,6 +50,7 @@ export function CopyLink({
   }, [copied]);
 
   async function copy() {
+    if (link === null) return;
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
@@ -58,7 +61,7 @@ export function CopyLink({
   }
 
   async function openShareSheet() {
-    if (!share) return;
+    if (!share || link === null) return;
     try {
       await navigator.share({ ...share, url: link });
     } catch {
@@ -69,10 +72,20 @@ export function CopyLink({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex h-11 min-w-0 items-center gap-2 rounded-lg border bg-muted px-3 text-sm text-muted-foreground">
-        <LinkIcon className="size-4 shrink-0" />
-        <span className="truncate select-all">{withoutScheme(link)}</span>
+        {link === null ? (
+          placeholder
+        ) : (
+          <>
+            <LinkIcon className="size-4 shrink-0" />
+            <span className="truncate select-all">{withoutScheme(link)}</span>
+          </>
+        )}
       </div>
-      <Button className="h-11 text-base" onClick={() => void copy()}>
+      <Button
+        className="h-11 text-base"
+        disabled={link === null}
+        onClick={() => void copy()}
+      >
         {copied ? <CheckIcon /> : <CopyIcon />}
         {copied ? "Copied" : "Copy link"}
       </Button>
@@ -80,6 +93,7 @@ export function CopyLink({
         <Button
           variant="outline"
           className="h-11 text-base"
+          disabled={link === null}
           onClick={() => void openShareSheet()}
         >
           <Share2Icon />

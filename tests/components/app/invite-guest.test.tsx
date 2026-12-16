@@ -13,6 +13,12 @@ const cem: DisplayedPlayer = {
 };
 const sharing = { groupName: "Sunday Catan", invitedBy: "Ana" };
 
+interface InviteLink {
+  token: string;
+  groupName: string;
+  invitedBy: string;
+}
+
 describe("InviteGuest", () => {
   it("opens a drawer with the Guest's live Invite link", async () => {
     const linkFor = vi.fn(() => ({ token: "first-token", ...sharing }));
@@ -66,5 +72,32 @@ describe("InviteGuest", () => {
     expect(
       await screen.findByText("New link made. The old one no longer works."),
     ).toBeVisible();
+  });
+
+  it("keeps the link box and a disabled Copy link in place while the link loads", async () => {
+    let giveLink: (value: InviteLink) => void = () => undefined;
+    const { user } = renderWithApp(
+      <InviteGuest groupId="g1" guest={cem} games={43} />,
+      {
+        procedures: {
+          invite: {
+            linkFor: () =>
+              new Promise((resolve) => {
+                giveLink = resolve;
+              }),
+          },
+        },
+      },
+    );
+
+    await user.click(screen.getByRole("button", { name: "Invite Cem" }));
+
+    expect(await screen.findByText("Making the link…")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeDisabled();
+    giveLink({ token: "first-token", ...sharing });
+    expect(
+      await screen.findByText(/\/invite\/first-token$/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeEnabled();
   });
 });
