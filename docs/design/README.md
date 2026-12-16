@@ -32,14 +32,15 @@ Used by: every signed-in screen.
 <img src="img/shell.png" width="260" alt="App shell on a phone: Group switcher top left, avatar top right, bottom bar with Games, Leaderboard, a red plus button, Head-to-Head and Players">
 
 - **You are always inside a Group.** There are no screens "outside a Group", and the bottom bar is always shown when signed in.
-- **Top bar** (sticky, `border-b`): the [Group switcher](#p2--group-switcher) on the left, Clerk's `UserButton` (Profile, sign out) on the right, nothing else. There is no settings page or gear icon. Admin-only actions (e.g. sharing the Public Stats Page link, managing roles) live on the screens they affect.
+- **Top bar** (sticky, `border-b`): the [Group switcher](#p2--group-switcher) on the left, the **account menu** on the right, nothing else. The account menu is the person's avatar as a shadcn `DropdownMenu` with two items: **Manage account** (opens Clerk's profile) and **Sign out**. There is no settings page or gear icon. Admin-only actions (e.g. sharing the Public Stats Page link, managing roles) live on the screens they affect.
 - **Bottom bar** (fixed, `border-t`, safe-area padding), in this order: `Games · Leaderboard · (＋) · Head-to-Head · Players`.
   - Each tab is a lucide icon with a short label under it: `List`, `Trophy`, `Swords`, `Users`. The active tab is in `text-primary` with a bolder stroke, and the others are muted.
   - **＋ Record Game** is a round primary `Button` in the centre, on every screen.
   - **Games is the Group's home**: opening the app or signing in lands on the Games tab of the Group last visited.
   - Head-to-Head is its own tab. If stats beyond v1 are ever added, this tab is where they would go, and it could be renamed then.
+- **Toasts** (`Sonner`) appear at the bottom centre, just above the bottom bar on phones.
 - **Not an official shadcn component**: shadcn has no bottom navigation. It is composed from `Button` (`variant="ghost"` for tabs, `variant="default"` for ＋) rendering Next `Link`s in a fixed `<nav>`. Don't add a third-party bottom-navigation component (e.g. shadcn.io's, which is built on Ark UI).
-- **Desktop (≥ `md`)**: the bottom bar is hidden. Its four tabs move into the top bar as ghost `Button`s after the Group switcher, and ＋ becomes a "Record Game" button on the right before the `UserButton`. Content stays a centred column (`max-w-2xl`).
+- **Desktop (≥ `md`)**: the bottom bar is hidden. Its four tabs move into the top bar as ghost `Button`s after the Group switcher, and ＋ becomes a "Record Game" button on the right before the account menu. Content stays a centred column (`max-w-2xl`).
 - **Each screen** starts with its title as an `h1` (`text-2xl font-semibold`), under the top bar.
 
 ### P2 · Group switcher

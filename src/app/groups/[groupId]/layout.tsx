@@ -1,7 +1,7 @@
-import { UserButton } from "@clerk/nextjs";
 import { TRPCError } from "@trpc/server";
 import { notFound } from "next/navigation";
 
+import { AccountMenu } from "~/components/app/account-menu";
 import {
   BottomNav,
   RecordGameButton,
@@ -45,9 +45,7 @@ export default async function GroupLayout({
           <TopNav groupId={group.id} />
           <div className="ml-auto flex items-center gap-2">
             <RecordGameButton groupId={group.id} />
-            <div className="flex size-11 shrink-0 items-center justify-center">
-              <UserButton />
-            </div>
+            <AccountMenu />
           </div>
         </div>
       </header>

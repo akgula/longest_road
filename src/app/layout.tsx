@@ -40,7 +40,11 @@ export default function RootLayout({
           afterSignOutUrl="/"
         >
           <TRPCReactProvider>{children}</TRPCReactProvider>
-          <Toaster position="top-center" />
+          <Toaster
+            position="bottom-center"
+            offset={{ bottom: "var(--toast-bottom-offset)" }}
+            mobileOffset={{ bottom: "var(--toast-bottom-offset)" }}
+          />
         </ClerkProvider>
       </body>
     </html>
