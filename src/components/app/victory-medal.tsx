@@ -15,6 +15,7 @@ export function VictoryMedal({ game }: { game: RecordedGame }) {
       </span>
       <PlayedOn playedOn={game.playedOn} className="text-sm font-medium" />
       <AvatarGroup
+        role="img"
         aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
       >
         {others.map((player) => (

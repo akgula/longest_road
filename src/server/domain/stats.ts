@@ -2,14 +2,17 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { type Database } from "~/server/db/database";
 import { gamePlayers, games } from "~/server/db/schema";
-import { type RecordedGame } from "~/server/domain/game";
+import { listGamesOf, type RecordedGame } from "~/server/domain/game";
 import { type Group } from "~/server/domain/group";
 import { type DisplayedPlayer, listPlayersOf } from "~/server/domain/player";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
-export interface PlayerStats {
+export interface GameCounts {
   wins: number;
   games: number;
+}
+
+export interface PlayerStats extends GameCounts {
   winRate: number | null;
 }
 
@@ -18,7 +21,7 @@ export interface PlayerSummary extends PlayerStats {
   victories: RecordedGame[];
 }
 
-export interface Standing extends PlayerStats {
+export interface LeaderboardEntry extends PlayerStats {
   rank: number;
   player: DisplayedPlayer;
 }
@@ -47,7 +50,7 @@ async function countGamesAndWins(
     .groupBy(gamePlayers.playerId);
 }
 
-function statsFrom(counts: { wins: number; games: number }): PlayerStats {
+function statsFrom(counts: GameCounts): PlayerStats {
   return {
     wins: counts.wins,
     games: counts.games,
@@ -55,10 +58,7 @@ function statsFrom(counts: { wins: number; games: number }): PlayerStats {
   };
 }
 
-function compareStandingOf(
-  a: { wins: number; games: number },
-  b: { wins: number; games: number },
-) {
+function byWinsThenWinRate(a: GameCounts, b: GameCounts) {
   return b.wins - a.wins || b.wins * a.games - a.wins * b.games;
 }
 
@@ -66,7 +66,7 @@ export async function leaderboardOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
-): Promise<Standing[]> {
+): Promise<LeaderboardEntry[]> {
   const counts = await countGamesAndWins(db, group.id);
   const playersById = new Map(
     (await listPlayersOf(db, profiles, group)).map((player) => [
@@ -82,22 +82,32 @@ export async function leaderboardOf(
     })
     .sort(
       (a, b) =>
-        compareStandingOf(a, b) || a.player.name.localeCompare(b.player.name),
+        byWinsThenWinRate(a, b) || a.player.name.localeCompare(b.player.name),
     );
 
-  return ordered.map((standing, index) => {
+  return ordered.map((entry, index) => {
     const firstEqual = ordered.findIndex(
-      (other) => compareStandingOf(other, standing) === 0,
+      (other) => byWinsThenWinRate(other, entry) === 0,
     );
-    return { ...standing, rank: (firstEqual === -1 ? index : firstEqual) + 1 };
+    return { ...entry, rank: (firstEqual === -1 ? index : firstEqual) + 1 };
   });
 }
 
-export async function playerStatsOf(
+export async function playerSummaryOf(
   db: Database,
-  groupId: string,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
   playerId: string,
-): Promise<PlayerStats> {
-  const [counts] = await countGamesAndWins(db, groupId, playerId);
-  return statsFrom(counts ?? { wins: 0, games: 0 });
+): Promise<PlayerSummary | null> {
+  const player = (await listPlayersOf(db, profiles, group)).find(
+    (candidate) => candidate.id === playerId,
+  );
+  if (!player) return null;
+
+  const [counts] = await countGamesAndWins(db, group.id, player.id);
+  return {
+    player,
+    ...statsFrom(counts ?? { wins: 0, games: 0 }),
+    victories: await listGamesOf(db, profiles, group, { wonBy: player.id }),
+  };
 }

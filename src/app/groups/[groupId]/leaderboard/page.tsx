@@ -7,7 +7,7 @@ export default async function LeaderboardPage({
   params: Promise<{ groupId: string }>;
 }) {
   const { groupId } = await params;
-  const { standings, viewerPlayerId } = await api.stats.leaderboard({
+  const { entries, viewerPlayerId } = await api.stats.leaderboard({
     groupId,
   });
 
@@ -16,7 +16,7 @@ export default async function LeaderboardPage({
       <h1 className="text-2xl font-semibold">Leaderboard</h1>
       <Leaderboard
         groupId={groupId}
-        standings={standings}
+        entries={entries}
         viewerPlayerId={viewerPlayerId}
       />
     </div>

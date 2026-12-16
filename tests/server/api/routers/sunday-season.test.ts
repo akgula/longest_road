@@ -151,10 +151,10 @@ describe("A Sunday season of Games", () => {
       },
     ]);
 
-    const { standings } = await asCem.stats.leaderboard({ groupId });
+    const { entries } = await asCem.stats.leaderboard({ groupId });
 
     expect(
-      standings.map(({ rank, player, wins, games, winRate }) => ({
+      entries.map(({ rank, player, wins, games, winRate }) => ({
         rank,
         id: player.id,
         wins,

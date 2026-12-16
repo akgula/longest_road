@@ -12,7 +12,7 @@ import { shortNames } from "~/lib/short-names";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { formatWinRate } from "~/lib/win-rate";
-import { type Standing } from "~/server/domain/stats";
+import { type LeaderboardEntry } from "~/server/domain/stats";
 
 const numberColumn = "shrink-0 text-right tabular-nums";
 
@@ -27,14 +27,14 @@ function Rank({ rank }: { rank: number }) {
 
 export function Leaderboard({
   groupId,
-  standings,
+  entries,
   viewerPlayerId,
 }: {
   groupId: string;
-  standings: Standing[];
+  entries: LeaderboardEntry[];
   viewerPlayerId: string;
 }) {
-  if (standings.length === 0) {
+  if (entries.length === 0) {
     return (
       <EmptyState
         icon={TrophyIcon}
@@ -56,7 +56,7 @@ export function Leaderboard({
     );
   }
 
-  const names = shortNames(standings.map((standing) => standing.player.name));
+  const names = shortNames(entries.map((entry) => entry.player.name));
 
   return (
     <div className="flex flex-col">
@@ -71,8 +71,8 @@ export function Leaderboard({
         <span className={cn(numberColumn, "w-12")}>Win Rate</span>
       </div>
       <ol className="flex flex-col divide-y">
-        {standings.map((standing, index) => {
-          const { rank, player, wins, games, winRate } = standing;
+        {entries.map((entry, index) => {
+          const { rank, player, wins, games, winRate } = entry;
           const isViewer = player.id === viewerPlayerId;
           const winRateText = formatWinRate(winRate);
           return (

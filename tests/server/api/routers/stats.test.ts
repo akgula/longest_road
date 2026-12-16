@@ -62,12 +62,12 @@ describe("Leaderboard and Player stats", () => {
     await play([anaId, sara.id], anaId);
     await play([cemId, deniz.id], deniz.id);
 
-    const { standings } = await app
+    const { entries } = await app
       .callerFor("user_cem")
       .stats.leaderboard({ groupId });
 
     expect(
-      standings.map(({ rank, player, wins, games, winRate }) => ({
+      entries.map(({ rank, player, wins, games, winRate }) => ({
         rank,
         name: player.name,
         wins,
@@ -94,11 +94,11 @@ describe("Leaderboard and Player stats", () => {
     await play([mert.id, selin.id], selin.id);
     await play([burak.id, selin.id], selin.id);
 
-    const { standings } = await app
+    const { entries } = await app
       .callerFor("user_ana")
       .stats.leaderboard({ groupId });
 
-    expect(standings.map(({ rank, player }) => [rank, player.name])).toEqual([
+    expect(entries.map(({ rank, player }) => [rank, player.name])).toEqual([
       [1, ana.name],
       [2, "Selin"],
       [3, "Burak"],
@@ -122,7 +122,7 @@ describe("Leaderboard and Player stats", () => {
     await play([anaElsewhere, bob.id], bob.id, "2026-12-06", otherGroupId);
     await play([anaElsewhere, bob.id], bob.id, "2026-12-06", otherGroupId);
 
-    const { standings } = await app
+    const { entries } = await app
       .callerFor("user_ana")
       .stats.leaderboard({ groupId });
     const anaHere = await app
@@ -130,7 +130,7 @@ describe("Leaderboard and Player stats", () => {
       .stats.player({ groupId, playerId: anaId });
 
     expect(
-      standings.map(({ player, wins, games }) => [player.name, wins, games]),
+      entries.map(({ player, wins, games }) => [player.name, wins, games]),
     ).toEqual([
       [ana.name, 1, 1],
       [cem.name, 0, 1],
@@ -207,5 +207,25 @@ describe("Leaderboard and Player stats", () => {
       winRate: null,
       victories: [],
     });
+  });
+
+  it("compares Win Rates exactly, not as rounded percentages", async () => {
+    const burak = await guest("Burak");
+    const mert = await guest("Mert");
+
+    await play([anaId, burak.id], burak.id);
+    await play([anaId, mert.id], mert.id);
+    for (let n = 0; n < 11; n++) await play([anaId, burak.id], anaId);
+    for (let n = 0; n < 12; n++) await play([anaId, mert.id], anaId);
+
+    const { entries } = await app
+      .callerFor("user_ana")
+      .stats.leaderboard({ groupId });
+
+    expect(entries.map(({ rank, player }) => [rank, player.name])).toEqual([
+      [1, ana.name],
+      [2, "Burak"],
+      [3, "Mert"],
+    ]);
   });
 });
