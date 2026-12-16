@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
+import { membersThenGuests } from "~/lib/player-order";
 import { GUEST_NAME_MAX_LENGTH } from "~/lib/player-rules";
 import { type Database } from "~/server/db/database";
 import { players } from "~/server/db/schema";
@@ -35,7 +36,7 @@ export async function listPlayersOf(
   const memberUserIds = rows.flatMap((row) => (row.userId ? [row.userId] : []));
   const profilesByUserId = await profiles.getProfiles(memberUserIds);
 
-  return rows.map((row) => {
+  const listed: DisplayedPlayer[] = rows.map((row) => {
     if (row.userId === null || row.role === null) {
       return {
         id: row.id,
@@ -53,6 +54,7 @@ export async function listPlayersOf(
       role: roleIn(group, { userId: row.userId, role: row.role }),
     };
   });
+  return listed.sort(membersThenGuests);
 }
 
 export async function createGuest(

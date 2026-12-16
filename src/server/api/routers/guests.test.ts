@@ -9,6 +9,11 @@ describe("Adding Guests to a Group", () => {
   beforeAll(async () => {
     app = await createTestApp({
       user_ana: { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" },
+      user_ben: {
+        name: "Zehra Okafor",
+        imageUrl: "https://img.clerk.com/zehra",
+      },
+      user_cem: { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" },
     });
   });
 
@@ -62,5 +67,21 @@ describe("Adding Guests to a Group", () => {
     expect(await canAddGuests("user_ana")).toBe(true);
     expect(await canAddGuests("user_ben")).toBe(true);
     expect(await canAddGuests("user_cem")).toBe(false);
+  });
+
+  it("lists Members first and then Guests, each in name order", async () => {
+    for (const name of ["Zeynep", "Deniz"]) {
+      await app.callerFor("user_ana").player.createGuest({ groupId, name });
+    }
+
+    const { players } = await app.callerFor("user_cem").group.get({ groupId });
+
+    expect(players.map((player) => player.name)).toEqual([
+      "Ana Santos",
+      "Cem Yılmaz",
+      "Zehra Okafor",
+      "Deniz",
+      "Zeynep",
+    ]);
   });
 });
