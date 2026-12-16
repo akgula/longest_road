@@ -96,6 +96,25 @@ Set by #3, see [3-leaderboard-and-player-stats.md](3-leaderboard-and-player-stat
 
 - **Every Player has one page**, under the Players tab (which stays lit), opened from Leaderboard rows and Players rows. It has a back button named after where you came from, the avatar, the full name and the Guest badge, the [Stat figures](#p5--stat-figures) and the Player's Victories.
 - **Later tickets add to this page** rather than adding menus to the lists: Head-to-Head (#4), Invite a Guest (#5), Roles (#9).
+- #4 adds a full-width outline **Head-to-Head with you** button between the Stat figures and Victories, hidden on your own page. See [4-head-to-head.md](4-head-to-head.md#player-page-head-to-head-with-you).
+
+### P8 · Avatar strip
+
+Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket-sets).
+
+- A single-pick Player chooser: every Player as a 48 px avatar with the short name under it, in one row that scrolls sideways inside a shadcn `ScrollArea`. The picked one is ringed in primary, and a Player who can't be picked is faded and disabled.
+
+### P9 · Form strip
+
+Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket-sets).
+
+- A Player's run of results as round W / L / D dots, oldest to newest, in a sideways `ScrollArea` that opens at the newest end, with month labels. Outcome colours: a win is `bg-primary`, a loss is `bg-foreground/85`, a draw is outlined. Tapping a dot selects that Game.
+
+### P10 · Spotlight Game card
+
+Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket-sets).
+
+- The Game card seen from two Players' side: those two lit, everyone else faded, and a tag in the outcome colours ("Ahmet won", "Cem won", "Draw") above the date. A separate component; the Games tab's card is unchanged.
 
 ## Screens
 
@@ -105,7 +124,7 @@ Each ticket links its screens here once its design step is done.
 | ------------------------------- | ------------------------------------------------ | ------------------------------------------- |
 | #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players | [Agreed](6-guests-and-games.md)             |
 | #3 Leaderboard and Player stats | Leaderboard, Player page, Players rows           | [Agreed](3-leaderboard-and-player-stats.md) |
-| #4 Head-to-Head                 | Head-to-Head                                     | _not designed yet_                          |
+| #4 Head-to-Head                 | Head-to-Head, Player page button                 | [Agreed](4-head-to-head.md)                 |
 | #5 Invites and Claims           | Invite a Guest, accept Invite                    | _not designed yet_                          |
 | #7 Correcting Games             | Edit Game, delete confirmation                   | _not designed yet_                          |
 | #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_                          |
