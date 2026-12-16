@@ -7,6 +7,7 @@ import {
   headToHeadPath,
   type PlayerPageOrigin,
 } from "~/components/app/group-tabs";
+import { InviteGuest } from "~/components/app/invite-guest";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { StatFigures } from "~/components/app/stat-figures";
 import { VictoryMedal } from "~/components/app/victory-medal";
@@ -26,11 +27,13 @@ export function PlayerPage({
   summary,
   from,
   viewerPlayerId,
+  canInvite,
 }: {
   groupId: string;
   summary: PlayerSummary;
   from: PlayerPageOrigin;
   viewerPlayerId: string;
+  canInvite: boolean;
 }) {
   const { player, wins, games, winRate, victories } = summary;
 
@@ -76,6 +79,9 @@ export function PlayerPage({
           <SwordsIcon />
           Head-to-Head with you
         </Button>
+      )}
+      {canInvite && (
+        <InviteGuest groupId={groupId} guest={player} games={games} />
       )}
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Victories</h2>
