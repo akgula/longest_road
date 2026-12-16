@@ -2,10 +2,10 @@
 
 Screens for ticket #4. Vocabulary follows `GLOSSARY.md`; everything sits inside the agreed [frame](README.md).
 
-| Screen                                                   | Status                |
-| -------------------------------------------------------- | --------------------- |
-| [Head-to-Head](#head-to-head)                            | Agreed, not built yet |
-| [Player page button](#player-page-head-to-head-with-you) | Agreed, not built yet |
+| Screen                                                   | Status           |
+| -------------------------------------------------------- | ---------------- |
+| [Head-to-Head](#head-to-head)                            | Agreed and built |
+| [Player page button](#player-page-head-to-head-with-you) | Agreed and built |
 
 The screenshots were taken from a throwaway prototype with fake data and fake Profile pictures. Its fake history (Ahmet and Cem: 12–8–20 over 40 Shared Games) is only there to fill the screen; the issue's 3–2–5 example belongs to the "Sunday season" scenario test.
 

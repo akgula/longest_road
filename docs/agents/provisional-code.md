@@ -9,7 +9,6 @@ The walking skeleton (#2) shipped before the app's screens were designed. Its UI
 Build to the agreed designs, not to these files. If a design leaves one of them out, delete it rather than keep it alive.
 
 - The signed-out landing page, the sign-in and sign-up pages, and the 404 page under `src/app/`.
-- The placeholder page under the Group tab not designed yet (`src/app/groups/[groupId]/head-to-head`): it is only a title until its ticket designs it.
 - A small rule nobody agreed on: the "Unnamed player" fallback name.
 
 ## Settled: build on these
@@ -17,6 +16,7 @@ Build to the agreed designs, not to these files. If a design leaves one of them 
 - The app shell, Group switcher and New / Rename Group drawer built by #12 (`src/app/groups/[groupId]/layout.tsx`, `src/components/app/`), to the agreed design.
 - The Games, Record Game and Players screens, the Add Guest drawer, and the shared Player avatar, Player row, Player picker and empty state built by #6 (`src/app/groups/[groupId]/games`, `record`, `players`, `src/components/app/`), to the agreed design.
 - The Leaderboard, the Player page and the Players rows that open it, built by #3 (`src/app/groups/[groupId]/leaderboard`, `players/[playerId]`), with the shared Stat figures and Victory medal (`src/components/app/`), to the agreed design. Stats are counted on read by `src/server/domain/stats.ts`.
+- The Head-to-Head tab and the Player page's "Head-to-Head with you" button, built by #4 (`src/app/groups/[groupId]/head-to-head`), with the shared Avatar strip, Form strip and Spotlight Game card (`src/components/app/`). The record is counted on read by `headToHeadOf` in `src/server/domain/stats.ts`.
 - Guests: a `player` row with a `guest_name` and no user id, kept either a Guest or a Member by the check on `player`. #6 uses them as they are.
 - The look in `docs/design/`: the theme in `src/styles/globals.css` (shadcn neutral with the dark brick red primary), the Geist font, and Clerk's shadcn theme.
 - The shadcn components in `src/components/ui/`: official shadcn/ui, used as they come.

@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
@@ -108,11 +108,26 @@ function byStanding(a: GamePlayer, b: GamePlayer) {
   );
 }
 
+export function sharedGameIds(
+  db: Database,
+  [firstPlayerId, secondPlayerId]: readonly [string, string],
+) {
+  return db
+    .select({ gameId: gamePlayers.gameId })
+    .from(gamePlayers)
+    .where(inArray(gamePlayers.playerId, [firstPlayerId, secondPlayerId]))
+    .groupBy(gamePlayers.gameId)
+    .having(sql`count(*) = 2`);
+}
+
 export async function listGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
-  { wonBy }: { wonBy?: string } = {},
+  {
+    wonBy,
+    sharedBy,
+  }: { wonBy?: string; sharedBy?: readonly [string, string] } = {},
 ): Promise<RecordedGame[]> {
   const gameRows = await db
     .select()
@@ -121,6 +136,9 @@ export async function listGamesOf(
       and(
         eq(games.groupId, group.id),
         wonBy === undefined ? undefined : eq(games.winnerPlayerId, wonBy),
+        sharedBy === undefined
+          ? undefined
+          : inArray(games.id, sharedGameIds(db, sharedBy)),
       ),
     )
     .orderBy(desc(games.playedOn), desc(games.createdAt), desc(games.id));

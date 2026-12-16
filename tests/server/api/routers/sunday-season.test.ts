@@ -169,6 +169,86 @@ describe("A Sunday season of Games", () => {
     ]);
   });
 
+  it("settles the rivalry between two regulars over a season, chess-style", async () => {
+    const asAna = app.callerFor("user_ana");
+    const asCem = app.callerFor("user_cem");
+    const sara = await asAna.player.createGuest({ groupId, name: "Sara" });
+    const deniz = await asAna.player.createGuest({ groupId, name: "Deniz" });
+    const season = [
+      { playedOn: "2026-09-06", lineUp: [anaId, cemId], winner: anaId },
+      {
+        playedOn: "2026-09-13",
+        lineUp: [anaId, cemId, sara.id],
+        winner: sara.id,
+      },
+      {
+        playedOn: "2026-09-20",
+        lineUp: [anaId, cemId, deniz.id],
+        winner: cemId,
+      },
+      { playedOn: "2026-09-27", lineUp: [anaId, sara.id], winner: anaId },
+      {
+        playedOn: "2026-10-04",
+        lineUp: [cemId, anaId, sara.id, deniz.id],
+        winner: deniz.id,
+      },
+      {
+        playedOn: "2026-10-11",
+        lineUp: [anaId, cemId, sara.id],
+        winner: anaId,
+      },
+      { playedOn: "2026-10-18", lineUp: [anaId, cemId], winner: cemId },
+      { playedOn: "2026-10-25", lineUp: [cemId, deniz.id], winner: cemId },
+      {
+        playedOn: "2026-11-01",
+        lineUp: [anaId, cemId, deniz.id],
+        winner: deniz.id,
+      },
+      {
+        playedOn: "2026-11-08",
+        lineUp: [anaId, cemId, sara.id],
+        winner: sara.id,
+      },
+      {
+        playedOn: "2026-11-15",
+        lineUp: [anaId, cemId, sara.id, deniz.id],
+        winner: anaId,
+      },
+      {
+        playedOn: "2026-11-29",
+        lineUp: [anaId, cemId, deniz.id],
+        winner: deniz.id,
+      },
+    ];
+    for (const [n, game] of season.entries()) {
+      await (n % 2 === 0 ? asAna : asCem).game.record({
+        groupId,
+        timeZone,
+        playedOn: game.playedOn,
+        players: game.lineUp.map((playerId) => ({
+          playerId,
+          finalScore: null,
+        })),
+        winnerPlayerId: game.winner,
+      });
+    }
+
+    const anaVsCem = await asCem.stats.headToHead({
+      groupId,
+      firstPlayerId: anaId,
+      secondPlayerId: cemId,
+    });
+    const cemVsAna = await asAna.stats.headToHead({
+      groupId,
+      firstPlayerId: cemId,
+      secondPlayerId: anaId,
+    });
+
+    expect(anaVsCem).toMatchObject({ wins: 3, losses: 2, draws: 5 });
+    expect(anaVsCem.sharedGames).toHaveLength(10);
+    expect(cemVsAna).toMatchObject({ wins: 2, losses: 3, draws: 5 });
+  });
+
   it("rejects Games that can't have happened, and records none of them", async () => {
     const asAna = app.callerFor("user_ana");
     const guests = await Promise.all(
