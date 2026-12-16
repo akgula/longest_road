@@ -1,13 +1,14 @@
 import { CrownIcon } from "lucide-react";
 
+import { AlsoPlayed } from "~/components/app/also-played";
 import { PlayedOn } from "~/components/app/played-on";
 import { PlayerAvatar } from "~/components/app/player-avatar";
-import { AvatarGroup } from "~/components/ui/avatar";
 import { Card } from "~/components/ui/card";
 import {
   OUTCOME_COLOURS,
   outcomeLabel,
   outcomeOfGame,
+  type PlayerPair,
 } from "~/lib/head-to-head";
 import { cn } from "~/lib/utils";
 import { type RecordedGame } from "~/server/domain/game";
@@ -15,11 +16,11 @@ import { type RecordedGame } from "~/server/domain/game";
 export function SpotlightGameCard({
   game,
   pair,
-  pairNames,
+  shortNameOf,
 }: {
   game: RecordedGame;
-  pair: readonly [string, string];
-  pairNames: readonly [string, string];
+  pair: PlayerPair;
+  shortNameOf: (playerId: string) => string;
 }) {
   const winner = game.players.find((player) => player.isWinner);
   if (!winner) return null;
@@ -48,7 +49,7 @@ export function SpotlightGameCard({
         />
         <PlayerAvatar player={winner} className="size-14 ring-2 ring-primary" />
         <span className="w-full truncate text-center text-sm font-semibold">
-          {winner.name}
+          {shortNameOf(winner.id)}
         </span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -63,26 +64,20 @@ export function SpotlightGameCard({
               OUTCOME_COLOURS[outcome],
             )}
           >
-            {outcomeLabel(outcome, pairNames)}
+            {outcomeLabel(outcome, pair, shortNameOf)}
           </span>
         </div>
-        <AvatarGroup
-          role="img"
-          aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
-        >
-          {others.map((player) => (
-            <PlayerAvatar
-              key={player.id}
-              player={player}
-              className={cn(
-                "size-10",
-                isLit(player.id)
-                  ? "ring-2 ring-foreground"
-                  : "opacity-35 grayscale",
-              )}
-            />
-          ))}
-        </AvatarGroup>
+        <AlsoPlayed
+          players={others}
+          avatarClassName={(player) =>
+            cn(
+              "size-10",
+              isLit(player.id)
+                ? "ring-2 ring-foreground"
+                : "opacity-35 grayscale",
+            )
+          }
+        />
       </div>
     </Card>
   );

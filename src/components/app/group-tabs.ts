@@ -6,6 +6,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { type HeadToHeadPicks } from "~/lib/head-to-head";
+
 export type GroupSegment =
   "games" | "leaderboard" | "head-to-head" | "players" | "record";
 
@@ -47,12 +49,7 @@ export function playerPath(
   return `${groupPath(groupId, "players")}/${playerId}?from=${from}`;
 }
 
-export interface HeadToHeadPair {
-  first: string | null;
-  second: string | null;
-}
-
-export function headToHeadPath(groupId: string, pair: HeadToHeadPair) {
+export function headToHeadPath(groupId: string, pair: HeadToHeadPicks) {
   const query = new URLSearchParams();
   if (pair.first || pair.second) query.set("a", pair.first ?? "");
   if (pair.second) query.set("b", pair.second);

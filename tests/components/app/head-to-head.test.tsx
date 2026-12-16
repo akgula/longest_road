@@ -186,7 +186,12 @@ describe("HeadToHead", () => {
       within(scoreboard).getByLabelText("Ana: 2 wins"),
     ).toBeInTheDocument();
     expect(within(scoreboard).getByLabelText("1 draw")).toBeInTheDocument();
-    expect(within(scoreboard).getByLabelText("Cem: 1 win")).toBeInTheDocument();
+    expect(
+      within(within(scoreboard).getByLabelText("Cem: 1 win")).getByText("win"),
+    ).toBeInTheDocument();
+    expect(
+      within(within(scoreboard).getByLabelText("1 draw")).getByText("draw"),
+    ).toBeInTheDocument();
     expect(
       within(scoreboard).getByRole("img", { name: "Leader" }),
     ).toBeInTheDocument();
@@ -208,6 +213,28 @@ describe("HeadToHead", () => {
     expect(within(scoreboard).getByText("Ana 50%")).toBeInTheDocument();
     expect(within(scoreboard).getByText("Draws 25%")).toBeInTheDocument();
     expect(within(scoreboard).getByText("Cem 25%")).toBeInTheDocument();
+  });
+
+  it("labels the shares in whole percents that add up to 100", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={{
+          wins: 1,
+          losses: 1,
+          draws: 1,
+          sharedGames: anaVsCem.sharedGames.slice(1),
+        }}
+      />,
+    );
+
+    const scoreboard = screen.getByRole("group", { name: "Record" });
+    expect(within(scoreboard).getByText("Ana 34%")).toBeInTheDocument();
+    expect(within(scoreboard).getByText("Draws 33%")).toBeInTheDocument();
+    expect(within(scoreboard).getByText("Cem 33%")).toBeInTheDocument();
   });
 
   it("crowns nobody when the wins are level", () => {
@@ -306,5 +333,26 @@ describe("HeadToHead", () => {
     const card = screen.getByRole("article", { name: "Selected Game" });
     expect(within(card).getByText("Draw")).toBeInTheDocument();
     expect(within(card).getByText("Sara")).toBeInTheDocument();
+  });
+
+  it("names the Winner of the selected Game by their short name", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={{
+          wins: 0,
+          losses: 0,
+          draws: 1,
+          sharedGames: [game("g5", "2025-12-21", [ana, cem, elifD], elifD)],
+        }}
+      />,
+    );
+
+    const card = screen.getByRole("article", { name: "Selected Game" });
+    expect(within(card).getByText("Elif D.")).toBeInTheDocument();
+    expect(within(card).queryByText("Elif Demir")).not.toBeInTheDocument();
   });
 });

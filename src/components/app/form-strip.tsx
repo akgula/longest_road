@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { ScrollArea, ScrollBar } from "~/components/ui/scroll-area";
+import { SideStrip } from "~/components/app/side-strip";
 import { formatPlayedOn } from "~/lib/played-on";
 import {
   OUTCOME_COLOURS,
@@ -53,42 +53,34 @@ export function FormStrip({
   }, []);
 
   return (
-    <ScrollArea className="-mx-4">
-      <div
-        ref={rowRef}
-        role="group"
-        aria-label={label}
-        className="flex w-max px-4 pt-1 pb-3"
-      >
-        {dots.map((dot, index) => {
-          const firstOfMonth =
-            dots[index - 1]?.playedOn.slice(0, 7) !== dot.playedOn.slice(0, 7);
-          return (
-            <button
-              key={dot.id}
-              type="button"
-              aria-label={`${dot.label}, ${formatPlayedOn(dot.playedOn, today)}`}
-              aria-pressed={dot.id === selected}
-              onClick={() => onSelect(dot.id)}
-              className="flex w-11 flex-col items-center gap-1 rounded-md py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    <SideStrip ref={rowRef} role="group" aria-label={label}>
+      {dots.map((dot, index) => {
+        const firstOfMonth =
+          dots[index - 1]?.playedOn.slice(0, 7) !== dot.playedOn.slice(0, 7);
+        return (
+          <button
+            key={dot.id}
+            type="button"
+            aria-label={`${dot.label}, ${formatPlayedOn(dot.playedOn, today)}`}
+            aria-pressed={dot.id === selected}
+            onClick={() => onSelect(dot.id)}
+            className="flex w-11 flex-col items-center gap-1 rounded-md py-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <span
+              className={cn(
+                "flex size-8 items-center justify-center rounded-full text-xs font-semibold",
+                OUTCOME_COLOURS[dot.outcome],
+                dot.id === selected && "ring-2 ring-ring ring-offset-2",
+              )}
             >
-              <span
-                className={cn(
-                  "flex size-8 items-center justify-center rounded-full text-xs font-semibold",
-                  OUTCOME_COLOURS[dot.outcome],
-                  dot.id === selected && "ring-2 ring-ring ring-offset-2",
-                )}
-              >
-                {OUTCOME_LETTERS[dot.outcome]}
-              </span>
-              <span className="h-3 text-[10px] leading-3 whitespace-nowrap text-muted-foreground">
-                {firstOfMonth && monthOf(dot.playedOn, today)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <ScrollBar orientation="horizontal" />
-    </ScrollArea>
+              {OUTCOME_LETTERS[dot.outcome]}
+            </span>
+            <span className="h-3 text-[10px] leading-3 whitespace-nowrap text-muted-foreground">
+              {firstOfMonth && monthOf(dot.playedOn, today)}
+            </span>
+          </button>
+        );
+      })}
+    </SideStrip>
   );
 }

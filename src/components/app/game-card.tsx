@@ -1,8 +1,8 @@
 import { CrownIcon } from "lucide-react";
 
+import { AlsoPlayed } from "~/components/app/also-played";
 import { PlayedOn } from "~/components/app/played-on";
 import { PlayerAvatar } from "~/components/app/player-avatar";
-import { AvatarGroup } from "~/components/ui/avatar";
 import { Card } from "~/components/ui/card";
 import { type RecordedGame } from "~/server/domain/game";
 
@@ -28,14 +28,7 @@ export function GameCard({ game }: { game: RecordedGame }) {
           playedOn={game.playedOn}
           className="text-sm text-muted-foreground"
         />
-        <AvatarGroup
-          role="img"
-          aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
-        >
-          {others.map((player) => (
-            <PlayerAvatar key={player.id} player={player} className="size-10" />
-          ))}
-        </AvatarGroup>
+        <AlsoPlayed players={others} avatarClassName="size-10" />
       </div>
     </Card>
   );

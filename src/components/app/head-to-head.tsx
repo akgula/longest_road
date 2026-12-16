@@ -7,14 +7,16 @@ import { useOptimistic, useState, useTransition } from "react";
 import { AvatarStrip } from "~/components/app/avatar-strip";
 import { EmptyState } from "~/components/app/empty-state";
 import { FormStrip } from "~/components/app/form-strip";
-import {
-  headToHeadPath,
-  type HeadToHeadPair,
-} from "~/components/app/group-tabs";
+import { headToHeadPath } from "~/components/app/group-tabs";
 import { HeadToHeadScoreboard } from "~/components/app/head-to-head-scoreboard";
 import { SpotlightGameCard } from "~/components/app/spotlight-game-card";
 import { Button } from "~/components/ui/button";
-import { outcomeLabel, outcomeOfGame } from "~/lib/head-to-head";
+import {
+  type HeadToHeadPicks,
+  outcomeLabel,
+  outcomeOfGame,
+  type PlayerPair,
+} from "~/lib/head-to-head";
 import { shortNames } from "~/lib/short-names";
 import { cn } from "~/lib/utils";
 import { type DisplayedPlayer } from "~/server/domain/player";
@@ -23,11 +25,11 @@ import { type HeadToHeadRecord } from "~/server/domain/stats";
 function RecentForm({
   record,
   pair,
-  pairNames,
+  shortNameOf,
 }: {
   record: HeadToHeadRecord;
-  pair: readonly [string, string];
-  pairNames: readonly [string, string];
+  pair: PlayerPair;
+  shortNameOf: (playerId: string) => string;
 }) {
   const oldestFirst = [...record.sharedGames].reverse();
   const [selected, setSelected] = useState(oldestFirst.at(-1)?.id ?? null);
@@ -38,7 +40,7 @@ function RecentForm({
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Recent form</h2>
         <span className="text-xs text-muted-foreground">
-          {pairNames[0]}&apos;s side · newest →
+          {shortNameOf(pair[0])}&apos;s side · newest →
         </span>
       </div>
       <FormStrip
@@ -49,7 +51,7 @@ function RecentForm({
             id: game.id,
             playedOn: game.playedOn,
             outcome,
-            label: outcomeLabel(outcome, pairNames),
+            label: outcomeLabel(outcome, pair, shortNameOf),
           };
         })}
         selected={selected}
@@ -59,7 +61,7 @@ function RecentForm({
         <SpotlightGameCard
           game={selectedGame}
           pair={pair}
-          pairNames={pairNames}
+          shortNameOf={shortNameOf}
         />
       )}
     </section>
@@ -98,14 +100,11 @@ function PairResult({
     );
   }
 
-  const pairNames = [
-    shortNameOf(firstPlayer.id),
-    shortNameOf(secondPlayer.id),
-  ] as const;
   if (record.sharedGames.length === 0) {
     return (
       <EmptyState icon={UsersIcon} title="No Shared Games yet">
-        {pairNames[0]} and {pairNames[1]} haven&apos;t played a Game together.
+        {shortNameOf(firstPlayer.id)} and {shortNameOf(secondPlayer.id)}{" "}
+        haven&apos;t played a Game together.
       </EmptyState>
     );
   }
@@ -116,15 +115,13 @@ function PairResult({
         first={firstPlayer}
         second={secondPlayer}
         shortNameOf={shortNameOf}
-        wins={record.wins}
-        losses={record.losses}
-        draws={record.draws}
+        record={record}
       />
       <RecentForm
         key={`${firstPlayer.id}:${secondPlayer.id}`}
         record={record}
         pair={[firstPlayer.id, secondPlayer.id]}
-        pairNames={pairNames}
+        shortNameOf={shortNameOf}
       />
     </>
   );
@@ -145,7 +142,7 @@ export function HeadToHead({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [pair, showPair] = useOptimistic<HeadToHeadPair>({ first, second });
+  const [pair, showPair] = useOptimistic<HeadToHeadPicks>({ first, second });
 
   const names = shortNames(players.map((player) => player.name));
   const shortNamesById = new Map(
@@ -154,7 +151,7 @@ export function HeadToHead({
   const shortNameOf = (playerId: string) =>
     shortNamesById.get(playerId) ?? playerId;
 
-  function pick(next: HeadToHeadPair) {
+  function pick(next: HeadToHeadPicks) {
     startTransition(() => {
       showPair(next);
       router.replace(headToHeadPath(groupId, next), { scroll: false });

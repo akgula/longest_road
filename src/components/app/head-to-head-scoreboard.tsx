@@ -2,11 +2,17 @@ import { CrownIcon } from "lucide-react";
 
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { Card } from "~/components/ui/card";
+import { wholePercents } from "~/lib/head-to-head";
 import { cn } from "~/lib/utils";
 import { type DisplayedPlayer } from "~/server/domain/player";
+import { type HeadToHeadRecord } from "~/server/domain/stats";
+
+function noun(count: number, one: string, many: string) {
+  return count === 1 ? one : many;
+}
 
 function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
+  return `${count} ${noun(count, one, many)}`;
 }
 
 function Side({
@@ -50,7 +56,9 @@ function Side({
       >
         {wins}
       </span>
-      <span className="text-sm text-muted-foreground">wins</span>
+      <span className="text-sm text-muted-foreground">
+        {noun(wins, "win", "wins")}
+      </span>
     </div>
   );
 }
@@ -59,20 +67,20 @@ export function HeadToHeadScoreboard({
   first,
   second,
   shortNameOf,
-  wins,
-  losses,
-  draws,
+  record: { wins, losses, draws },
 }: {
   first: DisplayedPlayer;
   second: DisplayedPlayer;
   shortNameOf: (playerId: string) => string;
-  wins: number;
-  losses: number;
-  draws: number;
+  record: Pick<HeadToHeadRecord, "wins" | "losses" | "draws">;
 }) {
   const shared = wins + losses + draws;
   const share = (count: number) => `${(count / shared) * 100}%`;
-  const percent = (count: number) => `${Math.round((count / shared) * 100)}%`;
+  const [winsPercent, drawsPercent, lossesPercent] = wholePercents([
+    wins,
+    draws,
+    losses,
+  ]);
 
   return (
     <Card role="group" aria-label="Record" className="gap-6 px-6">
@@ -89,7 +97,7 @@ export function HeadToHeadScoreboard({
           className="flex flex-col items-center gap-1 pb-0.5 text-muted-foreground"
         >
           <span className="text-2xl font-semibold tabular-nums">{draws}</span>
-          <span className="text-sm">draws</span>
+          <span className="text-sm">{noun(draws, "draw", "draws")}</span>
         </div>
         <Side
           player={second}
@@ -106,11 +114,11 @@ export function HeadToHeadScoreboard({
         </div>
         <div className="flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
           <span>
-            {shortNameOf(first.id)} {percent(wins)}
+            {shortNameOf(first.id)} {winsPercent}%
           </span>
-          <span>Draws {percent(draws)}</span>
+          <span>Draws {drawsPercent}%</span>
           <span>
-            {shortNameOf(second.id)} {percent(losses)}
+            {shortNameOf(second.id)} {lossesPercent}%
           </span>
         </div>
       </div>

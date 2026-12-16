@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import { type PlayerPair } from "~/lib/head-to-head";
 import { isTimeZone, todayIn } from "~/lib/played-on";
 import { type Database } from "~/server/db/database";
 import { gamePlayers, games, players } from "~/server/db/schema";
@@ -110,7 +111,7 @@ function byStanding(a: GamePlayer, b: GamePlayer) {
 
 export function sharedGameIds(
   db: Database,
-  [firstPlayerId, secondPlayerId]: readonly [string, string],
+  [firstPlayerId, secondPlayerId]: PlayerPair,
 ) {
   return db
     .select({ gameId: gamePlayers.gameId })
@@ -124,10 +125,7 @@ export async function listGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
-  {
-    wonBy,
-    sharedBy,
-  }: { wonBy?: string; sharedBy?: readonly [string, string] } = {},
+  { wonBy, sharedBy }: { wonBy?: string; sharedBy?: PlayerPair } = {},
 ): Promise<RecordedGame[]> {
   const gameRows = await db
     .select()

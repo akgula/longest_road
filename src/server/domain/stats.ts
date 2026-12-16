@@ -8,7 +8,12 @@ import {
   sharedGameIds,
 } from "~/server/domain/game";
 import { type Group } from "~/server/domain/group";
-import { type DisplayedPlayer, listPlayersOf } from "~/server/domain/player";
+import { type PlayerPair } from "~/lib/head-to-head";
+import {
+  arePlayersOf,
+  type DisplayedPlayer,
+  listPlayersOf,
+} from "~/server/domain/player";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
 export interface GameCounts {
@@ -127,15 +132,10 @@ export async function headToHeadOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
-  pair: readonly [string, string],
+  pair: PlayerPair,
 ): Promise<HeadToHeadRecord | null> {
+  if (!(await arePlayersOf(db, group.id, pair))) return null;
   const [firstPlayerId, secondPlayerId] = pair;
-  const playerIds = new Set(
-    (await listPlayersOf(db, profiles, group)).map((player) => player.id),
-  );
-  if (!playerIds.has(firstPlayerId) || !playerIds.has(secondPlayerId)) {
-    return null;
-  }
 
   const [counts] = await db
     .select({

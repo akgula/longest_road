@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { membersThenGuests, type PlayerIdentity } from "~/lib/player-identity";
@@ -50,6 +50,20 @@ export async function listPlayersOf(
     };
   });
   return listed.sort(membersThenGuests);
+}
+
+export async function arePlayersOf(
+  db: Database,
+  groupId: string,
+  playerIds: readonly string[],
+) {
+  const [found] = await db
+    .select({ count: count() })
+    .from(players)
+    .where(
+      and(eq(players.groupId, groupId), inArray(players.id, [...playerIds])),
+    );
+  return found?.count === new Set(playerIds).size;
 }
 
 export async function createGuest(
