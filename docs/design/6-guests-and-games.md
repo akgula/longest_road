@@ -21,7 +21,7 @@ The Group's history and home tab.
 - **The Winner stands apart** on the left of the card: a red lucide `Crown` above a larger avatar (56 px, ringed in `ring-primary`), with the Winner's name underneath. Only the Winner's name is shown.
 - **The other Players** are a shadcn `AvatarGroup` (40 px avatars) to the right of the Winner, **without names**. Screen readers hear "Also played: …".
 - **No Final Scores** on the card. They are recorded and stored, but not shown here.
-- **The date** sits right of the Winner, in muted text, directly above the other Players' avatars and in the same column, so a six-Player Game keeps every avatar at full size without pushing the date aside (changed in #4).
+- **The date** is in muted text at the card's right edge, directly above the other Players' avatars and in the same column, so a six-Player Game keeps every avatar at full size without pushing the date aside. The avatars are right-aligned under it, so any spare room falls in the middle, between the Winner and the rest (both changed in #4).
 - **Empty state**: a dashed box with a dice icon, "No Games yet", "Record tonight's Game and it shows up here, with every Game after it.", and a primary **Record Game** button (the bottom bar's ＋ also still works).
 
 ### Small details (decided, not asked)
@@ -29,7 +29,7 @@ The Group's history and home tab.
 - Date wording: "Today", "Yesterday", otherwise "Sun 13 Dec"; the year is added only for a past year ("Sun 29 Dec 2025"). "Today" is the viewer's local day. Recording sends the browser's time zone, and the server rejects any date after today in that zone.
 - Several Games on one date: the one recorded last is on top.
 - The other Players in the group are ordered by Final Score, then name, so the order carries meaning without showing scores.
-- Members show their Profile picture; a Guest has no picture, so their avatar is their initials in a dashed circle.
+- Members show their Profile picture; a Guest has no picture, so their avatar is their initials in a dashed circle, tinted in a soft colour (see [P3](README.md#p3--player-avatar-and-empty-state), changed in #4).
 - The whole history loads at once; paging can come when a Group needs it.
 - Tapping a card does nothing yet. Opening a Game arrives with editing in #7.
 

@@ -1,14 +1,15 @@
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { Badge } from "~/components/ui/badge";
-import { isGuest, type PlayerIdentity } from "~/lib/player-identity";
+import { isGuest } from "~/lib/player-identity";
 import { cn } from "~/lib/utils";
+import { type DisplayedPlayer } from "~/server/domain/player";
 
 export function PlayerRow({
   player,
   bold = false,
   trailing,
 }: {
-  player: PlayerIdentity;
+  player: DisplayedPlayer;
   bold?: boolean;
   trailing?: React.ReactNode;
 }) {

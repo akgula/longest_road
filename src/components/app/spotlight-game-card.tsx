@@ -52,8 +52,8 @@ export function SpotlightGameCard({
           {shortNameOf(winner.id)}
         </span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex min-h-6 items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col items-end gap-3">
+        <div className="flex min-h-6 w-full items-center justify-between gap-2">
           <PlayedOn
             playedOn={game.playedOn}
             className="text-sm text-muted-foreground"

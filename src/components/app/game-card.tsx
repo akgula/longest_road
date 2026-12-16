@@ -23,7 +23,7 @@ export function GameCard({ game }: { game: RecordedGame }) {
           {winner.name}
         </span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col items-end gap-3">
         <PlayedOn
           playedOn={game.playedOn}
           className="text-sm text-muted-foreground"
