@@ -5,6 +5,8 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 
 import { createCaller } from "~/server/api/root";
 import { databaseOptions } from "~/server/db/database";
+import { players } from "~/server/db/schema";
+import { type GroupRole } from "~/server/domain/group";
 import {
   type Profile,
   type ProfileLookup,
@@ -13,6 +15,10 @@ import {
 export interface TestApp {
   callerFor(userId: string): ReturnType<typeof createCaller>;
   anonymousCaller(): ReturnType<typeof createCaller>;
+  addMember(
+    groupId: string,
+    member: { userId: string; role: Exclude<GroupRole, "owner"> },
+  ): Promise<void>;
   reset(): Promise<void>;
 }
 
@@ -45,6 +51,9 @@ export async function createTestApp(
   return {
     callerFor: callerAs,
     anonymousCaller: () => callerAs(null),
+    async addMember(groupId, { userId, role }) {
+      await db.insert(players).values({ groupId, userId, role });
+    },
     async reset() {
       const { rows } = await client.query<{ tablename: string }>(
         "select tablename from pg_tables where schemaname = 'public'",

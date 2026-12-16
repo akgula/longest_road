@@ -5,6 +5,7 @@ import { shadcn } from "@clerk/ui/themes";
 import { type Metadata, type Viewport } from "next";
 import { Geist } from "next/font/google";
 
+import { Toaster } from "~/components/ui/sonner";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 const geist = Geist({
@@ -33,11 +35,16 @@ export default function RootLayout({
           appearance={{ theme: shadcn }}
           signInUrl="/sign-in"
           signUpUrl="/sign-up"
-          signInFallbackRedirectUrl="/groups"
-          signUpFallbackRedirectUrl="/groups"
+          signInFallbackRedirectUrl="/"
+          signUpFallbackRedirectUrl="/"
           afterSignOutUrl="/"
         >
           <TRPCReactProvider>{children}</TRPCReactProvider>
+          <Toaster
+            position="bottom-center"
+            offset={{ bottom: "var(--toast-bottom-offset)" }}
+            mobileOffset={{ bottom: "var(--toast-bottom-offset)" }}
+          />
         </ClerkProvider>
       </body>
     </html>

@@ -122,6 +122,16 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+:root {
+  --toast-bottom-offset: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (width >= 48rem) {
+  :root {
+    --toast-bottom-offset: 1.5rem;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

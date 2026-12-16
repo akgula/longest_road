@@ -19,6 +19,10 @@ export function isOwnerOf(group: Pick<Group, "ownerUserId">, userId: string) {
   return group.ownerUserId === userId;
 }
 
+export function isAdminRole(role: GroupRole) {
+  return role !== "member";
+}
+
 export function roleIn(
   group: Pick<Group, "ownerUserId">,
   member: { userId: string; role: Exclude<GroupRole, "owner"> },
@@ -66,4 +70,11 @@ export async function listGroupsOf(db: Database, userId: string) {
     name: group.name,
     isOwner: isOwnerOf(group, userId),
   }));
+}
+
+export async function renameGroup(
+  db: Database,
+  { groupId, name }: { groupId: string; name: string },
+) {
+  await db.update(groups).set({ name }).where(eq(groups.id, groupId));
 }

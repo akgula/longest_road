@@ -32,3 +32,11 @@ export const players = pgTable(
     ),
   ],
 );
+
+export const people = pgTable("person", (d) => ({
+  userId: d.text().primaryKey(),
+  lastVisitedGroupId: d
+    .uuid()
+    .references(() => groups.id, { onDelete: "set null" }),
+  createdAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+}));

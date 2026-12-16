@@ -2,12 +2,17 @@ import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { groupPath } from "~/components/app/group-tabs";
 import { buttonVariants } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
+import { api } from "~/trpc/server";
 
 export default async function Home() {
   const { userId } = await auth();
-  if (userId) redirect("/groups");
+  if (userId) {
+    const { groupId } = await api.group.land();
+    redirect(groupPath(groupId, "games"));
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-8 px-4 py-12">

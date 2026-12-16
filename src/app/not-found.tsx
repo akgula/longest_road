@@ -11,8 +11,8 @@ export default function NotFound() {
         This page doesn&apos;t exist, or it belongs to a Group you&apos;re not a
         Member of.
       </p>
-      <Link href="/groups" className={cn(buttonVariants(), "h-12 text-base")}>
-        Back to your Groups
+      <Link href="/" className={cn(buttonVariants(), "h-12 text-base")}>
+        Back to your Group
       </Link>
     </main>
   );
