@@ -24,6 +24,7 @@ export function GameCard({ game }: { game: RecordedGame }) {
         </span>
       </div>
       <AvatarGroup
+        role="img"
         aria-label={`Also played: ${others.map((player) => player.name).join(", ")}`}
       >
         {others.map((player) => (

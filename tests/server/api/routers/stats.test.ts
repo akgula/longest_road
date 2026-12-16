@@ -6,10 +6,6 @@ const ana = { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" };
 const cem = { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" };
 const timeZone = "Europe/London";
 
-function nextMillisecond() {
-  return new Promise((resolve) => setTimeout(resolve, 2));
-}
-
 describe("Leaderboard and Player stats", () => {
   let app: TestApp;
   let groupId: string;
@@ -38,7 +34,6 @@ describe("Leaderboard and Player stats", () => {
     inGroup = groupId,
     asUser = "user_ana",
   ) {
-    await nextMillisecond();
     return app.callerFor(asUser).game.record({
       groupId: inGroup,
       timeZone,
@@ -163,12 +158,8 @@ describe("Leaderboard and Player stats", () => {
 
     const older = await play([anaId, sara.id], anaId, "2026-11-29");
     await play([anaId, cemId], cemId, "2026-12-06");
-    const firstTonight = await play([sara.id, anaId], anaId, "2026-12-13");
-    const lastTonight = await play(
-      [cemId, anaId, sara.id],
-      anaId,
-      "2026-12-13",
-    );
+    const lastWeek = await play([sara.id, anaId], anaId, "2026-12-06");
+    const tonight = await play([cemId, anaId, sara.id], anaId, "2026-12-13");
 
     const asCem = app.callerFor("user_cem");
     const anaStats = await asCem.stats.player({ groupId, playerId: anaId });
@@ -193,11 +184,11 @@ describe("Leaderboard and Player stats", () => {
       })),
     ).toEqual([
       {
-        id: lastTonight.id,
+        id: tonight.id,
         playedOn: "2026-12-13",
         others: [cem.name, "Sara"],
       },
-      { id: firstTonight.id, playedOn: "2026-12-13", others: ["Sara"] },
+      { id: lastWeek.id, playedOn: "2026-12-06", others: ["Sara"] },
       { id: older.id, playedOn: "2026-11-29", others: ["Sara"] },
     ]);
     expect(zeynepStats).toMatchObject({
