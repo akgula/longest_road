@@ -31,7 +31,7 @@ The Group's history and home tab.
 - The other Players in the group are ordered by Final Score, then name, so the order carries meaning without showing scores.
 - Members show their Profile picture; a Guest has no picture, so their avatar is their initials in a dashed circle, tinted in a soft colour (see [P3](README.md#p3--player-avatar-and-empty-state), changed in #4).
 - The whole history loads at once; paging can come when a Group needs it.
-- Tapping a card does nothing yet. Opening a Game arrives with editing in #7.
+- Tapping a card does nothing yet. Opening a Game arrives with editing in #7. _Since #7: a card opens that [Game page](7-correcting-games.md#game-page)._
 
 ### Components
 

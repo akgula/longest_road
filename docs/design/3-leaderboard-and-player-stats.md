@@ -62,7 +62,7 @@ One Player's stats and Victories. Every Player has one, at `/groups/[groupId]/pl
 - Dates use the Games wording ("Today", "Yesterday", "Sun 6 Dec", with the year only for a past year).
 - The other Players under a medal are in the Games card's order (Final Score, then name). Screen readers hear "Also played: …".
 - A Player with no Games (reachable from the Players tab) shows **0 · 0 · –**: Win Rate is "–" when there are no Games.
-- Tapping a medal does nothing yet. Opening a Game arrives with editing in #7.
+- Tapping a medal does nothing yet. Opening a Game arrives with editing in #7. _Since #7: a medal opens that [Game page](7-correcting-games.md#game-page)._
 - A Player id from another Group, or one that doesn't exist, shows the 404 page.
 - The section heading "Victories" is an `h2` (`text-lg font-semibold`).
 
