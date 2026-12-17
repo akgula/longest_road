@@ -41,6 +41,10 @@ export const groupRouter = createTRPCRouter({
       await renameGroup(ctx.db, { groupId: ctx.group.id, name: input.name });
     }),
 
+  publicLink: adminProcedure.query(({ ctx }) => ({
+    slug: ctx.group.publicSlug,
+  })),
+
   listMine: signedInProcedure.query(({ ctx }) =>
     listGroupsOf(ctx.db, ctx.userId),
   ),

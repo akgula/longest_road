@@ -15,6 +15,7 @@ import {
   listPlayersOf,
 } from "~/server/domain/player";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
+import { rankStandings, type RankedGame } from "~/server/domain/ranking";
 
 export interface GameCounts {
   wins: number;
@@ -83,8 +84,56 @@ function statsFrom(counts: GameCounts): PlayerStats {
   };
 }
 
-function byWinsThenWinRate(a: GameCounts, b: GameCounts) {
-  return b.wins - a.wins || b.wins * a.games - a.wins * b.games;
+interface CollectedGame extends RankedGame {
+  playerIds: string[];
+}
+
+async function rankedGamesOf(
+  db: Database,
+  groupId: string,
+): Promise<RankedGame[]> {
+  const rows = await db
+    .select({
+      gameId: games.id,
+      playerId: gamePlayers.playerId,
+      winnerPlayerId: games.winnerPlayerId,
+      playedOn: games.playedOn,
+      createdAt: games.createdAt,
+    })
+    .from(gamePlayers)
+    .innerJoin(games, eq(games.id, gamePlayers.gameId))
+    .where(eq(games.groupId, groupId));
+
+  const byGame = new Map<string, CollectedGame>();
+  for (const { gameId, playerId, ...game } of rows) {
+    const found = byGame.get(gameId);
+    if (found) found.playerIds.push(playerId);
+    else byGame.set(gameId, { ...game, playerIds: [playerId] });
+  }
+  return [...byGame.values()];
+}
+
+function standingsFrom(
+  rankedGames: readonly RankedGame[],
+  players: readonly DisplayedPlayer[],
+) {
+  return players.flatMap((player) => {
+    const played = rankedGames.filter((game) =>
+      game.playerIds.includes(player.id),
+    );
+    if (played.length === 0) return [];
+    const wins = played.filter(
+      (game) => game.winnerPlayerId === player.id,
+    ).length;
+    return [
+      {
+        playerId: player.id,
+        name: player.name,
+        player,
+        ...statsFrom({ wins, games: played.length }),
+      },
+    ];
+  });
 }
 
 export async function leaderboardOf(
@@ -92,30 +141,18 @@ export async function leaderboardOf(
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
 ): Promise<LeaderboardEntry[]> {
-  const counts = await countGamesAndWins(db, group.id);
-  const playersById = new Map(
-    (await listPlayersOf(db, profiles, group)).map((player) => [
-      player.id,
+  const rankedGames = await rankedGamesOf(db, group.id);
+  const players = await listPlayersOf(db, profiles, group);
+
+  return rankStandings(standingsFrom(rankedGames, players), rankedGames).map(
+    ({ player, wins, games: played, winRate }, index) => ({
+      rank: index + 1,
       player,
-    ]),
+      wins,
+      games: played,
+      winRate,
+    }),
   );
-
-  const ordered = counts
-    .flatMap((row) => {
-      const player = playersById.get(row.playerId);
-      return player ? [{ player, ...statsFrom(row) }] : [];
-    })
-    .sort(
-      (a, b) =>
-        byWinsThenWinRate(a, b) || a.player.name.localeCompare(b.player.name),
-    );
-
-  return ordered.map((entry, index) => {
-    const firstEqual = ordered.findIndex(
-      (other) => byWinsThenWinRate(other, entry) === 0,
-    );
-    return { ...entry, rank: (firstEqual === -1 ? index : firstEqual) + 1 };
-  });
 }
 
 export async function playerSummaryOf(

@@ -164,7 +164,7 @@ describe("A Sunday season of Games", () => {
       })),
     ).toEqual([
       { rank: 1, id: cemId, wins: 1, games: 2, winRate: 0.5 },
-      { rank: 1, id: sara.id, wins: 1, games: 2, winRate: 0.5 },
+      { rank: 2, id: sara.id, wins: 1, games: 2, winRate: 0.5 },
       { rank: 3, id: anaId, wins: 1, games: 3, winRate: 1 / 3 },
       { rank: 4, id: deniz.id, wins: 0, games: 2, winRate: 0 },
     ]);
