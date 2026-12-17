@@ -25,7 +25,7 @@ function roleChangeFor(player: DisplayedPlayer) {
       action: "Remove Admin",
       title: `Remove ${name} as Admin?`,
       description: `${name} will still record Games, but won't be able to ${ADMIN_POWERS}.`,
-      done: `${name} is no longer an Admin`,
+      successToast: `${name} is no longer an Admin`,
     } as const;
   }
   return {
@@ -34,7 +34,7 @@ function roleChangeFor(player: DisplayedPlayer) {
     action: "Make Admin",
     title: `Make ${name} an Admin?`,
     description: `${name} will be able to ${ADMIN_POWERS}.`,
-    done: `${name} is now an Admin`,
+    successToast: `${name} is now an Admin`,
   } as const;
 }
 
@@ -53,7 +53,7 @@ export function ChangeRole({
   const changeRole = useMutation(
     trpc.player.changeRole.mutationOptions({
       onSuccess: () => {
-        toast.success(change.done);
+        toast.success(change.successToast);
         router.refresh();
       },
       onError: () => toast.error("Couldn't change the role. Try again."),
