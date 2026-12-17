@@ -16,37 +16,25 @@ import {
 
 const token = z.string();
 
-const guestInviteProcedure = adminProcedure
-  .input(z.object({ playerId: z.string().uuid() }))
-  .use(async ({ ctx, next }) =>
-    next({
-      ctx: {
-        sharing: {
-          groupName: ctx.group.name,
-          invitedBy: await shortProfileNameOf(ctx.profiles, ctx.userId),
-        },
-      },
-    }),
-  );
+const guestInviteProcedure = adminProcedure.input(
+  z.object({ playerId: z.string().uuid() }),
+);
+
+function guestInviteLink(makeLink: typeof inviteLinkFor) {
+  return guestInviteProcedure.mutation(async ({ ctx, input }) => ({
+    ...(await makeLink(ctx.db, {
+      groupId: ctx.group.id,
+      playerId: input.playerId,
+      createdByUserId: ctx.userId,
+    })),
+    groupName: ctx.group.name,
+    invitedBy: await shortProfileNameOf(ctx.profiles, ctx.userId),
+  }));
+}
 
 export const inviteRouter = createTRPCRouter({
-  linkFor: guestInviteProcedure.mutation(async ({ ctx, input }) => ({
-    ...(await inviteLinkFor(ctx.db, {
-      groupId: ctx.group.id,
-      playerId: input.playerId,
-      createdByUserId: ctx.userId,
-    })),
-    ...ctx.sharing,
-  })),
-
-  renew: guestInviteProcedure.mutation(async ({ ctx, input }) => ({
-    ...(await renewInviteLink(ctx.db, {
-      groupId: ctx.group.id,
-      playerId: input.playerId,
-      createdByUserId: ctx.userId,
-    })),
-    ...ctx.sharing,
-  })),
+  linkFor: guestInviteLink(inviteLinkFor),
+  renew: guestInviteLink(renewInviteLink),
 
   lookup: publicProcedure.input(z.object({ token })).query(({ ctx, input }) =>
     lookUpInvite(ctx.db, ctx.profiles, {

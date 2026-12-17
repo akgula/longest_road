@@ -7,8 +7,8 @@ import { type Database } from "~/server/db/database";
 import { players } from "~/server/db/schema";
 import { type Group, roleIn } from "~/server/domain/group";
 import {
+  profileIn,
   type ProfileLookup,
-  UNNAMED_PLAYER,
 } from "~/server/profiles/profile-lookup";
 
 export const guestName = z.string().trim().min(1).max(GUEST_NAME_MAX_LENGTH);
@@ -17,13 +17,23 @@ export interface DisplayedPlayer extends PlayerIdentity {
   id: string;
 }
 
-export function displayedGuest(guest: {
-  id: string;
+interface StoredGuestName {
   guestName: string | null;
-}): DisplayedPlayer {
+}
+
+export function guestNameOf({ guestName }: StoredGuestName): string {
+  if (guestName === null) throw new Error("A Guest's Player has no Guest name");
+  return guestName;
+}
+
+export interface StoredGuest extends StoredGuestName {
+  id: string;
+}
+
+export function displayedGuest(guest: StoredGuest): DisplayedPlayer {
   return {
     id: guest.id,
-    name: guest.guestName ?? UNNAMED_PLAYER,
+    name: guestNameOf(guest),
     imageUrl: null,
     role: "guest",
   };
@@ -46,11 +56,11 @@ export async function listPlayersOf(
   const listed: DisplayedPlayer[] = rows.map((row) => {
     if (row.userId === null || row.role === null) return displayedGuest(row);
 
-    const profile = profilesByUserId.get(row.userId);
+    const profile = profileIn(profilesByUserId, row.userId);
     return {
       id: row.id,
-      name: profile?.name ?? row.guestName ?? UNNAMED_PLAYER,
-      imageUrl: profile?.imageUrl ?? null,
+      name: profile.name,
+      imageUrl: profile.imageUrl,
       role: roleIn(group, { userId: row.userId, role: row.role }),
     };
   });

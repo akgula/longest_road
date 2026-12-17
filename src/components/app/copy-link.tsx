@@ -39,7 +39,7 @@ export function CopyLink({
   link: string | null;
   error?: string;
   copiedMessage: string;
-  share?: ShareDetails;
+  share?: ShareDetails | null;
 }) {
   const [copied, setCopied] = useState(false);
   const canShare = useCanShare();
@@ -94,11 +94,11 @@ export function CopyLink({
         {copied ? <CheckIcon /> : <CopyIcon />}
         {copied ? "Copied" : "Copy link"}
       </Button>
-      {share && canShare && (
+      {share !== undefined && canShare && (
         <Button
           variant="outline"
           className="h-11 text-base"
-          disabled={link === null}
+          disabled={link === null || share === null}
           onClick={() => void openShareSheet()}
         >
           <Share2Icon />

@@ -5,6 +5,7 @@ import { todayIn } from "~/lib/played-on";
 import { createTestApp, type TestApp } from "@tests/support/test-app";
 
 const ana = { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" };
+const ben = { name: "Ben Okafor", imageUrl: "https://img.clerk.com/ben" };
 const cem = { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" };
 const timeZone = "Europe/London";
 
@@ -15,7 +16,7 @@ describe("A Sunday season of Games", () => {
   let cemId: string;
 
   beforeAll(async () => {
-    app = await createTestApp({ user_ana: ana, user_cem: cem });
+    app = await createTestApp({ user_ana: ana, user_ben: ben, user_cem: cem });
   });
 
   beforeEach(async () => {

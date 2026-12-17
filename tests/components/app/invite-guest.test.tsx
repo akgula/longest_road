@@ -71,6 +71,31 @@ describe("InviteGuest", () => {
     ).toBeVisible();
   });
 
+  it("says so when a new link couldn't be made", async () => {
+    const { user } = renderWithApp(
+      <InviteGuest groupId="g1" guest={cem} games={43} />,
+      {
+        procedures: {
+          invite: {
+            linkFor: () => ({ token: "first-token", ...sharing }),
+            renew: () => {
+              throw new Error("offline");
+            },
+          },
+        },
+      },
+    );
+    await user.click(screen.getByRole("button", { name: "Invite Cem" }));
+    await screen.findByText(/\/invite\/first-token$/);
+
+    await user.click(screen.getByRole("button", { name: "Make a new link" }));
+
+    expect(
+      await screen.findByText("Couldn't make a new link. Try again."),
+    ).toBeVisible();
+    expect(screen.getByText(/\/invite\/first-token$/)).toBeInTheDocument();
+  });
+
   it("keeps the link box and a disabled Copy link in place while the link loads", async () => {
     let giveLink: (value: InviteLink) => void = () => undefined;
     const { user } = renderWithApp(

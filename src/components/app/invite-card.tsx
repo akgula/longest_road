@@ -74,20 +74,24 @@ export function InviteCard({
     accept.mutate({ token });
   }, [autoAccept, canAccept, accept, token]);
 
-  const shown = refusal ?? view;
-  switch (shown.state) {
+  const current = refusal ?? view;
+  switch (current.state) {
     case "invalid":
-      return <NoLongerValidState groupName={shown.groupName} />;
+      return <NoLongerValidState groupName={current.groupName} />;
     case "alreadyMember":
-      return <AlreadyMemberState refusal={shown} />;
+      return <AlreadyMemberState refusal={current} />;
     case "joined":
       return null;
     case "open":
       return (
         <OpenInviteCard
-          invite={shown}
+          invite={current}
           token={token}
-          accepting={accept.isPending || accept.isSuccess}
+          accepting={
+            accept.isPending ||
+            accept.isSuccess ||
+            (autoAccept && canAccept && accept.isIdle)
+          }
           failed={accept.isError}
           onAccept={() => accept.mutate({ token })}
         />

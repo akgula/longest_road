@@ -1,5 +1,3 @@
-export const UNNAMED_PLAYER = "Unnamed player";
-
 export interface Profile {
   name: string;
   imageUrl: string;
@@ -7,6 +5,19 @@ export interface Profile {
 
 export interface ProfileLookup {
   getProfiles(userIds: readonly string[]): Promise<Map<string, Profile>>;
+}
+
+export function profileIn(
+  found: ReadonlyMap<string, Profile>,
+  userId: string,
+): Profile {
+  const profile = found.get(userId);
+  if (!profile) throw new Error(`No Profile found for user ${userId}`);
+  return profile;
+}
+
+export async function profileOf(profiles: ProfileLookup, userId: string) {
+  return profileIn(await profiles.getProfiles([userId]), userId);
 }
 
 interface CachedProfile {

@@ -9,7 +9,6 @@ The walking skeleton (#2) shipped before the app's screens were designed. Its UI
 Build to the agreed designs, not to these files. If a design leaves one of them out, delete it rather than keep it alive.
 
 - The signed-out landing page, the sign-in and sign-up pages, and the 404 page under `src/app/`.
-- A small rule nobody agreed on: the "Unnamed player" fallback name.
 
 ## Settled: build on these
 

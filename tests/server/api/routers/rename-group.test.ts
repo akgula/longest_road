@@ -2,12 +2,22 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createTestApp, type TestApp } from "@tests/support/test-app";
 
+const profile = (name: string) => ({
+  name,
+  imageUrl: `https://img.clerk.com/${name.toLowerCase()}`,
+});
+
 describe("Renaming a Group", () => {
   let app: TestApp;
   let groupId: string;
 
   beforeAll(async () => {
-    app = await createTestApp();
+    app = await createTestApp({
+      user_ana: profile("Ana"),
+      user_ben: profile("Ben"),
+      user_cem: profile("Cem"),
+      user_dan: profile("Dan"),
+    });
   });
 
   beforeEach(async () => {

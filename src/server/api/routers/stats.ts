@@ -1,9 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { isGuest } from "~/lib/player-identity";
 import { createTRPCRouter, memberProcedure } from "~/server/api/trpc";
-import { isAdminRole } from "~/server/domain/group";
+import { canInviteGuest } from "~/server/domain/invite";
 import {
   headToHeadOf,
   leaderboardOf,
@@ -29,7 +28,7 @@ export const statsRouter = createTRPCRouter({
       return {
         ...summary,
         viewerPlayerId: ctx.player.id,
-        canInvite: isAdminRole(ctx.role) && isGuest(summary.player),
+        canInvite: canInviteGuest(ctx.role, summary.player),
       };
     }),
 

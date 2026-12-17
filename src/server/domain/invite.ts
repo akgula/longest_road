@@ -2,26 +2,35 @@ import { randomBytes } from "node:crypto";
 
 import { and, eq, isNull } from "drizzle-orm";
 
+import { isGuest, type PlayerIdentity } from "~/lib/player-identity";
 import { shortNames } from "~/lib/short-names";
 import { type Database } from "~/server/db/database";
 import { groups, invites, players } from "~/server/db/schema";
+import { type GroupRole, isAdminRole } from "~/server/domain/group";
 import { recordVisit } from "~/server/domain/landing";
 import { RuleViolation } from "~/server/domain/rule-violation";
-import { type DisplayedPlayer, displayedGuest } from "~/server/domain/player";
+import {
+  type DisplayedPlayer,
+  displayedGuest,
+  guestNameOf,
+} from "~/server/domain/player";
 import { gameCountsOf, type GameCounts } from "~/server/domain/stats";
 import {
+  profileOf,
   type ProfileLookup,
-  UNNAMED_PLAYER,
 } from "~/server/profiles/profile-lookup";
 
 const TOKEN_BYTES = 16;
 const MEMBERSHIP_CONSTRAINT = "player_group_user_unique";
 
-export interface JoinedGroup {
-  state: "joined";
+interface InvitedGroup {
   groupId: string;
   groupName: string;
   guestName: string;
+}
+
+export interface JoinedGroup extends InvitedGroup {
+  state: "joined";
   games: number;
 }
 
@@ -30,11 +39,8 @@ export interface NoLongerValid {
   groupName: string | null;
 }
 
-export interface AlreadyMember {
+export interface AlreadyMember extends InvitedGroup {
   state: "alreadyMember";
-  groupId: string;
-  groupName: string;
-  guestName: string;
   memberName: string;
 }
 
@@ -49,6 +55,19 @@ export interface OpenInvite extends GameCounts {
 }
 
 export type InviteView = InviteOutcome | OpenInvite;
+
+export interface InviteRequest {
+  token: string;
+  userId: string | null;
+}
+
+export interface InviteClaim extends InviteRequest {
+  userId: string;
+}
+
+export function canInviteGuest(viewerRole: GroupRole, player: PlayerIdentity) {
+  return isAdminRole(viewerRole) && isGuest(player);
+}
 
 function generateToken() {
   return randomBytes(TOKEN_BYTES).toString("base64url");
@@ -118,9 +137,7 @@ export async function renewInviteLink(
 }
 
 async function profileNameOf(profiles: ProfileLookup, userId: string) {
-  return (
-    (await profiles.getProfiles([userId])).get(userId)?.name ?? UNNAMED_PLAYER
-  );
+  return (await profileOf(profiles, userId)).name;
 }
 
 export async function shortProfileNameOf(
@@ -153,7 +170,11 @@ async function outcomeWithoutClaim(
   if (userId !== null && invite.acceptedByUserId === userId) {
     return joinedOutcome(db, { group, guest });
   }
-  if (invite.acceptedAt !== null || invite.replacedAt !== null) {
+  if (
+    invite.acceptedAt !== null ||
+    invite.replacedAt !== null ||
+    guest.userId !== null
+  ) {
     return { state: "invalid", groupName: group.name };
   }
   if (userId === null) return null;
@@ -167,7 +188,7 @@ async function outcomeWithoutClaim(
     state: "alreadyMember",
     groupId: group.id,
     groupName: group.name,
-    guestName: guest.guestName ?? UNNAMED_PLAYER,
+    guestName: guestNameOf(guest),
     memberName: await profileNameOf(profiles, userId),
   };
 }
@@ -180,7 +201,7 @@ async function joinedOutcome(
     state: "joined",
     groupId: group.id,
     groupName: group.name,
-    guestName: guest.guestName ?? UNNAMED_PLAYER,
+    guestName: guestNameOf(guest),
     games: (await gameCountsOf(db, group.id, guest.id)).games,
   };
 }
@@ -206,13 +227,13 @@ async function invitedByOf(
 export async function lookUpInvite(
   db: Database,
   profiles: ProfileLookup,
-  { token, userId }: { token: string; userId: string | null },
+  { token, userId }: InviteRequest,
 ): Promise<InviteView> {
   const found = await findInvite(db, token);
   if (!found) return { state: "invalid", groupName: null };
 
-  const settled = await outcomeWithoutClaim(db, profiles, found, userId);
-  if (settled) return settled;
+  const outcome = await outcomeWithoutClaim(db, profiles, found, userId);
+  if (outcome) return outcome;
 
   const { group, guest } = found;
   return {
@@ -225,24 +246,24 @@ export async function lookUpInvite(
   };
 }
 
+function violatedConstraintOf(error: Error): unknown {
+  if ("constraint" in error) return error.constraint;
+  if ("constraint_name" in error) return error.constraint_name;
+  return undefined;
+}
+
 function isDuplicateMembership(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
-  if (
-    "constraint_name" in error &&
-    error.constraint_name === MEMBERSHIP_CONSTRAINT
-  ) {
-    return true;
-  }
-  if ("constraint" in error && error.constraint === MEMBERSHIP_CONSTRAINT) {
-    return true;
-  }
-  return isDuplicateMembership(error.cause);
+  return (
+    violatedConstraintOf(error) === MEMBERSHIP_CONSTRAINT ||
+    isDuplicateMembership(error.cause)
+  );
 }
 
 export async function acceptInvite(
   db: Database,
   profiles: ProfileLookup,
-  claim: { token: string; userId: string },
+  claim: InviteClaim,
 ): Promise<InviteOutcome> {
   try {
     return await claimThroughInvite(db, profiles, claim);
@@ -255,19 +276,21 @@ export async function acceptInvite(
 async function claimThroughInvite(
   db: Database,
   profiles: ProfileLookup,
-  { token, userId }: { token: string; userId: string },
+  { token, userId }: InviteClaim,
 ): Promise<InviteOutcome> {
   const outcome = await db.transaction(async (tx): Promise<InviteOutcome> => {
     const found = await findInvite(tx, token, { lock: true });
     if (!found) return { state: "invalid", groupName: null };
 
-    const settled = await outcomeWithoutClaim(tx, profiles, found, userId);
-    if (settled) return settled;
+    const decided = await outcomeWithoutClaim(tx, profiles, found, userId);
+    if (decided) return decided;
 
-    await tx
+    const [claimed] = await tx
       .update(players)
       .set({ userId, role: "member" })
-      .where(eq(players.id, found.guest.id));
+      .where(and(eq(players.id, found.guest.id), isNull(players.userId)))
+      .returning({ id: players.id });
+    if (!claimed) return { state: "invalid", groupName: found.group.name };
     await tx
       .update(invites)
       .set({ acceptedByUserId: userId, acceptedAt: new Date() })

@@ -169,6 +169,26 @@ describe("Joining", () => {
     ).toMatchObject({ state: "joined" });
   });
 
+  it("refuses a link left live for a Guest someone has since claimed, and keeps the Claim", async () => {
+    await app.callerFor("user_cem").invite.accept({ token: await inviteCem() });
+    await app.addLiveInvite({
+      token: "made-while-claiming",
+      groupId,
+      playerId: guestCemId,
+      createdByUserId: "user_ana",
+    });
+
+    const deniz = app.callerFor("user_deniz");
+    const stale = { token: "made-while-claiming" };
+    const invalid = { state: "invalid", groupName: "Sunday Catan" };
+    expect(await deniz.invite.lookup(stale)).toEqual(invalid);
+    expect(await deniz.invite.accept(stale)).toEqual(invalid);
+    const { players } = await app.callerFor("user_cem").group.get({ groupId });
+    expect(players).toContainEqual(
+      expect.objectContaining({ id: guestCemId, name: "Cem Kaya" }),
+    );
+  });
+
   it("can't make a link for a Guest who has been claimed", async () => {
     await app.callerFor("user_cem").invite.accept({ token: await inviteCem() });
 

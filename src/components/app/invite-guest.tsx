@@ -35,6 +35,7 @@ export function InviteGuest({
     trpc.invite.renew.mutationOptions({
       onSuccess: () =>
         toast.success("New link made. The old one no longer works."),
+      onError: () => toast.error("Couldn't make a new link. Try again."),
     }),
   );
   const guestInput = { groupId, playerId: guest.id };
@@ -78,10 +79,14 @@ export function InviteGuest({
                     : undefined
                 }
                 copiedMessage="Invite link copied"
-                share={{
-                  title: `Join ${invite?.groupName ?? ""}`,
-                  text: `${invite?.invitedBy ?? ""} invited you to join ${invite?.groupName ?? ""} on Longest Road as ${guest.name}.`,
-                }}
+                share={
+                  invite
+                    ? {
+                        title: `Join ${invite.groupName}`,
+                        text: `${invite.invitedBy} invited you to join ${invite.groupName} on Longest Road as ${guest.name}.`,
+                      }
+                    : null
+                }
               />
             </div>
             <DrawerFooter className="items-center">

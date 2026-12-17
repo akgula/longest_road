@@ -73,7 +73,7 @@ describe("InviteCard", () => {
     expect(fakeRouter.replace).toHaveBeenCalledWith("/groups/group-1/games");
   });
 
-  it("accepts by itself on coming back from sign-in", async () => {
+  it("accepts by itself on coming back from sign-in, showing Accepting… from the start", async () => {
     const accept = vi.fn(
       () =>
         new Promise<InviteOutcome>((resolve) =>
@@ -84,9 +84,7 @@ describe("InviteCard", () => {
       procedures: { invite: { accept } },
     });
 
-    expect(
-      await screen.findByRole("button", { name: "Accepting…" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Accepting…" })).toBeDisabled();
     await vi.waitFor(() =>
       expect(fakeRouter.replace).toHaveBeenCalledWith("/groups/group-1/games"),
     );
