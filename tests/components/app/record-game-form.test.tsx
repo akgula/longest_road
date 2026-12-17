@@ -18,7 +18,7 @@ function renderForm(procedures: FakeProcedures = {}) {
 
 function saveButton() {
   return screen.getByRole("button", {
-    name: /Save Game|Pick at least|Tap the Winner|Final Scores go up/,
+    name: /Save Game|Pick at least|Tap the Winner|Final Scores go up|top Final Score/,
   });
 }
 
@@ -56,6 +56,31 @@ describe("RecordGameForm", () => {
     await user.type(screen.getByLabelText("Ada's Final Score"), "16");
     expect(saveButton()).toHaveTextContent("Final Scores go up to 15.");
     expect(saveButton()).toBeDisabled();
+  });
+
+  it("won't save a Winner who someone else outscored", async () => {
+    const { user } = renderForm();
+
+    await user.click(playerCheckbox("Ada"));
+    await user.click(playerCheckbox("Ben"));
+    await user.click(playerCheckbox("Cleo"));
+    await user.click(screen.getByRole("radio", { name: "Ada won" }));
+    await user.type(screen.getByLabelText("Ada's Final Score"), "8");
+    await user.type(screen.getByLabelText("Ben's Final Score"), "10");
+
+    expect(saveButton()).toHaveTextContent(
+      "The Winner needs the top Final Score.",
+    );
+    expect(saveButton()).toBeDisabled();
+
+    await user.clear(screen.getByLabelText("Ben's Final Score"));
+    await user.type(screen.getByLabelText("Ben's Final Score"), "8");
+    expect(saveButton()).toHaveTextContent("Save Game");
+
+    await user.clear(screen.getByLabelText("Ada's Final Score"));
+    await user.clear(screen.getByLabelText("Ben's Final Score"));
+    await user.type(screen.getByLabelText("Ben's Final Score"), "10");
+    expect(saveButton()).toHaveTextContent("Save Game");
   });
 
   it("clears the Winner when they are unticked", async () => {

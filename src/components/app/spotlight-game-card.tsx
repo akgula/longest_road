@@ -5,6 +5,7 @@ import { GameLink } from "~/components/app/game-link";
 import { PlayedOn } from "~/components/app/played-on";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { Card } from "~/components/ui/card";
+import { standingOf } from "~/lib/game-standing";
 import {
   OUTCOME_COLOURS,
   outcomeLabel,
@@ -25,13 +26,14 @@ export function SpotlightGameCard({
   pair: PlayerPair;
   shortNameOf: (playerId: string) => string;
 }) {
-  const winner = game.players.find((player) => player.isWinner);
-  if (!winner) return null;
+  const standing = standingOf(game);
+  if (!standing) return null;
+  const { winner } = standing;
 
   const isLit = (playerId: string) => pair.includes(playerId);
-  const others = game.players
-    .filter((player) => !player.isWinner)
-    .sort((a, b) => Number(isLit(b.id)) - Number(isLit(a.id)));
+  const others = [...standing.others].sort(
+    (a, b) => Number(isLit(b.id)) - Number(isLit(a.id)),
+  );
   const outcome = outcomeOfGame(game, pair);
 
   return (

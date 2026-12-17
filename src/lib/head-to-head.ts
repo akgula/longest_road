@@ -5,6 +5,10 @@ export interface HeadToHeadPicks {
   second: string | null;
 }
 
+export function picksOf([first, second]: PlayerPair): HeadToHeadPicks {
+  return { first, second };
+}
+
 export type Outcome = "first" | "second" | "draw";
 
 export function outcomeOf(

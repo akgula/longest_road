@@ -1,11 +1,11 @@
 "use client";
 
-import { CalendarIcon, ChevronLeftIcon, TrophyIcon } from "lucide-react";
-import Link from "next/link";
+import { CalendarIcon, TrophyIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { AddGuestDrawer, AddGuestRow } from "~/components/app/add-guest-drawer";
+import { BackButton } from "~/components/app/back-button";
 import { PlayerPicker } from "~/components/app/player-picker";
 import { PlayerRow } from "~/components/app/player-row";
 import { Button } from "~/components/ui/button";
@@ -17,7 +17,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import {
+  MAX_FINAL_SCORE,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  winnerHasTopScore,
+} from "~/lib/game-rules";
 import { formatPlayedOn, localIsoDate } from "~/lib/played-on";
 import { membersThenGuests } from "~/lib/player-identity";
 import { useToday } from "~/lib/use-today";
@@ -32,6 +37,10 @@ function localDate(iso: string) {
 }
 
 export type GameDraft = Omit<RecordGameInput, "timeZone">;
+
+interface UnfinishedDraft extends Omit<GameDraft, "winnerPlayerId"> {
+  winnerPlayerId: string | null;
+}
 
 export interface GameFormStart {
   playedOn: string | null;
@@ -68,7 +77,7 @@ function finalScoreOf(score: string | undefined) {
 function draftOf(
   { playedOn, pickedIds, winnerPlayerId, scores }: GameFormStart,
   today: string,
-) {
+): UnfinishedDraft {
   return {
     playedOn: playedOn ?? today,
     winnerPlayerId,
@@ -79,11 +88,8 @@ function draftOf(
   };
 }
 
-function sameGame(
-  a: ReturnType<typeof draftOf>,
-  b: ReturnType<typeof draftOf>,
-) {
-  const scoresOf = (draft: ReturnType<typeof draftOf>) =>
+function sameGame(a: UnfinishedDraft, b: UnfinishedDraft) {
+  const scoresOf = (draft: UnfinishedDraft) =>
     new Map(
       draft.players.map((player) => [player.playerId, player.finalScore]),
     );
@@ -108,7 +114,7 @@ export function GameForm({
   back,
   start,
   submitLabel,
-  unchangedLabel,
+  requireChange,
   pending,
   onSubmit,
 }: {
@@ -119,7 +125,7 @@ export function GameForm({
   back?: { label: string; href: string };
   start: GameFormStart;
   submitLabel: string;
-  unchangedLabel?: string;
+  requireChange?: { unchangedLabel: string };
   pending: boolean;
   onSubmit: (draft: GameDraft) => void;
 }) {
@@ -143,7 +149,7 @@ export function GameForm({
   );
   const draft = draftOf({ playedOn, pickedIds, winnerPlayerId, scores }, today);
   const unchanged =
-    unchangedLabel !== undefined && sameGame(draft, draftOf(start, today));
+    requireChange !== undefined && sameGame(draft, draftOf(start, today));
   const missing =
     pickedIds.length < MIN_PLAYERS
       ? `Pick at least ${MIN_PLAYERS} Players.`
@@ -151,9 +157,11 @@ export function GameForm({
         ? "Tap the Winner's trophy."
         : scoreTooHigh
           ? `Final Scores go up to ${MAX_FINAL_SCORE}.`
-          : unchanged
-            ? unchangedLabel
-            : null;
+          : !winnerHasTopScore(draft.players, winnerPlayerId)
+            ? "The Winner needs the top Final Score."
+            : unchanged
+              ? requireChange.unchangedLabel
+              : null;
 
   function toggle(playerId: string) {
     setPickedIds((current) =>
@@ -176,17 +184,7 @@ export function GameForm({
         }}
       >
         <div className="flex flex-col gap-2">
-          {back && (
-            <Button
-              variant="ghost"
-              nativeButton={false}
-              className="h-11 self-start px-2 text-base text-muted-foreground"
-              render={<Link href={back.href} />}
-            >
-              <ChevronLeftIcon />
-              {back.label}
-            </Button>
-          )}
+          {back && <BackButton href={back.href} label={back.label} />}
           <h1 className="text-2xl font-semibold">{title}</h1>
         </div>
         <div className="flex flex-col gap-2">

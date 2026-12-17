@@ -1,36 +1,36 @@
-import {
-  ChevronLeftIcon,
-  CrownIcon,
-  PencilIcon,
-  TrophyIcon,
-} from "lucide-react";
+import { CrownIcon, PencilIcon, TrophyIcon } from "lucide-react";
 import Link from "next/link";
 
+import { BackButton } from "~/components/app/back-button";
 import { DeleteGame } from "~/components/app/delete-game";
 import { FullDate } from "~/components/app/full-date";
 import {
   editGamePath,
+  GAMES_ORIGIN,
   gameOriginPath,
   type GamePageOrigin,
-} from "~/components/app/group-tabs";
+} from "~/components/app/game-page-origin";
+import { tabLabel } from "~/components/app/group-tabs";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { PlayerRow } from "~/components/app/player-row";
 import { Button } from "~/components/ui/button";
+import { standingOf } from "~/lib/game-standing";
 import { cn } from "~/lib/utils";
 import { type GamePlayer, type RecordedGame } from "~/server/domain/game";
 
-function wayBack(
-  openedFrom: GamePageOrigin,
-  game: RecordedGame,
-): { origin: GamePageOrigin; label: string } {
-  if (openedFrom.from === "head-to-head") {
-    return { origin: openedFrom, label: "Head-to-Head" };
+interface WayBack {
+  origin: GamePageOrigin;
+  label: string;
+}
+
+function wayBack(origin: GamePageOrigin, game: RecordedGame): WayBack {
+  if (origin.from !== "players") {
+    return { origin, label: tabLabel(origin.from) };
   }
-  if (openedFrom.from === "players") {
-    const player = game.players.find(({ id }) => id === openedFrom.playerId);
-    if (player) return { origin: openedFrom, label: player.name };
-  }
-  return { origin: { from: "games" }, label: "Games" };
+  const player = game.players.find(({ id }) => id === origin.playerId);
+  return player
+    ? { origin, label: player.name }
+    : { origin: GAMES_ORIGIN, label: tabLabel("games") };
 }
 
 function FinalScore({
@@ -62,7 +62,7 @@ function FinalScore({
 export function GamePage({
   groupId,
   game,
-  origin: openedFrom,
+  origin,
   canCorrect,
 }: {
   groupId: string;
@@ -70,24 +70,17 @@ export function GamePage({
   origin: GamePageOrigin;
   canCorrect: boolean;
 }) {
-  const winner = game.players.find((player) => player.isWinner);
-  if (!winner) return null;
+  const standing = standingOf(game);
+  if (!standing) return null;
+  const { winner } = standing;
 
-  const { origin, label } = wayBack(openedFrom, game);
-  const originHref = gameOriginPath(groupId, origin);
+  const back = wayBack(origin, game);
+  const backHref = gameOriginPath(groupId, back.origin);
   const showScores = game.players.some((player) => player.finalScore !== null);
 
   return (
     <div className="flex flex-col gap-6">
-      <Button
-        variant="ghost"
-        nativeButton={false}
-        className="h-11 self-start px-2 text-base text-muted-foreground"
-        render={<Link href={originHref} />}
-      >
-        <ChevronLeftIcon />
-        {label}
-      </Button>
+      <BackButton href={backHref} label={back.label} />
       <div className="flex flex-col items-center gap-2 text-center">
         <CrownIcon className="size-7 fill-primary/15 text-primary" />
         <PlayerAvatar
@@ -132,7 +125,11 @@ export function GamePage({
             variant="outline"
             nativeButton={false}
             className="h-11 w-full text-base"
-            render={<Link href={editGamePath(groupId, game.id, origin)} />}
+            render={
+              <Link
+                href={editGamePath({ groupId, gameId: game.id }, back.origin)}
+              />
+            }
           >
             <PencilIcon />
             Edit Game
@@ -140,7 +137,7 @@ export function GamePage({
           <DeleteGame
             groupId={groupId}
             game={game}
-            afterDeleteHref={originHref}
+            afterDeleteHref={backHref}
           />
         </div>
       )}

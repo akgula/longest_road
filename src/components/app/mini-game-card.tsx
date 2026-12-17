@@ -2,12 +2,13 @@ import { CrownIcon } from "lucide-react";
 
 import { AlsoPlayed } from "~/components/app/also-played";
 import { PlayerAvatar } from "~/components/app/player-avatar";
+import { standingOf } from "~/lib/game-standing";
 import { type RecordedGame } from "~/server/domain/game";
 
 export function MiniGameCard({ game }: { game: RecordedGame }) {
-  const winner = game.players.find((player) => player.isWinner);
-  const others = game.players.filter((player) => !player.isWinner);
-  if (!winner) return null;
+  const standing = standingOf(game);
+  if (!standing) return null;
+  const { winner, others } = standing;
 
   return (
     <div className="flex items-end justify-center gap-4 rounded-lg border px-4 py-3">

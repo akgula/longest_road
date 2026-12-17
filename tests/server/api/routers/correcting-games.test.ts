@@ -265,6 +265,13 @@ describe("Correcting Games", () => {
           { playerId: otherPlayers[0]!.id, finalScore: null },
         ],
       },
+      "a Player outscoring the Winner": {
+        ...valid,
+        players: [
+          { playerId: anaId, finalScore: 9 },
+          { playerId: cemId, finalScore: 10 },
+        ],
+      },
     };
 
     for (const [problem, edit] of Object.entries(invalidEdits)) {

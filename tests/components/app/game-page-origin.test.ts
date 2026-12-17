@@ -5,7 +5,7 @@ import {
   gamePageOrigin,
   gamePath,
   litTab,
-} from "~/components/app/group-tabs";
+} from "~/components/app/game-page-origin";
 
 function searchOf(path: string) {
   return Object.fromEntries(new URL(path, "https://x").searchParams);
@@ -27,7 +27,9 @@ describe("Game page origins", () => {
       origins.map((origin) =>
         gameOriginPath(
           "g1",
-          gamePageOrigin(searchOf(gamePath("g1", "game-1", origin))),
+          gamePageOrigin(
+            searchOf(gamePath({ groupId: "g1", gameId: "game-1" }, origin)),
+          ),
         ),
       ),
     ).toEqual([

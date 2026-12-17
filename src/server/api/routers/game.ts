@@ -10,6 +10,7 @@ import {
   correctGame,
   deleteGame,
   findGameOf,
+  type GameRef,
   listGamesOf,
   recordGame,
   recordGameInput,
@@ -18,8 +19,18 @@ import { isAdminRole } from "~/server/domain/group";
 
 const gameInput = z.object({ gameId: z.string().uuid() });
 
-function throwUnlessFound(found: boolean) {
-  if (!found) throw new TRPCError({ code: "NOT_FOUND" });
+function gameRefOf(
+  ctx: { group: { id: string } },
+  input: z.infer<typeof gameInput>,
+): GameRef {
+  return { groupId: ctx.group.id, gameId: input.gameId };
+}
+
+function throwUnlessFound<T>(found: T | null | false): T {
+  if (found === null || found === false) {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+  return found;
 }
 
 export const gameRouter = createTRPCRouter({
@@ -39,13 +50,9 @@ export const gameRouter = createTRPCRouter({
   ),
 
   get: memberProcedure.input(gameInput).query(async ({ ctx, input }) => {
-    const game = await findGameOf(
-      ctx.db,
-      ctx.profiles,
-      ctx.group,
-      input.gameId,
+    const game = throwUnlessFound(
+      await findGameOf(ctx.db, ctx.profiles, ctx.group, input.gameId),
     );
-    if (!game) throw new TRPCError({ code: "NOT_FOUND" });
     return { game, canCorrect: isAdminRole(ctx.role) };
   }),
 
@@ -55,16 +62,13 @@ export const gameRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       throwUnlessFound(
         await correctGame(ctx.db, {
-          groupId: ctx.group.id,
-          gameId: input.gameId,
+          ...gameRefOf(ctx, input),
           game: input,
         }),
       );
     }),
 
   delete: adminProcedure.input(gameInput).mutation(async ({ ctx, input }) => {
-    throwUnlessFound(
-      await deleteGame(ctx.db, { groupId: ctx.group.id, gameId: input.gameId }),
-    );
+    throwUnlessFound(await deleteGame(ctx.db, gameRefOf(ctx, input)));
   }),
 });

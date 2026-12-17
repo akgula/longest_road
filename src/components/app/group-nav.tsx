@@ -4,10 +4,10 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
+import { litTab } from "~/components/app/game-page-origin";
 import {
   GROUP_TABS,
   groupPath,
-  litTab,
   RECORD_GAME_SEGMENT,
   type GroupTab,
 } from "~/components/app/group-tabs";

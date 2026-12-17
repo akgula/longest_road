@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { TRPCError } from "@trpc/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type GamePageOrigin } from "~/components/app/group-tabs";
+import { type GamePageOrigin } from "~/components/app/game-page-origin";
 import { GamePage } from "~/components/app/game-page";
 import { type RecordedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";

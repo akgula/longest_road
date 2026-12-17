@@ -39,7 +39,7 @@ function renderForm(procedures: FakeProcedures = {}) {
 
 function saveButton() {
   return screen.getByRole("button", {
-    name: /Save changes|Nothing changed yet|Pick at least|Tap the Winner/,
+    name: /Save changes|Nothing changed yet|Pick at least|Tap the Winner|top Final Score/,
   });
 }
 
@@ -96,6 +96,14 @@ describe("EditGameForm", () => {
     await user.click(screen.getByRole("checkbox", { name: /Cleo/ }));
 
     expect(saveButton()).toHaveTextContent("Pick at least 2 Players.");
+    expect(saveButton()).toBeDisabled();
+
+    await user.click(screen.getByRole("checkbox", { name: /Cleo/ }));
+    await user.click(screen.getByRole("radio", { name: "Cleo won" }));
+    await user.type(screen.getByLabelText("Ada's Final Score"), "12");
+    expect(saveButton()).toHaveTextContent(
+      "The Winner needs the top Final Score.",
+    );
     expect(saveButton()).toBeDisabled();
   });
 

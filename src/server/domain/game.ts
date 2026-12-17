@@ -1,7 +1,12 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import {
+  MAX_FINAL_SCORE,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  winnerHasTopScore,
+} from "~/lib/game-rules";
 import { type PlayerPair } from "~/lib/head-to-head";
 import { isTimeZone, todayIn } from "~/lib/played-on";
 import { type Database } from "~/server/db/database";
@@ -45,7 +50,11 @@ export const recordGameInput = z
       message: "The Winner must be one of the Players.",
       path: ["winnerPlayerId"],
     },
-  );
+  )
+  .refine((game) => winnerHasTopScore(game.players, game.winnerPlayerId), {
+    message: "No Player can have a higher Final Score than the Winner.",
+    path: ["players"],
+  });
 
 export type RecordGameInput = z.infer<typeof recordGameInput>;
 
@@ -119,15 +128,21 @@ export async function recordGame(
   });
 }
 
+export interface GameRef {
+  groupId: string;
+  gameId: string;
+}
+
+export interface GameCorrection extends GameRef {
+  game: RecordGameInput;
+}
+
 export async function correctGame(
   db: Database,
-  {
-    groupId,
-    gameId,
-    game,
-  }: { groupId: string; gameId: string; game: RecordGameInput },
+  { groupId, gameId, game }: GameCorrection,
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
+    await requirePlayersOf(tx, groupId, game);
     const [corrected] = await tx
       .update(games)
       .set({
@@ -139,7 +154,6 @@ export async function correctGame(
       .returning({ id: games.id });
     if (!corrected) return false;
 
-    await requirePlayersOf(tx, groupId, game);
     await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, gameId));
     await insertLineUp(tx, gameId, game);
     return true;
@@ -148,7 +162,7 @@ export async function correctGame(
 
 export async function deleteGame(
   db: Database,
-  { groupId, gameId }: { groupId: string; gameId: string },
+  { groupId, gameId }: GameRef,
 ): Promise<boolean> {
   const deleted = await db
     .delete(games)

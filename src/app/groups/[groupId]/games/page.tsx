@@ -3,11 +3,8 @@ import Link from "next/link";
 
 import { EmptyState } from "~/components/app/empty-state";
 import { GameCard } from "~/components/app/game-card";
-import {
-  gamePath,
-  groupPath,
-  RECORD_GAME_SEGMENT,
-} from "~/components/app/group-tabs";
+import { gamePath, GAMES_ORIGIN } from "~/components/app/game-page-origin";
+import { groupPath, RECORD_GAME_SEGMENT } from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
 import { api } from "~/trpc/server";
 
@@ -46,7 +43,7 @@ export default async function GamesPage({
             <li key={game.id}>
               <GameCard
                 game={game}
-                href={gamePath(groupId, game.id, { from: "games" })}
+                href={gamePath({ groupId, gameId: game.id }, GAMES_ORIGIN)}
               />
             </li>
           ))}

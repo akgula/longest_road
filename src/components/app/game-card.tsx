@@ -5,12 +5,13 @@ import { GameLink } from "~/components/app/game-link";
 import { PlayedOn } from "~/components/app/played-on";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { Card } from "~/components/ui/card";
+import { standingOf } from "~/lib/game-standing";
 import { type RecordedGame } from "~/server/domain/game";
 
 export function GameCard({ game, href }: { game: RecordedGame; href: string }) {
-  const winner = game.players.find((player) => player.isWinner);
-  const others = game.players.filter((player) => !player.isWinner);
-  if (!winner) return null;
+  const standing = standingOf(game);
+  if (!standing) return null;
+  const { winner, others } = standing;
 
   return (
     <GameLink href={href}>

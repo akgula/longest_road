@@ -49,7 +49,7 @@ The form a Member fills in at the table, opened by ＋ on every screen.
 - **Date** is shadcn's Date Picker: an outline `Button` with a calendar icon showing the date in the Games wording ("Today", "Yesterday", "Sun 13 Dec"), opening a `Calendar` in a `Popover`. It starts on today. Future days are greyed out and can't be picked. **On phones the calendar is as wide as the Date button.**
 - **Who played?** is the [Player picker](#player-picker) with a "4 of 2–6" counter beside the heading. Admins get an **＋ Add Guest** row at the end of the list, which opens [Add Guest](#add-guest).
 - **Who won?** appears once a Player is picked. It has one row per picked Player: a trophy to tap for the Winner (the row is highlighted and the name turns bold), the Player's [Player row](#player-row) (so Guests keep their badge), and an optional **Final Score** box that opens the numeric keypad.
-- **Save Game** is pinned above the bottom bar. While the form isn't ready, the button is disabled and **its own text says what's missing** ("Pick at least 2 Players.", "Tap the Winner's trophy.", "Final Scores go up to 15."), so the bar never changes height and nothing on the page jumps.
+- **Save Game** is pinned above the bottom bar. While the form isn't ready, the button is disabled and **its own text says what's missing** ("Pick at least 2 Players.", "Tap the Winner's trophy.", "Final Scores go up to 15.", "The Winner needs the top Final Score."), so the bar never changes height and nothing on the page jumps.
 - Saving shows a "Game recorded" toast and opens the Games tab, with the new Game on top.
 
 ### Small details (decided, not asked)

@@ -7,7 +7,8 @@ import { useOptimistic, useState, useTransition } from "react";
 import { AvatarStrip } from "~/components/app/avatar-strip";
 import { EmptyState } from "~/components/app/empty-state";
 import { FormStrip } from "~/components/app/form-strip";
-import { gamePath, headToHeadPath } from "~/components/app/group-tabs";
+import { gamePath } from "~/components/app/game-page-origin";
+import { headToHeadPath } from "~/components/app/group-tabs";
 import { HeadToHeadScoreboard } from "~/components/app/head-to-head-scoreboard";
 import { SpotlightGameCard } from "~/components/app/spotlight-game-card";
 import { Button } from "~/components/ui/button";
@@ -15,6 +16,7 @@ import {
   type HeadToHeadPicks,
   outcomeLabel,
   outcomeOfGame,
+  picksOf,
   type PlayerPair,
 } from "~/lib/head-to-head";
 import { shortNames } from "~/lib/short-names";
@@ -64,10 +66,10 @@ function RecentForm({
           game={selectedGame}
           pair={pair}
           shortNameOf={shortNameOf}
-          href={gamePath(groupId, selectedGame.id, {
-            from: "head-to-head",
-            pair: { first: pair[0], second: pair[1] },
-          })}
+          href={gamePath(
+            { groupId, gameId: selectedGame.id },
+            { from: "head-to-head", pair: picksOf(pair) },
+          )}
         />
       )}
     </section>
@@ -82,12 +84,12 @@ function PairResult({
   record,
   shortNameOf,
 }: {
+  groupId: string;
   players: DisplayedPlayer[];
   first: string | null;
   second: string | null;
   record: HeadToHeadRecord | null;
   shortNameOf: (playerId: string) => string;
-  groupId: string;
 }) {
   const firstPlayer = players.find((player) => player.id === first);
   const secondPlayer = players.find((player) => player.id === second);

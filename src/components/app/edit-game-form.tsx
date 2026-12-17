@@ -46,7 +46,7 @@ export function EditGameForm({
       back={{ label: "Game", href: gameHref }}
       start={startOf(game)}
       submitLabel="Save changes"
-      unchangedLabel="Nothing changed yet."
+      requireChange={{ unchangedLabel: "Nothing changed yet." }}
       pending={updateGame.isPending}
       onSubmit={(draft) =>
         updateGame.mutate({
