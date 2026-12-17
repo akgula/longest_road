@@ -3,7 +3,7 @@ function wordsOf(name: string) {
 }
 
 export function shortNames(names: readonly string[]): string[] {
-  const firstWords = names.map((name) => wordsOf(name)[0] ?? name);
+  const firstWords = names.map(firstName);
   const firstWordCounts = new Map<string, number>();
   for (const first of firstWords) {
     firstWordCounts.set(first, (firstWordCounts.get(first) ?? 0) + 1);
@@ -15,4 +15,8 @@ export function shortNames(names: readonly string[]): string[] {
       return first;
     return `${first} ${Array.from(second)[0]}.`;
   });
+}
+
+export function firstName(name: string): string {
+  return wordsOf(name)[0] ?? name;
 }

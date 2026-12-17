@@ -1,7 +1,13 @@
 import { z } from "zod";
 
-import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
+import {
+  adminProcedure,
+  createTRPCRouter,
+  ownerProcedure,
+} from "~/server/api/trpc";
+import { memberRole } from "~/server/db/schema";
 import { createGuest, guestName } from "~/server/domain/player";
+import { changeRole } from "~/server/domain/role";
 
 export const playerRouter = createTRPCRouter({
   createGuest: adminProcedure
@@ -9,4 +15,13 @@ export const playerRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       createGuest(ctx.db, { groupId: ctx.group.id, name: input.name }),
     ),
+
+  changeRole: ownerProcedure
+    .input(
+      z.object({
+        playerId: z.string().uuid(),
+        role: z.enum(memberRole.enumValues),
+      }),
+    )
+    .mutation(({ ctx, input }) => changeRole(ctx.db, ctx.group, input)),
 });

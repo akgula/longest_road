@@ -15,9 +15,8 @@ export default async function PlayerRoute({
   const origin: PlayerPageOrigin =
     from === "leaderboard" ? "leaderboard" : "players";
 
-  const { viewerPlayerId, canInvite, ...summary } = await orNotFound(
-    api.stats.player({ groupId, playerId }),
-  );
+  const { viewerPlayerId, canInvite, canChangeRole, ...summary } =
+    await orNotFound(api.stats.player({ groupId, playerId }));
 
   return (
     <PlayerPage
@@ -26,6 +25,7 @@ export default async function PlayerRoute({
       from={origin}
       viewerPlayerId={viewerPlayerId}
       canInvite={canInvite}
+      canChangeRole={canChangeRole}
     />
   );
 }

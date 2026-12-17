@@ -2,6 +2,7 @@ import { CrownIcon, SwordsIcon } from "lucide-react";
 import Link from "next/link";
 
 import { BackButton } from "~/components/app/back-button";
+import { ChangeRole } from "~/components/app/change-role";
 import { EmptyState } from "~/components/app/empty-state";
 import { gamePath } from "~/components/app/game-page-origin";
 import {
@@ -12,6 +13,7 @@ import {
 } from "~/components/app/group-tabs";
 import { InviteGuest } from "~/components/app/invite-guest";
 import { PlayerAvatar } from "~/components/app/player-avatar";
+import { RoleBadge } from "~/components/app/role-badge";
 import { StatFigures } from "~/components/app/stat-figures";
 import { VictoryMedal } from "~/components/app/victory-medal";
 import { Badge } from "~/components/ui/badge";
@@ -26,12 +28,14 @@ export function PlayerPage({
   from,
   viewerPlayerId,
   canInvite,
+  canChangeRole,
 }: {
   groupId: string;
   summary: PlayerSummary;
   from: PlayerPageOrigin;
   viewerPlayerId: string;
   canInvite: boolean;
+  canChangeRole: boolean;
 }) {
   const { player, wins, games, winRate, victories } = summary;
 
@@ -44,6 +48,7 @@ export function PlayerPage({
           {player.name}
         </h1>
         {isGuest(player) && <Badge variant="secondary">Guest</Badge>}
+        <RoleBadge player={player} />
       </div>
       <StatFigures
         figures={[
@@ -73,6 +78,7 @@ export function PlayerPage({
       {canInvite && (
         <InviteGuest groupId={groupId} guest={player} games={games} />
       )}
+      {canChangeRole && <ChangeRole groupId={groupId} player={player} />}
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">Victories</h2>
         {victories.length === 0 ? (

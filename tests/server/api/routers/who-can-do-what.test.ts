@@ -4,6 +4,8 @@ import { createTestApp, type TestApp } from "@tests/support/test-app";
 
 const ana = { name: "Ana Santos", imageUrl: "https://img.clerk.com/ana" };
 const dan = { name: "Dan Reyes", imageUrl: "https://img.clerk.com/dan" };
+const ben = { name: "Ben Okafor", imageUrl: "https://img.clerk.com/ben" };
+const cem = { name: "Cem Yılmaz", imageUrl: "https://img.clerk.com/cem" };
 const timeZone = "Europe/London";
 
 describe("Who can do what", () => {
@@ -15,7 +17,12 @@ describe("Who can do what", () => {
   let gameId: string;
 
   beforeAll(async () => {
-    app = await createTestApp({ user_ana: ana, user_dan: dan });
+    app = await createTestApp({
+      user_ana: ana,
+      user_dan: dan,
+      user_ben: ben,
+      user_cem: cem,
+    });
   });
 
   beforeEach(async () => {
@@ -82,5 +89,81 @@ describe("Who can do what", () => {
     for (const read of privateReadsOf(outsider)) {
       await expect(read).rejects.toMatchObject({ code: "NOT_FOUND" });
     }
+  });
+
+  describe("changing roles", () => {
+    let benId: string;
+    let cemId: string;
+
+    beforeEach(async () => {
+      await app.addMember(groupId, { userId: "user_ben", role: "admin" });
+      await app.addMember(groupId, { userId: "user_cem", role: "member" });
+      const { players } = await app
+        .callerFor("user_ana")
+        .group.get({ groupId });
+      benId = players.find((player) => player.name === ben.name)!.id;
+      cemId = players.find((player) => player.name === cem.name)!.id;
+    });
+
+    async function rolesInGroup() {
+      const { players } = await app
+        .callerFor("user_ana")
+        .group.get({ groupId });
+      return Object.fromEntries(
+        players.map((player) => [player.name, player.role]),
+      );
+    }
+
+    const unchanged = {
+      [ana.name]: "owner",
+      [ben.name]: "admin",
+      [cem.name]: "member",
+      Sara: "guest",
+    };
+
+    it("lets only the Owner change roles", async () => {
+      for (const userId of ["user_ben", "user_cem"]) {
+        await expect(
+          app
+            .callerFor(userId)
+            .player.changeRole({ groupId, playerId: cemId, role: "admin" }),
+        ).rejects.toMatchObject({ code: "FORBIDDEN" });
+        await expect(
+          app
+            .callerFor(userId)
+            .player.changeRole({ groupId, playerId: benId, role: "member" }),
+        ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      }
+      await expect(
+        app
+          .callerFor("user_dan")
+          .player.changeRole({ groupId, playerId: cemId, role: "admin" }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(
+        app
+          .anonymousCaller()
+          .player.changeRole({ groupId, playerId: cemId, role: "admin" }),
+      ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+
+      expect(await rolesInGroup()).toEqual(unchanged);
+    });
+
+    it("never demotes the Owner, not even by the Owner", async () => {
+      await expect(
+        app
+          .callerFor("user_ana")
+          .player.changeRole({ groupId, playerId: anaId, role: "member" }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      await expect(
+        app
+          .callerFor("user_ben")
+          .player.changeRole({ groupId, playerId: anaId, role: "member" }),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+      expect(await rolesInGroup()).toEqual(unchanged);
+      await expect(
+        app.callerFor("user_ana").group.rename({ groupId, name: "Still mine" }),
+      ).resolves.toBeUndefined();
+    });
   });
 });
