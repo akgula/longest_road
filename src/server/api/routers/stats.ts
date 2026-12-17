@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createTRPCRouter, memberProcedure } from "~/server/api/trpc";
+import { canInviteGuest } from "~/server/domain/invite";
 import {
   headToHeadOf,
   leaderboardOf,
@@ -24,7 +25,11 @@ export const statsRouter = createTRPCRouter({
         input.playerId,
       );
       if (!summary) throw new TRPCError({ code: "NOT_FOUND" });
-      return { ...summary, viewerPlayerId: ctx.player.id };
+      return {
+        ...summary,
+        viewerPlayerId: ctx.player.id,
+        canInvite: canInviteGuest(ctx.role, summary.player),
+      };
     }),
 
   headToHead: memberProcedure

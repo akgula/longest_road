@@ -5,7 +5,6 @@ import { clerkClient, type User } from "@clerk/nextjs/server";
 import {
   type Profile,
   type ProfileLookup,
-  UNNAMED_PLAYER,
   withProfileCache,
 } from "./profile-lookup";
 
@@ -13,8 +12,11 @@ const CLERK_USER_LIST_PAGE_LIMIT = 500;
 const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 function toProfile(user: User): Profile {
+  if (user.fullName === null) {
+    throw new Error(`Clerk user ${user.id} has no name`);
+  }
   return {
-    name: user.fullName ?? user.username ?? UNNAMED_PLAYER,
+    name: user.fullName,
     imageUrl: user.imageUrl,
   };
 }

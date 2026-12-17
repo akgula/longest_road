@@ -66,6 +66,15 @@ async function countGamesAndWins(
     .groupBy(gamePlayers.playerId);
 }
 
+export async function gameCountsOf(
+  db: Database,
+  groupId: string,
+  playerId: string,
+): Promise<GameCounts> {
+  const [counts] = await countGamesAndWins(db, groupId, playerId);
+  return { wins: counts?.wins ?? 0, games: counts?.games ?? 0 };
+}
+
 function statsFrom(counts: GameCounts): PlayerStats {
   return {
     wins: counts.wins,
@@ -120,10 +129,9 @@ export async function playerSummaryOf(
   );
   if (!player) return null;
 
-  const [counts] = await countGamesAndWins(db, group.id, player.id);
   return {
     player,
-    ...statsFrom(counts ?? { wins: 0, games: 0 }),
+    ...statsFrom(await gameCountsOf(db, group.id, player.id)),
     victories: await listGamesOf(db, profiles, group, { wonBy: player.id }),
   };
 }

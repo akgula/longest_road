@@ -54,6 +54,7 @@ describe("PlayerPage", () => {
         summary={denizSummary}
         from="players"
         viewerPlayerId="ana"
+        canInvite={false}
       />,
     );
 
@@ -73,6 +74,7 @@ describe("PlayerPage", () => {
         summary={denizSummary}
         from="players"
         viewerPlayerId="ana"
+        canInvite={false}
       />,
     );
 
@@ -91,6 +93,7 @@ describe("PlayerPage", () => {
         summary={denizSummary}
         from="leaderboard"
         viewerPlayerId="ana"
+        canInvite={false}
       />,
     );
     expect(screen.getByRole("button", { name: "Leaderboard" })).toHaveAttribute(
@@ -105,6 +108,7 @@ describe("PlayerPage", () => {
         summary={denizSummary}
         from="players"
         viewerPlayerId="ana"
+        canInvite={false}
       />,
     );
     expect(screen.getByRole("button", { name: "Players" })).toHaveAttribute(
@@ -126,6 +130,7 @@ describe("PlayerPage", () => {
         }}
         from="players"
         viewerPlayerId="ana"
+        canInvite={false}
       />,
     );
 
@@ -144,6 +149,7 @@ describe("PlayerPage", () => {
         summary={denizSummary}
         from="players"
         viewerPlayerId="ana"
+        canInvite={false}
       />,
     );
 
@@ -159,11 +165,47 @@ describe("PlayerPage", () => {
         summary={denizSummary}
         from="players"
         viewerPlayerId="deniz"
+        canInvite={false}
       />,
     );
 
     expect(
       screen.queryByRole("button", { name: "Head-to-Head with you" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers Invite under Head-to-Head with you when the viewer may invite this Guest", () => {
+    renderWithApp(
+      <PlayerPage
+        groupId="g1"
+        summary={{ ...denizSummary, player: zeynep }}
+        from="players"
+        viewerPlayerId="ana"
+        canInvite
+      />,
+    );
+
+    const buttons = screen
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(buttons.indexOf("Invite Zeynep Kaya")).toBe(
+      buttons.indexOf("Head-to-Head with you") + 1,
+    );
+  });
+
+  it("has no Invite when the viewer may not invite", () => {
+    renderWithApp(
+      <PlayerPage
+        groupId="g1"
+        summary={{ ...denizSummary, player: zeynep }}
+        from="players"
+        viewerPlayerId="ana"
+        canInvite={false}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Invite Zeynep Kaya" }),
     ).not.toBeInTheDocument();
   });
 });

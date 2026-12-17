@@ -96,6 +96,7 @@ Set by #3, see [3-leaderboard-and-player-stats.md](3-leaderboard-and-player-stat
 
 - **Every Player has one page**, under the Players tab (which stays lit), opened from Leaderboard rows and Players rows. It has a back button named after where you came from, the avatar, the full name and the Guest badge, the [Stat figures](#p5--stat-figures) and the Player's Victories.
 - **Later tickets add to this page** rather than adding menus to the lists: Head-to-Head (#4), Invite a Guest (#5), Roles (#9).
+- #5 adds an Admin-only full-width outline **Invite {Guest}** button on a Guest's page, under Head-to-Head with you. See [5-invites-and-claims.md](5-invites-and-claims.md#invite-a-guest).
 - #4 adds a full-width outline **Head-to-Head with you** button between the Stat figures and Victories, hidden on your own page. See [4-head-to-head.md](4-head-to-head.md#player-page-head-to-head-with-you).
 
 ### P8 · Avatar strip
@@ -116,6 +117,12 @@ Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket
 
 - The Game card seen from two Players' side: those two lit, everyone else faded, and a tag in the outcome colours ("Ahmet won", "Cem won", "Draw") at the end of the date's line, above the avatars. A separate component next to the Games tab's card, which shares its layout (date's line above the avatars, both right-aligned; the tag takes the right edge and the date starts the line).
 
+### P11 · Copy-link control
+
+Set by #5, see [5-invites-and-claims.md](5-invites-and-claims.md#shared-patterns-this-ticket-sets).
+
+- A link to send: a muted, bordered, non-editable box with the link, a full-width primary **Copy link** button that copies in one tap ("✓ Copied" and a toast), and an optional outline **Share…** button that opens the phone's share sheet, hidden where the browser can't share. #8 reuses it for the Public Stats Page link.
+
 ## Screens
 
 Each ticket links its screens here once its design step is done.
@@ -125,7 +132,7 @@ Each ticket links its screens here once its design step is done.
 | #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players | [Agreed](6-guests-and-games.md)             |
 | #3 Leaderboard and Player stats | Leaderboard, Player page, Players rows           | [Agreed](3-leaderboard-and-player-stats.md) |
 | #4 Head-to-Head                 | Head-to-Head, Player page button                 | [Agreed](4-head-to-head.md)                 |
-| #5 Invites and Claims           | Invite a Guest, accept Invite                    | _not designed yet_                          |
+| #5 Invites and Claims           | Invite a Guest, accept Invite                    | [Agreed](5-invites-and-claims.md)           |
 | #7 Correcting Games             | Edit Game, delete confirmation                   | _not designed yet_                          |
 | #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_                          |
 | #9 Roles                        | Roles on the Players screen                      | _not designed yet_                          |

@@ -5,6 +5,7 @@ import {
   pgTable,
   primaryKey,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -84,5 +85,31 @@ export const gamePlayers = pgTable(
   (t) => [
     primaryKey({ columns: [t.gameId, t.playerId] }),
     check("game_player_final_score_not_negative", sql`${t.finalScore} >= 0`),
+  ],
+);
+
+export const invites = pgTable(
+  "invite",
+  (d) => ({
+    id: d.uuid().primaryKey().defaultRandom(),
+    token: d.text().notNull().unique(),
+    groupId: d
+      .uuid()
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    playerId: d
+      .uuid()
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    createdByUserId: d.text().notNull(),
+    createdAt: d.timestamp({ withTimezone: true }).notNull().defaultNow(),
+    replacedAt: d.timestamp({ withTimezone: true }),
+    acceptedByUserId: d.text(),
+    acceptedAt: d.timestamp({ withTimezone: true }),
+  }),
+  (t) => [
+    uniqueIndex("invite_one_live_per_player")
+      .on(t.playerId)
+      .where(sql`${t.replacedAt} is null and ${t.acceptedAt} is null`),
   ],
 );

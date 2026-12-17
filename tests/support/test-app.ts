@@ -5,7 +5,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 
 import { createCaller } from "~/server/api/root";
 import { databaseOptions } from "~/server/db/database";
-import { players } from "~/server/db/schema";
+import { invites, players } from "~/server/db/schema";
 import { type GroupRole } from "~/server/domain/group";
 import {
   type Profile,
@@ -19,6 +19,12 @@ export interface TestApp {
     groupId: string,
     member: { userId: string; role: Exclude<GroupRole, "owner"> },
   ): Promise<void>;
+  addLiveInvite(invite: {
+    token: string;
+    groupId: string;
+    playerId: string;
+    createdByUserId: string;
+  }): Promise<void>;
   reset(): Promise<void>;
 }
 
@@ -53,6 +59,9 @@ export async function createTestApp(
     anonymousCaller: () => callerAs(null),
     async addMember(groupId, { userId, role }) {
       await db.insert(players).values({ groupId, userId, role });
+    },
+    async addLiveInvite(invite) {
+      await db.insert(invites).values(invite);
     },
     async reset() {
       const { rows } = await client.query<{ tablename: string }>(
