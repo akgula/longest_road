@@ -42,6 +42,7 @@ Used by: every signed-in screen.
 - **Not an official shadcn component**: shadcn has no bottom navigation. It is composed from `Button` (`variant="ghost"` for tabs, `variant="default"` for ＋) rendering Next `Link`s in a fixed `<nav>`. Don't add a third-party bottom-navigation component (e.g. shadcn.io's, which is built on Ark UI).
 - **Desktop (≥ `md`)**: the bottom bar is hidden. Its four tabs move into the top bar as ghost `Button`s after the Group switcher, and ＋ becomes a "Record Game" button on the right before the account menu. Content stays a centred column (`max-w-2xl`).
 - **Each screen** starts with its title as an `h1` (`text-2xl font-semibold`), under the top bar.
+- **A screen outside the viewer's Groups** (the [Public Stats Page](8-public-stats-page.md#public-stats-page) of another Group, opened while signed in) keeps the frame, with the viewer's own Group in the switcher and **no tab lit** (added by #8).
 
 ### P2 · Group switcher
 
@@ -123,7 +124,7 @@ Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket
 
 Set by #5, see [5-invites-and-claims.md](5-invites-and-claims.md#shared-patterns-this-ticket-sets).
 
-- A link to send: a muted, bordered, non-editable box with the link, a full-width primary **Copy link** button that copies in one tap ("✓ Copied" and a toast), and an optional outline **Share…** button that opens the phone's share sheet, hidden where the browser can't share. #8 reuses it for the Public Stats Page link.
+- A link to send: a muted, bordered, non-editable box with the link, a full-width primary **Copy link** button that copies in one tap ("✓ Copied" and a toast), and an optional outline **Share…** button that opens the phone's share sheet, hidden where the browser can't share. #8 reuses it for the Public Stats Page link, in the [Share the Leaderboard](8-public-stats-page.md#share-the-leaderboard) drawer.
 
 ### P12 · Game page
 
@@ -143,18 +144,29 @@ Set by #7, see [7-correcting-games.md](7-correcting-games.md#delete-confirmation
 - The action button uses the **primary** colour, not shadcn's `destructive` red, so the app keeps one accent.
 - Actions that can be redone (e.g. Make a new link in #5) don't ask.
 
+### P14 · Leaderboard board
+
+Set by #8, see [8-public-stats-page.md](8-public-stats-page.md#leaderboard-podium).
+
+<img src="img/leaderboard-podium.png" width="260" alt="Leaderboard with a podium: Deniz 2nd, Cem 1st with a red crown above his avatar on a red step, Ahmet 3rd, then a table from 4th down and a tie-break note">
+
+- The top three on a **podium** (2nd, 1st, 3rd), each with avatar, short name, wins and "Games · Win Rate", on a step showing the place. The leader has a red crown above a red-ringed avatar and a red step. Missing places show a plain grey placeholder.
+- Then #3's compact table from 4th down, then the muted note "Level on wins? Head-to-Head decides, then Win Rate."
+- Used by the Leaderboard tab (spots and rows open Player pages) and the Public Stats Page (nothing to tap).
+- **Ranking**: wins, then Head-to-Head among those level on wins, then Win Rate, then most recent win, then name. **No shared ranks.** See [Ranking and tie-breaks](8-public-stats-page.md#ranking-and-tie-breaks).
+
 ## Screens
 
 Each ticket links its screens here once its design step is done.
 
-| Ticket                          | Screens                                          | Design                                      |
-| ------------------------------- | ------------------------------------------------ | ------------------------------------------- |
-| #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players | [Agreed](6-guests-and-games.md)             |
-| #3 Leaderboard and Player stats | Leaderboard, Player page, Players rows           | [Agreed](3-leaderboard-and-player-stats.md) |
-| #4 Head-to-Head                 | Head-to-Head, Player page button                 | [Agreed](4-head-to-head.md)                 |
-| #5 Invites and Claims           | Invite a Guest, accept Invite                    | [Agreed](5-invites-and-claims.md)           |
-| #7 Correcting Games             | Game page, Edit Game, delete confirmation        | [Agreed](7-correcting-games.md)             |
-| #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_                          |
-| #9 Roles                        | Roles on the Players screen                      | _not designed yet_                          |
+| Ticket                          | Screens                                           | Design                                      |
+| ------------------------------- | ------------------------------------------------- | ------------------------------------------- |
+| #6 Guests and recording Games   | Record Game, add Guest, Games (history), Players  | [Agreed](6-guests-and-games.md)             |
+| #3 Leaderboard and Player stats | Leaderboard, Player page, Players rows            | [Agreed](3-leaderboard-and-player-stats.md) |
+| #4 Head-to-Head                 | Head-to-Head, Player page button                  | [Agreed](4-head-to-head.md)                 |
+| #5 Invites and Claims           | Invite a Guest, accept Invite                     | [Agreed](5-invites-and-claims.md)           |
+| #7 Correcting Games             | Game page, Edit Game, delete confirmation         | [Agreed](7-correcting-games.md)             |
+| #8 Public Stats Page            | Public Stats Page, share link, Leaderboard podium | [Agreed](8-public-stats-page.md)            |
+| #9 Roles                        | Roles on the Players screen                       | _not designed yet_                          |
 
 Sign-in, sign-up and Profile use Clerk's prebuilt components with Clerk's shadcn theme, and get no design of their own.
