@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { playerPath } from "~/components/app/group-tabs";
 import { PlayerAvatar } from "~/components/app/player-avatar";
-import { countOfGames } from "~/lib/invite";
+import { countOfGames } from "~/lib/count-of-games";
 import { shortNames } from "~/lib/short-names";
 import { cn } from "~/lib/utils";
 import { formatWinRate } from "~/lib/win-rate";

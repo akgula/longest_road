@@ -67,7 +67,7 @@ export default async function PublicStatsPage({ params }: PublicStatsParams) {
 
   const { current, groups } = await viewersOwnGroup();
   return (
-    <AppFrame current={current} groups={groups} outsideGroup>
+    <AppFrame current={current} groups={groups} noTabLit>
       <PublicStats view={view} slug={slug} signedIn />
     </AppFrame>
   );

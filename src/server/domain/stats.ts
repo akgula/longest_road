@@ -127,8 +127,6 @@ function standingsFrom(
     ).length;
     return [
       {
-        playerId: player.id,
-        name: player.name,
         player,
         ...statsFrom({ wins, games: played.length }),
       },

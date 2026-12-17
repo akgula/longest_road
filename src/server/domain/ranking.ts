@@ -11,8 +11,7 @@ interface LatestWin {
 }
 
 export interface Standing {
-  playerId: string;
-  name: string;
+  player: { id: string; name: string };
   wins: number;
   games: number;
 }
@@ -36,7 +35,7 @@ function byRanking(a: TieBreaks, b: TieBreaks) {
     b.headToHeadWins - a.headToHeadWins ||
     b.wins * a.games - a.wins * b.games ||
     laterFirst(a.latestWin, b.latestWin) ||
-    a.name.localeCompare(b.name)
+    a.player.name.localeCompare(b.player.name)
   );
 }
 
@@ -58,15 +57,15 @@ export function rankStandings<S extends Standing>(
         .filter(
           (other) =>
             other.wins === standing.wins &&
-            other.playerId !== standing.playerId,
+            other.player.id !== standing.player.id,
         )
-        .map((other) => other.playerId),
+        .map((other) => other.player.id),
     );
 
   const withTieBreaks = standings.map((standing) => {
     const level = levelOnWins(standing);
     const wonGames = games.filter(
-      (game) => game.winnerPlayerId === standing.playerId,
+      (game) => game.winnerPlayerId === standing.player.id,
     );
     return {
       standing,

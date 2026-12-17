@@ -14,7 +14,8 @@ import { PlayerAvatar } from "~/components/app/player-avatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
-import { countOfGames, invitePath } from "~/lib/invite";
+import { countOfGames } from "~/lib/count-of-games";
+import { invitePath } from "~/lib/invite";
 import {
   type AlreadyMember,
   type InviteView,

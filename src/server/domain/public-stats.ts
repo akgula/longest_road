@@ -44,7 +44,7 @@ async function countGamesOf(db: Database, groupId: string) {
   return counted?.games ?? 0;
 }
 
-function withoutRole(entry: LeaderboardEntry): LeaderboardEntry {
+function withPublicRole(entry: LeaderboardEntry): LeaderboardEntry {
   return {
     ...entry,
     player: {
@@ -69,6 +69,6 @@ export async function publicStatsOf(
     state: "public",
     groupName: group.name,
     games: await countGamesOf(db, group.id),
-    entries: (await leaderboardOf(db, profiles, group)).map(withoutRole),
+    entries: (await leaderboardOf(db, profiles, group)).map(withPublicRole),
   };
 }

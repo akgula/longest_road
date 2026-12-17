@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EmptyState } from "~/components/app/empty-state";
 import { LeaderboardBoard } from "~/components/app/leaderboard-board";
 import { Button } from "~/components/ui/button";
-import { countOfGames } from "~/lib/invite";
+import { countOfGames } from "~/lib/count-of-games";
 import { publicStatsPath } from "~/lib/public-stats";
 import { type PublicLeaderboard } from "~/server/domain/public-stats";
 
