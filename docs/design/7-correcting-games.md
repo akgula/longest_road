@@ -49,7 +49,7 @@ Admins only. The [Record Game](6-guests-and-games.md#record-game) form, filled i
 
 - **The same form as Record Game**, with the same rules and the same pinned button that says what's missing. It starts filled in with the Game's date, Players (in their Game order), Winner and Final Scores.
 - A **"‹ Game"** back button above the title **Edit Game**.
-- The pinned button reads **Save changes**. Until something differs from the saved Game, it is disabled and reads **"Nothing changed yet."** The rules from Record Game still apply first, including "The Winner needs the top Final Score." when another Player's Final Score is higher than the Winner's.
+- The pinned button reads **Save changes**. Until something differs from the saved Game, it is disabled and reads **"Nothing changed yet."** The rules from Record Game still apply first, including "The Winner needs the top Final Score." when another Player's Final Score is the same as or higher than the Winner's.
 - Saving returns to the Game page with a **"Game updated"** toast. The history, Leaderboard, Win Rates and Head-to-Head all show the change straight away.
 - There is **no Delete button on this form**. Delete lives on the Game page only.
 

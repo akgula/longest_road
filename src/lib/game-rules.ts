@@ -16,6 +16,9 @@ export function winnerHasTopScore(
   )?.finalScore;
   if (winnerScore === null || winnerScore === undefined) return true;
   return players.every(
-    (player) => player.finalScore === null || player.finalScore <= winnerScore,
+    (player) =>
+      player.playerId === winnerPlayerId ||
+      player.finalScore === null ||
+      player.finalScore < winnerScore,
   );
 }

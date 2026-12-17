@@ -412,6 +412,13 @@ describe("A Sunday season of Games", () => {
           { playerId: cemId, finalScore: 10 },
         ],
       },
+      "a Player tying with the Winner": {
+        ...valid,
+        players: [
+          { playerId: anaId, finalScore: 10 },
+          { playerId: cemId, finalScore: 10 },
+        ],
+      },
       "a fractional Final Score": {
         ...valid,
         players: [

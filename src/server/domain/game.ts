@@ -52,7 +52,8 @@ export const recordGameInput = z
     },
   )
   .refine((game) => winnerHasTopScore(game.players, game.winnerPlayerId), {
-    message: "No Player can have a higher Final Score than the Winner.",
+    message:
+      "The Winner must have a higher Final Score than every other Player.",
     path: ["players"],
   });
 

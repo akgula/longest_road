@@ -75,6 +75,12 @@ describe("RecordGameForm", () => {
 
     await user.clear(screen.getByLabelText("Ben's Final Score"));
     await user.type(screen.getByLabelText("Ben's Final Score"), "8");
+    expect(saveButton()).toHaveTextContent(
+      "The Winner needs the top Final Score.",
+    );
+
+    await user.clear(screen.getByLabelText("Ben's Final Score"));
+    await user.type(screen.getByLabelText("Ben's Final Score"), "7");
     expect(saveButton()).toHaveTextContent("Save Game");
 
     await user.clear(screen.getByLabelText("Ada's Final Score"));
