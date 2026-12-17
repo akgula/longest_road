@@ -111,7 +111,7 @@ describe("Leaderboard board", () => {
   });
 
   it("opens Player pages from the podium and the table when given a Group", () => {
-    renderWithApp(<LeaderboardBoard entries={entries} linksInGroup="g1" />);
+    renderWithApp(<LeaderboardBoard entries={entries} linkGroupId="g1" />);
 
     expect(
       screen.getByRole("link", {
@@ -125,6 +125,16 @@ describe("Leaderboard board", () => {
     ).toHaveAttribute("href", "/groups/g1/players/burak?from=leaderboard");
   });
 
+  it("reads out a single win and Game in the singular", () => {
+    renderWithApp(<LeaderboardBoard entries={entries} />);
+
+    expect(
+      screen.getByRole("group", {
+        name: "3. Ahmet: 1 win, 1 Game, 100% Win Rate",
+      }),
+    ).toBeVisible();
+  });
+
   it("has nothing to tap without a Group", () => {
     renderWithApp(<LeaderboardBoard entries={entries} />);
 
@@ -135,7 +145,7 @@ describe("Leaderboard board", () => {
     renderWithApp(
       <LeaderboardBoard
         entries={entries}
-        linksInGroup="g1"
+        linkGroupId="g1"
         viewerPlayerId="ahmet"
       />,
     );

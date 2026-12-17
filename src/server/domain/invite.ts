@@ -6,7 +6,7 @@ import { isGuest, type PlayerIdentity } from "~/lib/player-identity";
 import { shortNames } from "~/lib/short-names";
 import { type Database } from "~/server/db/database";
 import { groups, invites, players } from "~/server/db/schema";
-import { type GroupRole, isAdminRole } from "~/server/domain/group";
+import { type GroupRole, isAdminRole, isMemberOf } from "~/server/domain/group";
 import { recordVisit } from "~/server/domain/landing";
 import { RuleViolation } from "~/server/domain/rule-violation";
 import {
@@ -179,11 +179,7 @@ async function outcomeWithoutClaim(
   }
   if (userId === null) return null;
 
-  const [membership] = await db
-    .select({ id: players.id })
-    .from(players)
-    .where(and(eq(players.groupId, group.id), eq(players.userId, userId)));
-  if (!membership) return null;
+  if (!(await isMemberOf(db, group.id, userId))) return null;
   return {
     state: "alreadyMember",
     groupId: group.id,

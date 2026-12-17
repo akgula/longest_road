@@ -7,6 +7,7 @@ import { AppFrame } from "~/components/app/app-frame";
 import { groupPath } from "~/components/app/group-tabs";
 import { PlainFrame } from "~/components/app/plain-frame";
 import { PublicStats } from "~/components/app/public-stats";
+import { countOfWins } from "~/lib/count-of-wins";
 import { shortNames } from "~/lib/short-names";
 import { type PublicLeaderboard } from "~/server/domain/public-stats";
 import { orNotFound } from "~/trpc/or-not-found";
@@ -24,7 +25,7 @@ function previewOf({ entries }: PublicLeaderboard) {
   const [leader] = entries;
   if (!leader) return "No Games yet.";
   const [leaderName] = shortNames(entries.map((entry) => entry.player.name));
-  return `${leaderName} leads with ${leader.wins} ${leader.wins === 1 ? "win" : "wins"}.`;
+  return `${leaderName} leads with ${countOfWins(leader.wins)}.`;
 }
 
 export async function generateMetadata({

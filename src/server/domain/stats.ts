@@ -143,13 +143,7 @@ export async function leaderboardOf(
   const players = await listPlayersOf(db, profiles, group);
 
   return rankStandings(standingsFrom(rankedGames, players), rankedGames).map(
-    ({ player, wins, games: played, winRate }, index) => ({
-      rank: index + 1,
-      player,
-      wins,
-      games: played,
-      winRate,
-    }),
+    (standing, index) => ({ ...standing, rank: index + 1 }),
   );
 }
 

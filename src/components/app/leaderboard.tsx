@@ -45,7 +45,7 @@ export function Leaderboard({
         <LeaderboardBoard
           entries={entries}
           viewerPlayerId={viewerPlayerId}
-          linksInGroup={groupId}
+          linkGroupId={groupId}
         />
       )}
       {canShare && <ShareLeaderboard groupId={groupId} groupName={groupName} />}

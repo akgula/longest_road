@@ -1,8 +1,9 @@
-import { and, count, eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 
 import { isGuest } from "~/lib/player-identity";
 import { type Database } from "~/server/db/database";
-import { games, groups, players } from "~/server/db/schema";
+import { games, groups } from "~/server/db/schema";
+import { isMemberOf } from "~/server/domain/group";
 import { type LeaderboardEntry, leaderboardOf } from "~/server/domain/stats";
 import { type ProfileLookup } from "~/server/profiles/profile-lookup";
 
@@ -28,14 +29,6 @@ async function groupBySlug(db: Database, slug: string) {
   return group ?? null;
 }
 
-async function isMemberOf(db: Database, groupId: string, userId: string) {
-  const [membership] = await db
-    .select({ id: players.id })
-    .from(players)
-    .where(and(eq(players.groupId, groupId), eq(players.userId, userId)));
-  return membership !== undefined;
-}
-
 async function countGamesOf(db: Database, groupId: string) {
   const [counted] = await db
     .select({ games: count() })
@@ -44,7 +37,7 @@ async function countGamesOf(db: Database, groupId: string) {
   return counted?.games ?? 0;
 }
 
-function withPublicRole(entry: LeaderboardEntry): LeaderboardEntry {
+function withRolesHidden(entry: LeaderboardEntry): LeaderboardEntry {
   return {
     ...entry,
     player: {
@@ -69,6 +62,6 @@ export async function publicStatsOf(
     state: "public",
     groupName: group.name,
     games: await countGamesOf(db, group.id),
-    entries: (await leaderboardOf(db, profiles, group)).map(withPublicRole),
+    entries: (await leaderboardOf(db, profiles, group)).map(withRolesHidden),
   };
 }

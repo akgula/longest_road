@@ -4,6 +4,7 @@ import Link from "next/link";
 import { playerPath } from "~/components/app/group-tabs";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { countOfGames } from "~/lib/count-of-games";
+import { countOfWins, winsWord } from "~/lib/count-of-wins";
 import { shortNames } from "~/lib/short-names";
 import { cn } from "~/lib/utils";
 import { formatWinRate } from "~/lib/win-rate";
@@ -27,39 +28,39 @@ function placeOf(rank: number): Place {
   return PLACES[rank - 1] ?? PLACES[PLACES.length - 1]!;
 }
 
-interface BoardEntry {
+interface BoardRow {
   entry: LeaderboardEntry;
   shortName: string;
   isViewer: boolean;
 }
 
 function labelOf({ rank, player, wins, games, winRate }: LeaderboardEntry) {
-  return `${rank}. ${player.name}: ${wins} wins, ${games} Games, ${formatWinRate(winRate)} Win Rate`;
+  return `${rank}. ${player.name}: ${countOfWins(wins)}, ${countOfGames(games)}, ${formatWinRate(winRate)} Win Rate`;
 }
 
 function EntryLink({
-  board,
-  linksInGroup,
+  row,
+  linkGroupId,
   className,
   children,
 }: {
-  board: BoardEntry;
-  linksInGroup?: string;
+  row: BoardRow;
+  linkGroupId?: string;
   className: string;
   children: React.ReactNode;
 }) {
-  if (linksInGroup === undefined) {
+  if (linkGroupId === undefined) {
     return (
-      <div role="group" aria-label={labelOf(board.entry)} className={className}>
+      <div role="group" aria-label={labelOf(row.entry)} className={className}>
         {children}
       </div>
     );
   }
   return (
     <Link
-      href={playerPath(linksInGroup, board.entry.player.id, "leaderboard")}
-      aria-current={board.isViewer ? "true" : undefined}
-      aria-label={labelOf(board.entry)}
+      href={playerPath(linkGroupId, row.entry.player.id, "leaderboard")}
+      aria-current={row.isViewer ? "true" : undefined}
+      aria-label={labelOf(row.entry)}
       className={cn(className, "active:bg-muted")}
     >
       {children}
@@ -82,20 +83,20 @@ function Step({ rank, className }: { rank: number; className: string }) {
 }
 
 function PodiumSpot({
-  board,
-  linksInGroup,
+  row,
+  linkGroupId,
 }: {
-  board: BoardEntry;
-  linksInGroup?: string;
+  row: BoardRow;
+  linkGroupId?: string;
 }) {
-  const { entry, shortName, isViewer } = board;
+  const { entry, shortName, isViewer } = row;
   const isLeader = entry.rank === 1;
 
   return (
     <li className={cn("flex min-w-0", placeOf(entry.rank).order)}>
       <EntryLink
-        board={board}
-        linksInGroup={linksInGroup}
+        row={row}
+        linkGroupId={linkGroupId}
         className="flex w-full min-w-0 flex-col items-center gap-1 rounded-t-lg pt-2"
       >
         {isLeader && (
@@ -123,7 +124,7 @@ function PodiumSpot({
         </span>
         <span className="text-sm tabular-nums">
           <span className="font-semibold">{entry.wins}</span>{" "}
-          {entry.wins === 1 ? "win" : "wins"}
+          {winsWord(entry.wins)}
         </span>
         <span className="mb-1 text-xs text-muted-foreground tabular-nums">
           {countOfGames(entry.games)} · {formatWinRate(entry.winRate)}
@@ -165,11 +166,11 @@ function EmptyPlace({ rank }: { rank: number }) {
 }
 
 function Podium({
-  boards,
-  linksInGroup,
+  rows,
+  linkGroupId,
 }: {
-  boards: BoardEntry[];
-  linksInGroup?: string;
+  rows: BoardRow[];
+  linkGroupId?: string;
 }) {
   const places = Array.from({ length: PODIUM_PLACES }, (_, index) => index + 1);
 
@@ -179,9 +180,9 @@ function Podium({
       className="grid grid-cols-3 items-end gap-2 border-b"
     >
       {places.map((rank) => {
-        const board = boards[rank - 1];
-        return board ? (
-          <PodiumSpot key={rank} board={board} linksInGroup={linksInGroup} />
+        const row = rows[rank - 1];
+        return row ? (
+          <PodiumSpot key={rank} row={row} linkGroupId={linkGroupId} />
         ) : (
           <EmptyPlace key={rank} rank={rank} />
         );
@@ -191,11 +192,11 @@ function Podium({
 }
 
 function Table({
-  boards,
-  linksInGroup,
+  rows,
+  linkGroupId,
 }: {
-  boards: BoardEntry[];
-  linksInGroup?: string;
+  rows: BoardRow[];
+  linkGroupId?: string;
 }) {
   return (
     <div className="flex flex-col">
@@ -210,16 +211,16 @@ function Table({
         <span className={cn(numberColumn, "w-12")}>Win Rate</span>
       </div>
       <ol aria-label="From 4th" className="flex flex-col divide-y">
-        {boards.map((board) => {
-          const { rank, player, wins, games, winRate } = board.entry;
+        {rows.map((row) => {
+          const { rank, player, wins, games, winRate } = row.entry;
           return (
             <li key={player.id}>
               <EntryLink
-                board={board}
-                linksInGroup={linksInGroup}
+                row={row}
+                linkGroupId={linkGroupId}
                 className={cn(
                   "flex min-h-12 items-center gap-3 px-2 py-1.5",
-                  board.isViewer && "bg-primary/5",
+                  row.isViewer && "bg-primary/5",
                 )}
               >
                 <span className="flex w-5 shrink-0 justify-center text-sm text-muted-foreground tabular-nums">
@@ -227,7 +228,7 @@ function Table({
                 </span>
                 <span className="flex min-w-0 flex-1 items-center gap-3">
                   <PlayerAvatar player={player} />
-                  <span className="truncate text-base">{board.shortName}</span>
+                  <span className="truncate text-base">{row.shortName}</span>
                 </span>
                 <span className={cn(numberColumn, "w-10 font-semibold")}>
                   {wins}
@@ -254,27 +255,24 @@ function Table({
 export function LeaderboardBoard({
   entries,
   viewerPlayerId,
-  linksInGroup,
+  linkGroupId,
 }: {
   entries: LeaderboardEntry[];
   viewerPlayerId?: string;
-  linksInGroup?: string;
+  linkGroupId?: string;
 }) {
   const names = shortNames(entries.map((entry) => entry.player.name));
-  const boards = entries.map((entry, index) => ({
+  const rows = entries.map((entry, index) => ({
     entry,
     shortName: names[index] ?? entry.player.name,
     isViewer: entry.player.id === viewerPlayerId,
   }));
-  const rest = boards.slice(PODIUM_PLACES);
+  const rest = rows.slice(PODIUM_PLACES);
 
   return (
     <div className="flex flex-col gap-4">
-      <Podium
-        boards={boards.slice(0, PODIUM_PLACES)}
-        linksInGroup={linksInGroup}
-      />
-      {rest.length > 0 && <Table boards={rest} linksInGroup={linksInGroup} />}
+      <Podium rows={rows.slice(0, PODIUM_PLACES)} linkGroupId={linkGroupId} />
+      {rest.length > 0 && <Table rows={rest} linkGroupId={linkGroupId} />}
       {entries.length > 1 && (
         <p className="text-center text-xs text-muted-foreground">
           Level on wins? Head-to-Head decides, then Win Rate.
