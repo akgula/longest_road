@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { GameForm } from "~/components/app/game-form";
+import { GameForm, startOf } from "~/components/app/game-form";
 import { browserTimeZone } from "~/lib/played-on";
 import { type RecordedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
@@ -44,18 +44,7 @@ export function EditGameForm({
       canAddGuests={canAddGuests}
       title="Edit Game"
       back={{ label: "Game", href: gameHref }}
-      start={{
-        playedOn: game.playedOn,
-        pickedIds: game.players.map((player) => player.id),
-        winnerPlayerId:
-          game.players.find((player) => player.isWinner)?.id ?? null,
-        scores: Object.fromEntries(
-          game.players.map((player) => [
-            player.id,
-            player.finalScore === null ? "" : String(player.finalScore),
-          ]),
-        ),
-      }}
+      start={startOf(game)}
       submitLabel="Save changes"
       unchangedLabel="Nothing changed yet."
       pending={updateGame.isPending}

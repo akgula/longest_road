@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { TRPCError } from "@trpc/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -168,6 +168,43 @@ describe("GamePage", () => {
       screen.queryByRole("alertdialog", { name: "Delete this Game?" }),
     ).not.toBeInTheDocument();
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("closes without deleting on Escape", async () => {
+    const remove = vi.fn();
+    const { user } = renderPage({ procedures: { game: { delete: remove } } });
+
+    await user.click(screen.getByRole("button", { name: "Delete Game" }));
+    await screen.findByRole("alertdialog");
+    await user.keyboard("{Escape}");
+
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("can't be cancelled once deleting has started", async () => {
+    const { user } = renderPage({
+      procedures: {
+        game: { delete: () => new Promise<void>(() => undefined) },
+      },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Delete Game" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Delete Game" }),
+    );
+
+    expect(
+      await within(dialog).findByRole("button", { name: "Deleting…" }),
+    ).toBeDisabled();
+    expect(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    ).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("deletes the Game and goes back to where it was opened from", async () => {

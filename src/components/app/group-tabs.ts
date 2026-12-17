@@ -116,7 +116,16 @@ export function gamePath(
   gameId: string,
   origin: GamePageOrigin,
 ) {
-  return `${groupPath(groupId, "games")}/${gameId}?${gameOriginQuery(origin)}`;
+  return gamePagePath(groupId, gameId, "", origin);
+}
+
+function gamePagePath(
+  groupId: string,
+  gameId: string,
+  subPage: "" | "/edit",
+  origin: GamePageOrigin,
+) {
+  return `${groupPath(groupId, "games")}/${gameId}${subPage}?${gameOriginQuery(origin)}`;
 }
 
 export function editGamePath(
@@ -124,7 +133,7 @@ export function editGamePath(
   gameId: string,
   origin: GamePageOrigin,
 ) {
-  return `${groupPath(groupId, "games")}/${gameId}/edit?${gameOriginQuery(origin)}`;
+  return gamePagePath(groupId, gameId, "/edit", origin);
 }
 
 export function gameOriginPath(groupId: string, origin: GamePageOrigin) {

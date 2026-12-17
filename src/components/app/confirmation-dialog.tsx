@@ -31,7 +31,12 @@ export function ConfirmationDialog({
   children?: React.ReactNode;
 }) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!pending) onOpenChange(next);
+      }}
+    >
       <AlertDialogContent className="gap-5 p-5 text-center">
         <div className="flex flex-col gap-2">
           <AlertDialogTitle className="text-lg font-semibold">
@@ -48,7 +53,10 @@ export function ConfirmationDialog({
           >
             {pending ? pendingLabel : actionLabel}
           </Button>
-          <AlertDialogCancel className="h-11 w-full text-base">
+          <AlertDialogCancel
+            disabled={pending}
+            className="h-11 w-full text-base"
+          >
             Cancel
           </AlertDialogCancel>
         </div>

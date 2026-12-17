@@ -18,7 +18,7 @@ import { isAdminRole } from "~/server/domain/group";
 
 const gameInput = z.object({ gameId: z.string().uuid() });
 
-function foundOrNotFound(found: boolean) {
+function throwUnlessFound(found: boolean) {
   if (!found) throw new TRPCError({ code: "NOT_FOUND" });
 }
 
@@ -53,7 +53,7 @@ export const gameRouter = createTRPCRouter({
     .input(gameInput)
     .input(recordGameInput)
     .mutation(async ({ ctx, input }) => {
-      foundOrNotFound(
+      throwUnlessFound(
         await correctGame(ctx.db, {
           groupId: ctx.group.id,
           gameId: input.gameId,
@@ -63,7 +63,7 @@ export const gameRouter = createTRPCRouter({
     }),
 
   delete: adminProcedure.input(gameInput).mutation(async ({ ctx, input }) => {
-    foundOrNotFound(
+    throwUnlessFound(
       await deleteGame(ctx.db, { groupId: ctx.group.id, gameId: input.gameId }),
     );
   }),

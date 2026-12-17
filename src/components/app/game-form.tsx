@@ -22,7 +22,7 @@ import { formatPlayedOn, localIsoDate } from "~/lib/played-on";
 import { membersThenGuests } from "~/lib/player-identity";
 import { useToday } from "~/lib/use-today";
 import { cn } from "~/lib/utils";
-import { type RecordGameInput } from "~/server/domain/game";
+import { type RecordedGame, type RecordGameInput } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
 
 const FINAL_SCORE_DIGITS = String(MAX_FINAL_SCORE).length;
@@ -38,6 +38,20 @@ export interface GameFormStart {
   pickedIds: string[];
   winnerPlayerId: string | null;
   scores: Record<string, string>;
+}
+
+export function startOf(game: RecordedGame): GameFormStart {
+  return {
+    playedOn: game.playedOn,
+    pickedIds: game.players.map((player) => player.id),
+    winnerPlayerId: game.players.find((player) => player.isWinner)?.id ?? null,
+    scores: Object.fromEntries(
+      game.players.map((player) => [
+        player.id,
+        player.finalScore === null ? "" : String(player.finalScore),
+      ]),
+    ),
+  };
 }
 
 export const BLANK_GAME: GameFormStart = {

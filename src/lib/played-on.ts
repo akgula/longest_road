@@ -37,12 +37,21 @@ export function formatPlayedOn(playedOn: string, today: string) {
   if (daysAgo === 0) return "Today";
   if (daysAgo === 1) return "Yesterday";
 
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "UTC",
+  return spelledOut(playedOn, {
     weekday: "short",
-    day: "numeric",
     month: "short",
     year: playedOn.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+  });
+}
+
+function spelledOut(
+  playedOn: string,
+  options: Pick<Intl.DateTimeFormatOptions, "weekday" | "month" | "year">,
+) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    ...options,
   })
     .formatToParts(new Date(`${playedOn}T12:00:00Z`))
     .filter((part) => part.type !== "literal")
@@ -51,15 +60,9 @@ export function formatPlayedOn(playedOn: string, today: string) {
 }
 
 export function formatFullDate(playedOn: string, today: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "UTC",
+  return spelledOut(playedOn, {
     weekday: "long",
-    day: "numeric",
     month: "long",
     year: playedOn.slice(0, 4) < today.slice(0, 4) ? "numeric" : undefined,
-  })
-    .formatToParts(new Date(`${playedOn}T12:00:00Z`))
-    .filter((part) => part.type !== "literal")
-    .map((part) => part.value)
-    .join(" ");
+  });
 }

@@ -19,11 +19,18 @@ import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { type GamePlayer, type RecordedGame } from "~/server/domain/game";
 
-function backLabel(origin: GamePageOrigin, game: RecordedGame) {
-  if (origin.from === "players") {
-    return game.players.find((player) => player.id === origin.playerId)?.name;
+function wayBack(
+  openedFrom: GamePageOrigin,
+  game: RecordedGame,
+): { origin: GamePageOrigin; label: string } {
+  if (openedFrom.from === "head-to-head") {
+    return { origin: openedFrom, label: "Head-to-Head" };
   }
-  return origin.from === "head-to-head" ? "Head-to-Head" : "Games";
+  if (openedFrom.from === "players") {
+    const player = game.players.find(({ id }) => id === openedFrom.playerId);
+    if (player) return { origin: openedFrom, label: player.name };
+  }
+  return { origin: { from: "games" }, label: "Games" };
 }
 
 function FinalScore({
@@ -66,9 +73,7 @@ export function GamePage({
   const winner = game.players.find((player) => player.isWinner);
   if (!winner) return null;
 
-  const label = backLabel(openedFrom, game);
-  const origin: GamePageOrigin =
-    label === undefined ? { from: "games" } : openedFrom;
+  const { origin, label } = wayBack(openedFrom, game);
   const originHref = gameOriginPath(groupId, origin);
   const showScores = game.players.some((player) => player.finalScore !== null);
 
@@ -81,7 +86,7 @@ export function GamePage({
         render={<Link href={originHref} />}
       >
         <ChevronLeftIcon />
-        {label ?? "Games"}
+        {label}
       </Button>
       <div className="flex flex-col items-center gap-2 text-center">
         <CrownIcon className="size-7 fill-primary/15 text-primary" />

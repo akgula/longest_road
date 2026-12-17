@@ -1,23 +1,7 @@
-import { TRPCError } from "@trpc/server";
-import { notFound } from "next/navigation";
-
 import { type PlayerPageOrigin } from "~/components/app/group-tabs";
 import { PlayerPage } from "~/components/app/player-page";
+import { orNotFound } from "~/trpc/or-not-found";
 import { api } from "~/trpc/server";
-
-async function summaryOf(groupId: string, playerId: string) {
-  try {
-    return await api.stats.player({ groupId, playerId });
-  } catch (error) {
-    if (
-      error instanceof TRPCError &&
-      (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
-    ) {
-      notFound();
-    }
-    throw error;
-  }
-}
 
 export default async function PlayerRoute({
   params,
@@ -31,9 +15,8 @@ export default async function PlayerRoute({
   const origin: PlayerPageOrigin =
     from === "leaderboard" ? "leaderboard" : "players";
 
-  const { viewerPlayerId, canInvite, ...summary } = await summaryOf(
-    groupId,
-    playerId,
+  const { viewerPlayerId, canInvite, ...summary } = await orNotFound(
+    api.stats.player({ groupId, playerId }),
   );
 
   return (
