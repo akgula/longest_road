@@ -2,16 +2,21 @@
 
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
 import {
   GROUP_TABS,
   groupPath,
+  litTab,
   RECORD_GAME_SEGMENT,
   type GroupTab,
 } from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
+
+function useLitTab() {
+  return litTab(useSelectedLayoutSegments(), useSearchParams());
+}
 
 function TabLink({
   groupId,
@@ -43,7 +48,7 @@ function TabLink({
 }
 
 export function BottomNav({ groupId }: { groupId: string }) {
-  const segment = useSelectedLayoutSegment();
+  const segment = useLitTab();
   const tabLinks = GROUP_TABS.map((tab) => (
     <TabLink
       key={tab.segment}
@@ -78,7 +83,7 @@ export function BottomNav({ groupId }: { groupId: string }) {
 }
 
 export function TopNav({ groupId }: { groupId: string }) {
-  const segment = useSelectedLayoutSegment();
+  const segment = useLitTab();
 
   return (
     <nav aria-label="Group" className="hidden items-center gap-1 md:flex">

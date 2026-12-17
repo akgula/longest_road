@@ -3,7 +3,11 @@ import Link from "next/link";
 
 import { EmptyState } from "~/components/app/empty-state";
 import { GameCard } from "~/components/app/game-card";
-import { groupPath, RECORD_GAME_SEGMENT } from "~/components/app/group-tabs";
+import {
+  gamePath,
+  groupPath,
+  RECORD_GAME_SEGMENT,
+} from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
 import { api } from "~/trpc/server";
 
@@ -40,7 +44,10 @@ export default async function GamesPage({
         <ul className="flex flex-col gap-3">
           {games.map((game) => (
             <li key={game.id}>
-              <GameCard game={game} />
+              <GameCard
+                game={game}
+                href={gamePath(groupId, game.id, { from: "games" })}
+              />
             </li>
           ))}
         </ul>

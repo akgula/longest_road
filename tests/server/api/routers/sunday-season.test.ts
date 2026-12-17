@@ -250,6 +250,100 @@ describe("A Sunday season of Games", () => {
     expect(cemVsAna).toMatchObject({ wins: 2, losses: 3, draws: 5 });
   });
 
+  it("lets an Admin correct a mistaken Game and remove one that never happened, and every stat follows straight away", async () => {
+    const asAna = app.callerFor("user_ana");
+    const asCem = app.callerFor("user_cem");
+    const sara = await asAna.player.createGuest({ groupId, name: "Sara" });
+
+    const settled = await asCem.game.record({
+      groupId,
+      timeZone,
+      playedOn: "2026-11-29",
+      players: [
+        { playerId: anaId, finalScore: 10 },
+        { playerId: cemId, finalScore: 7 },
+      ],
+      winnerPlayerId: anaId,
+    });
+    const misrecorded = await asCem.game.record({
+      groupId,
+      timeZone,
+      playedOn: "2026-12-06",
+      players: [
+        { playerId: anaId, finalScore: null },
+        { playerId: cemId, finalScore: null },
+      ],
+      winnerPlayerId: cemId,
+    });
+    const doubleEntry = await asCem.game.record({
+      groupId,
+      timeZone,
+      playedOn: "2026-12-06",
+      players: [
+        { playerId: anaId, finalScore: null },
+        { playerId: cemId, finalScore: null },
+      ],
+      winnerPlayerId: cemId,
+    });
+
+    const standings = async () =>
+      (await asCem.stats.leaderboard({ groupId })).entries.map(
+        ({ player, wins, games, winRate }) => ({
+          id: player.id,
+          wins,
+          games,
+          winRate,
+        }),
+      );
+    const rivalry = async () => {
+      const { wins, losses, draws } = await asCem.stats.headToHead({
+        groupId,
+        firstPlayerId: anaId,
+        secondPlayerId: cemId,
+      });
+      return { wins, losses, draws };
+    };
+
+    expect(await standings()).toEqual([
+      { id: cemId, wins: 2, games: 3, winRate: 2 / 3 },
+      { id: anaId, wins: 1, games: 3, winRate: 1 / 3 },
+    ]);
+    expect(await rivalry()).toEqual({ wins: 1, losses: 2, draws: 0 });
+
+    await asAna.game.update({
+      groupId,
+      gameId: misrecorded.id,
+      timeZone,
+      playedOn: "2026-12-06",
+      players: [
+        { playerId: anaId, finalScore: 8 },
+        { playerId: cemId, finalScore: 6 },
+        { playerId: sara.id, finalScore: 10 },
+      ],
+      winnerPlayerId: sara.id,
+    });
+    await asAna.game.delete({ groupId, gameId: doubleEntry.id });
+
+    expect(await standings()).toEqual([
+      { id: sara.id, wins: 1, games: 1, winRate: 1 },
+      { id: anaId, wins: 1, games: 2, winRate: 0.5 },
+      { id: cemId, wins: 0, games: 2, winRate: 0 },
+    ]);
+    expect(await rivalry()).toEqual({ wins: 1, losses: 0, draws: 1 });
+    expect(
+      (await asCem.game.list({ groupId })).map((game) => ({
+        id: game.id,
+        winner: game.players.find((player) => player.isWinner)?.id,
+      })),
+    ).toEqual([
+      { id: misrecorded.id, winner: sara.id },
+      { id: settled.id, winner: anaId },
+    ]);
+    expect(
+      (await asCem.stats.player({ groupId, playerId: cemId })).victories,
+    ).toEqual([]);
+  });
+
   it("rejects Games that can't have happened, and records none of them", async () => {
     const asAna = app.callerFor("user_ana");
     const guests = await Promise.all(

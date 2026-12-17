@@ -7,7 +7,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { AvatarStrip } from "~/components/app/avatar-strip";
 import { EmptyState } from "~/components/app/empty-state";
 import { FormStrip } from "~/components/app/form-strip";
-import { headToHeadPath } from "~/components/app/group-tabs";
+import { gamePath, headToHeadPath } from "~/components/app/group-tabs";
 import { HeadToHeadScoreboard } from "~/components/app/head-to-head-scoreboard";
 import { SpotlightGameCard } from "~/components/app/spotlight-game-card";
 import { Button } from "~/components/ui/button";
@@ -23,10 +23,12 @@ import { type DisplayedPlayer } from "~/server/domain/player";
 import { type HeadToHeadRecord } from "~/server/domain/stats";
 
 function RecentForm({
+  groupId,
   record,
   pair,
   shortNameOf,
 }: {
+  groupId: string;
   record: HeadToHeadRecord;
   pair: PlayerPair;
   shortNameOf: (playerId: string) => string;
@@ -62,6 +64,10 @@ function RecentForm({
           game={selectedGame}
           pair={pair}
           shortNameOf={shortNameOf}
+          href={gamePath(groupId, selectedGame.id, {
+            from: "head-to-head",
+            pair: { first: pair[0], second: pair[1] },
+          })}
         />
       )}
     </section>
@@ -69,6 +75,7 @@ function RecentForm({
 }
 
 function PairResult({
+  groupId,
   players,
   first,
   second,
@@ -80,6 +87,7 @@ function PairResult({
   second: string | null;
   record: HeadToHeadRecord | null;
   shortNameOf: (playerId: string) => string;
+  groupId: string;
 }) {
   const firstPlayer = players.find((player) => player.id === first);
   const secondPlayer = players.find((player) => player.id === second);
@@ -118,6 +126,7 @@ function PairResult({
         record={record}
       />
       <RecentForm
+        groupId={groupId}
         key={`${firstPlayer.id}:${secondPlayer.id}`}
         record={record}
         pair={[firstPlayer.id, secondPlayer.id]}
@@ -200,6 +209,7 @@ export function HeadToHead({
         )}
       >
         <PairResult
+          groupId={groupId}
           players={players}
           first={first}
           second={second}

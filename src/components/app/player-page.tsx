@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { EmptyState } from "~/components/app/empty-state";
 import {
+  gamePath,
   groupPath,
   headToHeadPath,
   type PlayerPageOrigin,
@@ -93,7 +94,14 @@ export function PlayerPage({
           <ul className="grid grid-cols-3 gap-x-3 gap-y-6">
             {victories.map((game) => (
               <li key={game.id}>
-                <VictoryMedal game={game} />
+                <VictoryMedal
+                  game={game}
+                  href={gamePath(groupId, game.id, {
+                    from: "players",
+                    playerId: player.id,
+                    playerFrom: from,
+                  })}
+                />
               </li>
             ))}
           </ul>

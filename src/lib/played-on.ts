@@ -49,3 +49,17 @@ export function formatPlayedOn(playedOn: string, today: string) {
     .map((part) => part.value)
     .join(" ");
 }
+
+export function formatFullDate(playedOn: string, today: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: playedOn.slice(0, 4) < today.slice(0, 4) ? "numeric" : undefined,
+  })
+    .formatToParts(new Date(`${playedOn}T12:00:00Z`))
+    .filter((part) => part.type !== "literal")
+    .map((part) => part.value)
+    .join(" ");
+}
