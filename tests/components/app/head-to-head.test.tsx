@@ -312,6 +312,24 @@ describe("HeadToHead", () => {
     expect(within(card).getByText("Ana won")).toBeInTheDocument();
   });
 
+  it("opens the selected Game's page, remembering the pair to come back to", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={anaVsCem}
+      />,
+    );
+
+    const card = screen.getByRole("article", { name: "Selected Game" });
+    expect(card.closest("a")).toHaveAttribute(
+      "href",
+      "/groups/g1/games/g4?from=head-to-head&a=ana+santos&b=cem+y%C4%B1lmaz",
+    );
+  });
+
   it("shows the Game behind a dot when it is tapped", async () => {
     const { user } = renderWithApp(
       <HeadToHead

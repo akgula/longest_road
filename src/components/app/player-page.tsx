@@ -1,11 +1,14 @@
-import { ChevronLeftIcon, CrownIcon, SwordsIcon } from "lucide-react";
+import { CrownIcon, SwordsIcon } from "lucide-react";
 import Link from "next/link";
 
+import { BackButton } from "~/components/app/back-button";
 import { EmptyState } from "~/components/app/empty-state";
+import { gamePath } from "~/components/app/game-page-origin";
 import {
   groupPath,
   headToHeadPath,
   type PlayerPageOrigin,
+  tabLabel,
 } from "~/components/app/group-tabs";
 import { InviteGuest } from "~/components/app/invite-guest";
 import { PlayerAvatar } from "~/components/app/player-avatar";
@@ -16,11 +19,6 @@ import { Button } from "~/components/ui/button";
 import { isGuest } from "~/lib/player-identity";
 import { formatWinRate } from "~/lib/win-rate";
 import { type PlayerSummary } from "~/server/domain/stats";
-
-const BACK_LABELS: Record<PlayerPageOrigin, string> = {
-  leaderboard: "Leaderboard",
-  players: "Players",
-};
 
 export function PlayerPage({
   groupId,
@@ -39,15 +37,7 @@ export function PlayerPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Button
-        variant="ghost"
-        nativeButton={false}
-        className="h-11 self-start px-2 text-base text-muted-foreground"
-        render={<Link href={groupPath(groupId, from)} />}
-      >
-        <ChevronLeftIcon />
-        {BACK_LABELS[from]}
-      </Button>
+      <BackButton href={groupPath(groupId, from)} label={tabLabel(from)} />
       <div className="flex flex-col items-center gap-3 text-center">
         <PlayerAvatar player={player} className="size-20 text-2xl" />
         <h1 className="max-w-full text-2xl font-semibold break-words">
@@ -93,7 +83,17 @@ export function PlayerPage({
           <ul className="grid grid-cols-3 gap-x-3 gap-y-6">
             {victories.map((game) => (
               <li key={game.id}>
-                <VictoryMedal game={game} />
+                <VictoryMedal
+                  game={game}
+                  href={gamePath(
+                    { groupId, gameId: game.id },
+                    {
+                      from: "players",
+                      playerId: player.id,
+                      playerFrom: from,
+                    },
+                  )}
+                />
               </li>
             ))}
           </ul>

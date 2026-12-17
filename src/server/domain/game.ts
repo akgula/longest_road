@@ -1,7 +1,12 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { MAX_FINAL_SCORE, MAX_PLAYERS, MIN_PLAYERS } from "~/lib/game-rules";
+import {
+  MAX_FINAL_SCORE,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  winnerHasTopScore,
+} from "~/lib/game-rules";
 import { type PlayerPair } from "~/lib/head-to-head";
 import { isTimeZone, todayIn } from "~/lib/played-on";
 import { type Database } from "~/server/db/database";
@@ -45,7 +50,12 @@ export const recordGameInput = z
       message: "The Winner must be one of the Players.",
       path: ["winnerPlayerId"],
     },
-  );
+  )
+  .refine((game) => winnerHasTopScore(game.players, game.winnerPlayerId), {
+    message:
+      "The Winner must have a higher Final Score than every other Player.",
+    path: ["players"],
+  });
 
 export type RecordGameInput = z.infer<typeof recordGameInput>;
 
@@ -60,6 +70,37 @@ export interface RecordedGame {
   players: GamePlayer[];
 }
 
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+async function requirePlayersOf(
+  tx: Transaction,
+  groupId: string,
+  game: RecordGameInput,
+) {
+  const playerIds = game.players.map((player) => player.playerId);
+  const inGroup = await tx
+    .select({ id: players.id })
+    .from(players)
+    .where(and(eq(players.groupId, groupId), inArray(players.id, playerIds)));
+  if (inGroup.length !== playerIds.length) {
+    throw new RuleViolation("Every Player must belong to the Game's Group.");
+  }
+}
+
+async function insertLineUp(
+  tx: Transaction,
+  gameId: string,
+  game: RecordGameInput,
+) {
+  await tx.insert(gamePlayers).values(
+    game.players.map(({ playerId, finalScore }) => ({
+      gameId,
+      playerId,
+      finalScore,
+    })),
+  );
+}
+
 export async function recordGame(
   db: Database,
   {
@@ -69,14 +110,7 @@ export async function recordGame(
   }: { groupId: string; recordedByUserId: string; game: RecordGameInput },
 ) {
   return db.transaction(async (tx) => {
-    const playerIds = game.players.map((player) => player.playerId);
-    const inGroup = await tx
-      .select({ id: players.id })
-      .from(players)
-      .where(and(eq(players.groupId, groupId), inArray(players.id, playerIds)));
-    if (inGroup.length !== playerIds.length) {
-      throw new RuleViolation("Every Player must belong to the Game's Group.");
-    }
+    await requirePlayersOf(tx, groupId, game);
 
     const [recorded] = await tx
       .insert(games)
@@ -89,16 +123,53 @@ export async function recordGame(
       .returning();
     if (!recorded) throw new Error("Inserting a Game returned no row");
 
-    await tx.insert(gamePlayers).values(
-      game.players.map(({ playerId, finalScore }) => ({
-        gameId: recorded.id,
-        playerId,
-        finalScore,
-      })),
-    );
+    await insertLineUp(tx, recorded.id, game);
 
     return recorded;
   });
+}
+
+export interface GameRef {
+  groupId: string;
+  gameId: string;
+}
+
+export interface GameCorrection extends GameRef {
+  game: RecordGameInput;
+}
+
+export async function correctGame(
+  db: Database,
+  { groupId, gameId, game }: GameCorrection,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    await requirePlayersOf(tx, groupId, game);
+    const [corrected] = await tx
+      .update(games)
+      .set({
+        playedOn: game.playedOn,
+        winnerPlayerId: game.winnerPlayerId,
+        updatedAt: sql`now()`,
+      })
+      .where(and(eq(games.id, gameId), eq(games.groupId, groupId)))
+      .returning({ id: games.id });
+    if (!corrected) return false;
+
+    await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, gameId));
+    await insertLineUp(tx, gameId, game);
+    return true;
+  });
+}
+
+export async function deleteGame(
+  db: Database,
+  { groupId, gameId }: GameRef,
+): Promise<boolean> {
+  const deleted = await db
+    .delete(games)
+    .where(and(eq(games.id, gameId), eq(games.groupId, groupId)))
+    .returning({ id: games.id });
+  return deleted.length > 0;
 }
 
 function byStanding(a: GamePlayer, b: GamePlayer) {
@@ -125,7 +196,11 @@ export async function listGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
-  { wonBy, sharedBy }: { wonBy?: string; sharedBy?: PlayerPair } = {},
+  {
+    gameId,
+    wonBy,
+    sharedBy,
+  }: { gameId?: string; wonBy?: string; sharedBy?: PlayerPair } = {},
 ): Promise<RecordedGame[]> {
   const gameRows = await db
     .select()
@@ -133,6 +208,7 @@ export async function listGamesOf(
     .where(
       and(
         eq(games.groupId, group.id),
+        gameId === undefined ? undefined : eq(games.id, gameId),
         wonBy === undefined ? undefined : eq(games.winnerPlayerId, wonBy),
         sharedBy === undefined
           ? undefined
@@ -176,4 +252,14 @@ export async function listGamesOf(
       })
       .sort(byStanding),
   }));
+}
+
+export async function findGameOf(
+  db: Database,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
+  gameId: string,
+): Promise<RecordedGame | null> {
+  const [game] = await listGamesOf(db, profiles, group, { gameId });
+  return game ?? null;
 }

@@ -24,6 +24,10 @@ export const GROUP_TABS: readonly GroupTab[] = [
   { segment: "players", label: "Players", icon: UsersIcon },
 ];
 
+export function tabLabel(segment: GroupSegment) {
+  return GROUP_TABS.find((tab) => tab.segment === segment)?.label ?? segment;
+}
+
 export const RECORD_GAME_SEGMENT: GroupSegment = "record";
 
 export interface CurrentGroup {

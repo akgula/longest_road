@@ -86,6 +86,25 @@ describe("PlayerPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens a Victory's Game, remembering the way back to this Player", () => {
+    renderWithApp(
+      <PlayerPage
+        groupId="g1"
+        summary={denizSummary}
+        from="leaderboard"
+        viewerPlayerId="ana"
+        canInvite={false}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: /Sun 5 Oct 2025/ }),
+    ).toHaveAttribute(
+      "href",
+      "/groups/g1/games/g2?from=players&player=deniz&via=leaderboard",
+    );
+  });
+
   it("goes back to where the Player was opened from", () => {
     const { unmount } = renderWithApp(
       <PlayerPage

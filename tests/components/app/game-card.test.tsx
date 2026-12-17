@@ -31,6 +31,7 @@ describe("GameCard", () => {
     renderWithApp(
       <GameCard
         game={game("2025-12-14", member("Ana Santos"), [member("Cem Yılmaz")])}
+        href="/groups/g1/games/g1?from=games"
       />,
     );
 
@@ -52,6 +53,7 @@ describe("GameCard", () => {
           member("Mert"),
           { id: "sara", name: "Sara", imageUrl: null, role: "guest" },
         ])}
+        href="/groups/g1/games/g1?from=games"
       />,
     );
 
@@ -60,5 +62,19 @@ describe("GameCard", () => {
         name: "Also played: Cem Yılmaz, Elif Demir, Deniz, Mert, Sara",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("opens the Game's page", () => {
+    renderWithApp(
+      <GameCard
+        game={game("2025-12-14", member("Ana Santos"), [member("Cem Yılmaz")])}
+        href="/groups/g1/games/g1?from=games"
+      />,
+    );
+
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      "/groups/g1/games/g1?from=games",
+    );
   });
 });

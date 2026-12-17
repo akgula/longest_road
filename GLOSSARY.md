@@ -45,7 +45,7 @@ The single **Player** who won a **Game**. Every **Game** has exactly one.
 _Avoid_: Champion, first place
 
 **Final Score**:
-The victory points a **Player** held when a **Game** ended. It is optional and may be unrecorded for any **Player**.
+The victory points a **Player** held when a **Game** ended. It is optional and may be unrecorded for any **Player**. The **Winner**'s recorded **Final Score** must be higher than every other **Player**'s, with no ties; when the **Winner**'s is unrecorded there is nothing to compare.
 _Avoid_: Points, VP, result
 
 ### Stats

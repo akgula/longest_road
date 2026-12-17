@@ -7,6 +7,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { AvatarStrip } from "~/components/app/avatar-strip";
 import { EmptyState } from "~/components/app/empty-state";
 import { FormStrip } from "~/components/app/form-strip";
+import { gamePath } from "~/components/app/game-page-origin";
 import { headToHeadPath } from "~/components/app/group-tabs";
 import { HeadToHeadScoreboard } from "~/components/app/head-to-head-scoreboard";
 import { SpotlightGameCard } from "~/components/app/spotlight-game-card";
@@ -15,6 +16,7 @@ import {
   type HeadToHeadPicks,
   outcomeLabel,
   outcomeOfGame,
+  picksOf,
   type PlayerPair,
 } from "~/lib/head-to-head";
 import { shortNames } from "~/lib/short-names";
@@ -23,10 +25,12 @@ import { type DisplayedPlayer } from "~/server/domain/player";
 import { type HeadToHeadRecord } from "~/server/domain/stats";
 
 function RecentForm({
+  groupId,
   record,
   pair,
   shortNameOf,
 }: {
+  groupId: string;
   record: HeadToHeadRecord;
   pair: PlayerPair;
   shortNameOf: (playerId: string) => string;
@@ -62,6 +66,10 @@ function RecentForm({
           game={selectedGame}
           pair={pair}
           shortNameOf={shortNameOf}
+          href={gamePath(
+            { groupId, gameId: selectedGame.id },
+            { from: "head-to-head", pair: picksOf(pair) },
+          )}
         />
       )}
     </section>
@@ -69,12 +77,14 @@ function RecentForm({
 }
 
 function PairResult({
+  groupId,
   players,
   first,
   second,
   record,
   shortNameOf,
 }: {
+  groupId: string;
   players: DisplayedPlayer[];
   first: string | null;
   second: string | null;
@@ -118,6 +128,7 @@ function PairResult({
         record={record}
       />
       <RecentForm
+        groupId={groupId}
         key={`${firstPlayer.id}:${secondPlayer.id}`}
         record={record}
         pair={[firstPlayer.id, secondPlayer.id]}
@@ -200,6 +211,7 @@ export function HeadToHead({
         )}
       >
         <PairResult
+          groupId={groupId}
           players={players}
           first={first}
           second={second}

@@ -89,6 +89,7 @@ Set by #3, see [3-leaderboard-and-player-stats.md](3-leaderboard-and-player-stat
 Set by #3, see [3-leaderboard-and-player-stats.md](3-leaderboard-and-player-stats.md#shared-patterns-this-ticket-sets).
 
 - A won Game shown as an earned badge: a round crown medal in the primary colour, the date under it, and a small `AvatarGroup` of who else played. Laid out three per row with no card borders.
+- Tapping a medal opens the [Game page](#p12--game-page) (added by #7).
 
 ### P7 · Player page
 
@@ -116,12 +117,31 @@ Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket
 Set by #4, see [4-head-to-head.md](4-head-to-head.md#shared-patterns-this-ticket-sets).
 
 - The Game card seen from two Players' side: those two lit, everyone else faded, and a tag in the outcome colours ("Ahmet won", "Cem won", "Draw") at the end of the date's line, above the avatars. A separate component next to the Games tab's card, which shares its layout (date's line above the avatars, both right-aligned; the tag takes the right edge and the date starts the line).
+- Tapping it opens the [Game page](#p12--game-page) (added by #7).
 
 ### P11 · Copy-link control
 
 Set by #5, see [5-invites-and-claims.md](5-invites-and-claims.md#shared-patterns-this-ticket-sets).
 
 - A link to send: a muted, bordered, non-editable box with the link, a full-width primary **Copy link** button that copies in one tap ("✓ Copied" and a toast), and an optional outline **Share…** button that opens the phone's share sheet, hidden where the browser can't share. #8 reuses it for the Public Stats Page link.
+
+### P12 · Game page
+
+Set by #7, see [7-correcting-games.md](7-correcting-games.md#game-page).
+
+- **Every Game has one page**, opened from a Games tab card, a [Victory medal](#p6--victory-medal) or the Head-to-Head [Spotlight Game card](#p10--spotlight-game-card), with a back button named after where you came from.
+- A Winner hero (crown, 80 px avatar, "{Winner} won", the full date), then the Players with their Final Scores, Winner first. **Admins** get a full-width outline **Edit Game** and a ghost **Delete Game** under it; other Members see the page without them.
+- Later tickets add to this page rather than adding menus to Game cards.
+
+### P13 · Confirmation dialog
+
+Set by #7, see [7-correcting-games.md](7-correcting-games.md#delete-confirmation).
+
+<img src="img/delete-game.png" width="260" alt="Delete this Game? dialog with a mini Game card and a red Delete Game button over Cancel">
+
+- **Anything that can't be undone asks first**, in a centred shadcn `AlertDialog`: a question as the title, one line saying what will happen, an optional small picture of what's affected, then a full-width primary button named after the action over an outline **Cancel**.
+- The action button uses the **primary** colour, not shadcn's `destructive` red, so the app keeps one accent.
+- Actions that can be redone (e.g. Make a new link in #5) don't ask.
 
 ## Screens
 
@@ -133,7 +153,7 @@ Each ticket links its screens here once its design step is done.
 | #3 Leaderboard and Player stats | Leaderboard, Player page, Players rows           | [Agreed](3-leaderboard-and-player-stats.md) |
 | #4 Head-to-Head                 | Head-to-Head, Player page button                 | [Agreed](4-head-to-head.md)                 |
 | #5 Invites and Claims           | Invite a Guest, accept Invite                    | [Agreed](5-invites-and-claims.md)           |
-| #7 Correcting Games             | Edit Game, delete confirmation                   | _not designed yet_                          |
+| #7 Correcting Games             | Game page, Edit Game, delete confirmation        | [Agreed](7-correcting-games.md)             |
 | #8 Public Stats Page            | Public Stats Page, share link                    | _not designed yet_                          |
 | #9 Roles                        | Roles on the Players screen                      | _not designed yet_                          |
 
