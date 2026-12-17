@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { GROUP_NAME_MAX_LENGTH } from "~/lib/group-rules";
@@ -77,4 +77,16 @@ export async function renameGroup(
   { groupId, name }: { groupId: string; name: string },
 ) {
   await db.update(groups).set({ name }).where(eq(groups.id, groupId));
+}
+
+export async function isMemberOf(
+  db: Database,
+  groupId: string,
+  userId: string,
+) {
+  const [membership] = await db
+    .select({ id: players.id })
+    .from(players)
+    .where(and(eq(players.groupId, groupId), eq(players.userId, userId)));
+  return membership !== undefined;
 }

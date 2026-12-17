@@ -77,28 +77,91 @@ describe("Leaderboard and Player stats", () => {
     ]);
   });
 
-  it("gives Players with the same wins and the same Win Rate a shared rank, A–Z, and skips the next rank", async () => {
+  async function ranking() {
+    const { entries } = await app
+      .callerFor("user_ana")
+      .stats.leaderboard({ groupId });
+    return entries.map(({ rank, player }) => [rank, player.name]);
+  }
+
+  it("puts Players level on wins in Head-to-Head order before Win Rate", async () => {
+    const deniz = await guest("Deniz");
+    const elif = await guest("Elif");
+
+    await play([cemId, deniz.id], cemId);
+    await play([deniz.id, elif.id], deniz.id);
+    await play([cemId, anaId], anaId);
+    await play([cemId, anaId], anaId);
+
+    expect(await ranking()).toEqual([
+      [1, ana.name],
+      [2, cem.name],
+      [3, "Deniz"],
+      [4, "Elif"],
+    ]);
+  });
+
+  it("counts Head-to-Head wins in Games shared with any of the other Players level on wins", async () => {
     const burak = await guest("Burak");
     const mert = await guest("Mert");
     const selin = await guest("Selin");
 
-    await play([anaId, cemId], anaId);
-    await play([anaId, cemId], anaId);
-    await play([mert.id, burak.id, selin.id], mert.id);
-    await play([burak.id, mert.id, selin.id], burak.id);
-    await play([mert.id, selin.id], selin.id);
-    await play([burak.id, selin.id], selin.id);
+    await play([mert.id, selin.id], mert.id);
+    await play([mert.id, selin.id, anaId], mert.id);
+    await play([selin.id, anaId], selin.id);
+    await play([selin.id, burak.id], selin.id);
+    await play([burak.id, anaId], burak.id);
+    await play([burak.id, anaId], burak.id);
 
-    const { entries } = await app
-      .callerFor("user_ana")
-      .stats.leaderboard({ groupId });
-
-    expect(entries.map(({ rank, player }) => [rank, player.name])).toEqual([
-      [1, ana.name],
+    expect(await ranking()).toEqual([
+      [1, "Mert"],
       [2, "Selin"],
       [3, "Burak"],
-      [3, "Mert"],
-      [5, cem.name],
+      [4, ana.name],
+    ]);
+  });
+
+  it("puts whoever won most recently first when wins, Head-to-Head and Win Rate are level", async () => {
+    const mert = await guest("Mert");
+    const selin = await guest("Selin");
+    const zeynep = await guest("Zeynep");
+
+    await play([selin.id, zeynep.id], selin.id, "2026-12-08");
+    await play([mert.id, zeynep.id], mert.id, "2026-12-01");
+
+    expect(await ranking()).toEqual([
+      [1, "Selin"],
+      [2, "Mert"],
+      [3, "Zeynep"],
+    ]);
+  });
+
+  it("puts the Game recorded last first when the latest wins are on the same day", async () => {
+    const burak = await guest("Burak");
+    const mert = await guest("Mert");
+    const zeynep = await guest("Zeynep");
+
+    await play([burak.id, zeynep.id], burak.id, "2026-12-08");
+    await play([mert.id, zeynep.id], mert.id, "2026-12-08");
+
+    expect(await ranking()).toEqual([
+      [1, "Mert"],
+      [2, "Burak"],
+      [3, "Zeynep"],
+    ]);
+  });
+
+  it("orders Players with nothing else between them A–Z, never sharing a rank", async () => {
+    const zeynep = await guest("Zeynep");
+    const burak = await guest("Burak");
+
+    await play([anaId, zeynep.id], anaId);
+    await play([anaId, burak.id], anaId);
+
+    expect(await ranking()).toEqual([
+      [1, ana.name],
+      [2, "Burak"],
+      [3, "Zeynep"],
     ]);
   });
 

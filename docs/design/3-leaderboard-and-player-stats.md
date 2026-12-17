@@ -2,11 +2,11 @@
 
 Screens for ticket #3. Vocabulary follows `GLOSSARY.md`; everything sits inside the agreed [frame](README.md).
 
-| Screen                        | Status           |
-| ----------------------------- | ---------------- |
-| [Leaderboard](#leaderboard)   | Agreed and built |
-| [Player page](#player-page)   | Agreed and built |
-| [Players rows](#players-rows) | Agreed and built |
+| Screen                        | Status                          |
+| ----------------------------- | ------------------------------- |
+| [Leaderboard](#leaderboard)   | Agreed and built; changed by #8 |
+| [Player page](#player-page)   | Agreed and built                |
+| [Players rows](#players-rows) | Agreed and built                |
 
 The screenshots were taken from a throwaway prototype with fake data and fake Profile pictures.
 
@@ -14,11 +14,13 @@ The screenshots were taken from a throwaway prototype with fake data and fake Pr
 
 The Group's ranking, on the Leaderboard tab.
 
+> **Changed by #8.** The top three now stand on a podium above this table, ranks are never shared, and ties are broken by Head-to-Head, then Win Rate. See [#8 Leaderboard podium](8-public-stats-page.md#leaderboard-podium) and [Ranking and tie-breaks](8-public-stats-page.md#ranking-and-tie-breaks). The rest of this section still holds for the table from 4th down; the lines marked _Since #8_ are replaced.
+
 <img src="img/leaderboard.png" width="260" alt="Leaderboard on a phone: a table with columns #, Player, Wins, Games and Win Rate. Cem is first with a red crown instead of a rank number and his first name in bold, the viewer's own row (Ahmet, 3rd) is tinted, Burak and Mert share 5th place, and the two Elifs show as Elif D. and Elif Ş."> <img src="img/leaderboard-empty.png" width="260" alt="Empty Leaderboard: a dashed box with a trophy icon, No Games yet, a line of text and a red Record Game button">
 
 ### Decisions
 
-- **A compact table, not cards**: one row per Player. Each row has the rank, the avatar and name, then three right-aligned columns: **Wins**, **Games** and **Win Rate**. A small header row in muted `text-xs` labels the columns (`#`, Player, Wins, Games, Win Rate). Everyone in a typical Group fits on one phone screen, and it reads down the columns.
+- **A compact table, not cards**: one row per Player. Each row has the rank, the avatar and name, then three right-aligned columns: **Wins**, **Games** and **Win Rate**. A small header row in muted `text-xs` labels the columns (`#`, Player, Wins, Games, Win Rate). Everyone in a typical Group fits on one phone screen, and it reads down the columns. _Since #8: the table starts at 4th, under the podium._
 - It fits **360 px wide with no sideways scrolling**. The number columns are narrow (`w-10`, `w-10`, `w-12`), and the "Win Rate" header can wrap onto two lines.
 - **First names only**, so the name keeps its width on a phone. When two Players on the Leaderboard share a first name, each gets the first letter of their second word too ("Elif D.", "Elif Ş."). Long names truncate with "…".
 - **No Guest badge.** A Guest is marked only by their dashed-circle avatar (P3). This row is the Leaderboard's own; it doesn't change the shared [Player row](README.md#p4--player-row-player-picker-and-player-order).
@@ -27,9 +29,9 @@ The Group's ranking, on the Leaderboard tab.
 
 ### Small details (decided, not asked)
 
-- **Ranking**: wins, most first, then Win Rate, highest first. Only Players with at least one Game are listed.
-- **Ties**: Players with the same wins **and** the same Win Rate (compared exactly, not as rounded percentages) share a rank, and the next rank skips (5, 5, 7). Within a shared rank, names are A–Z.
-- **The leader**: rank 1 shows a red lucide `Crown` (`text-primary`) instead of "1", and that row's name is `font-semibold`. Players tied for first each get the crown.
+- **Ranking**: wins, most first, then Win Rate, highest first. Only Players with at least one Game are listed. _Since #8: wins, then Head-to-Head among those level on wins, then Win Rate, then most recent win, then name. See [Ranking and tie-breaks](8-public-stats-page.md#ranking-and-tie-breaks)._
+- **Ties**: Players with the same wins **and** the same Win Rate (compared exactly, not as rounded percentages) share a rank, and the next rank skips (5, 5, 7). Within a shared rank, names are A–Z. _Since #8: no shared ranks; ranks run 1, 2, 3 … with no gaps._
+- **The leader**: rank 1 shows a red lucide `Crown` (`text-primary`) instead of "1", and that row's name is `font-semibold`. Players tied for first each get the crown. _Since #8: the leader stands on the podium with the crown above their avatar; only one Player can be first._
 - **The viewer's own row** is tinted `bg-primary/5`, the same tint as a ticked row in the Player picker.
 - **Numbers** use `tabular-nums`. Wins are `font-semibold`; Games and Win Rate are muted.
 - **Win Rate** is a whole percent, rounded ("33%").

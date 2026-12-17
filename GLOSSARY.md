@@ -77,5 +77,5 @@ A shareable link to a **Group**'s **Leaderboard** that anyone can view without l
 _Avoid_: Share page, public profile
 
 **Leaderboard**:
-The ranking of a **Group**'s **Players** by total wins, showing each **Player**'s wins, **Games** played and **Win Rate**.
+The ranking of a **Group**'s **Players** by total wins, showing each **Player**'s wins, **Games** played and **Win Rate**. **Players** level on wins are ordered by **Head-to-Head** among themselves, then by **Win Rate**, then by who won most recently, so no two **Players** share a rank.
 _Avoid_: Standings, rankings, scoreboard

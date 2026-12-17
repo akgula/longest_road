@@ -1,8 +1,14 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { createTRPCRouter, memberProcedure } from "~/server/api/trpc";
+import {
+  createTRPCRouter,
+  memberProcedure,
+  publicProcedure,
+} from "~/server/api/trpc";
+import { isAdminRole } from "~/server/domain/group";
 import { canInviteGuest } from "~/server/domain/invite";
+import { publicStatsOf } from "~/server/domain/public-stats";
 import {
   headToHeadOf,
   leaderboardOf,
@@ -11,9 +17,22 @@ import {
 
 export const statsRouter = createTRPCRouter({
   leaderboard: memberProcedure.query(async ({ ctx }) => ({
+    groupName: ctx.group.name,
     viewerPlayerId: ctx.player.id,
+    canShare: isAdminRole(ctx.role),
     entries: await leaderboardOf(ctx.db, ctx.profiles, ctx.group),
   })),
+
+  publicLeaderboard: publicProcedure
+    .input(z.object({ slug: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const view = await publicStatsOf(ctx.db, ctx.profiles, {
+        slug: input.slug,
+        userId: ctx.userId,
+      });
+      if (!view) throw new TRPCError({ code: "NOT_FOUND" });
+      return view;
+    }),
 
   player: memberProcedure
     .input(z.object({ playerId: z.string().uuid() }))

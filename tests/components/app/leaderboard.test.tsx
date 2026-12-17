@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Leaderboard } from "~/components/app/leaderboard";
@@ -12,83 +12,87 @@ function entry(
   wins: number,
   games: number,
 ): LeaderboardEntry {
-  return {
-    rank,
-    player: member(name),
-    wins,
-    games,
-    winRate: wins / games,
-  };
+  return { rank, player: member(name), wins, games, winRate: wins / games };
 }
 
 const entries = [
-  entry(1, "Cem Yılmaz", 9, 20),
+  entry(1, "Cem Kaya", 9, 20),
   entry(2, "Elif Demir", 4, 18),
   entry(3, "Burak", 3, 9),
-  entry(3, "Mert Kaya", 3, 9),
-  entry(5, "Elif Şahin", 0, 3),
+  entry(4, "Mert Kaya", 3, 9),
 ];
 
-function visibleText(element: Element) {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const texts: string[] = [];
-  while (walker.nextNode()) texts.push(walker.currentNode.textContent ?? "");
-  return texts.join(" ").replace(/\s+/g, " ").trim();
-}
+const group = { groupId: "g1", groupName: "Sunday Catan" };
 
-function rows() {
-  return screen.getAllByRole("listitem").map(visibleText);
-}
-
-describe("Leaderboard", () => {
-  it("lists each Player by first name with their rank, wins, Games and rounded Win Rate", () => {
+describe("Leaderboard tab", () => {
+  it("opens a Player's page from the podium and the table, coming from the Leaderboard", () => {
     renderWithApp(
-      <Leaderboard groupId="g1" entries={entries} viewerPlayerId="burak" />,
+      <Leaderboard
+        {...group}
+        entries={entries}
+        viewerPlayerId="burak"
+        canShare={false}
+      />,
     );
 
-    expect(rows()).toEqual([
-      expect.stringMatching(/^CY Cem 9 20 45%$/),
-      expect.stringMatching(/^2 ED Elif D\. 4 18 22%$/),
-      expect.stringMatching(/^3 B Burak 3 9 33%$/),
-      expect.stringMatching(/^3 MK Mert 3 9 33%$/),
-      expect.stringMatching(/^5 EŞ Elif Ş\. 0 3 0%$/),
-    ]);
-  });
-
-  it("crowns the leader in place of the rank", () => {
-    renderWithApp(
-      <Leaderboard groupId="g1" entries={entries} viewerPlayerId="burak" />,
-    );
-
-    const leader = screen.getAllByRole("listitem")[0]!;
-    expect(within(leader).getByRole("img", { name: "1" })).toBeInTheDocument();
-  });
-
-  it("opens a Player's page from their row, coming from the Leaderboard", () => {
-    renderWithApp(
-      <Leaderboard groupId="g1" entries={entries} viewerPlayerId="burak" />,
-    );
-
-    expect(screen.getByRole("link", { name: /Burak/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^1\. Cem Kaya/ })).toHaveAttribute(
       "href",
-      "/groups/g1/players/burak?from=leaderboard",
+      "/groups/g1/players/cem kaya?from=leaderboard",
     );
+    expect(
+      screen.getByRole("link", { name: /^4\. Mert Kaya/ }),
+    ).toHaveAttribute("href", "/groups/g1/players/mert kaya?from=leaderboard");
   });
 
-  it("marks the viewer's own row", () => {
+  it("marks the viewer", () => {
     renderWithApp(
-      <Leaderboard groupId="g1" entries={entries} viewerPlayerId="burak" />,
+      <Leaderboard
+        {...group}
+        entries={entries}
+        viewerPlayerId="burak"
+        canShare={false}
+      />,
     );
 
-    expect(screen.getByRole("link", { name: /Burak/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^3\. Burak/ })).toHaveAttribute(
       "aria-current",
       "true",
     );
   });
 
-  it("invites recording the first Game when nobody has played yet", () => {
+  it("lets an Admin share the Leaderboard", () => {
     renderWithApp(
-      <Leaderboard groupId="g1" entries={[]} viewerPlayerId="burak" />,
+      <Leaderboard
+        {...group}
+        entries={entries}
+        viewerPlayerId="burak"
+        canShare
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Share the Leaderboard" }),
+    ).toBeVisible();
+  });
+
+  it("doesn't offer sharing to Members who aren't Admins", () => {
+    renderWithApp(
+      <Leaderboard
+        {...group}
+        entries={entries}
+        viewerPlayerId="burak"
+        canShare={false}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Share the Leaderboard" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("invites recording the first Game when nobody has played yet, and still lets an Admin share", () => {
+    renderWithApp(
+      <Leaderboard {...group} entries={[]} viewerPlayerId="burak" canShare />,
     );
 
     expect(screen.getByText("No Games yet")).toBeInTheDocument();
@@ -97,5 +101,8 @@ describe("Leaderboard", () => {
       "href",
       "/groups/g1/record",
     );
+    expect(
+      screen.getByRole("button", { name: "Share the Leaderboard" }),
+    ).toBeVisible();
   });
 });

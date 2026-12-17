@@ -1,13 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { notFound } from "next/navigation";
 
-import { AccountMenu } from "~/components/app/account-menu";
-import {
-  BottomNav,
-  RecordGameButton,
-  TopNav,
-} from "~/components/app/group-nav";
-import { GroupSwitcher } from "~/components/app/group-switcher";
+import { AppFrame } from "~/components/app/app-frame";
 import { api } from "~/trpc/server";
 
 async function openGroup(groupId: string) {
@@ -38,21 +32,8 @@ export default async function GroupLayout({
   const groups = await api.group.listMine();
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2 px-2 md:px-6">
-          <GroupSwitcher current={group} groups={groups} />
-          <TopNav groupId={group.id} />
-          <div className="ml-auto flex items-center gap-2">
-            <RecordGameButton groupId={group.id} />
-            <AccountMenu />
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6">
-        {children}
-      </main>
-      <BottomNav groupId={group.id} />
-    </div>
+    <AppFrame current={group} groups={groups}>
+      {children}
+    </AppFrame>
   );
 }

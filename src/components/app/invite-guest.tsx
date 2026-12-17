@@ -15,7 +15,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "~/components/ui/drawer";
-import { countOfGames, invitePath } from "~/lib/invite";
+import { countOfGames } from "~/lib/count-of-games";
+import { invitePath } from "~/lib/invite";
 import { type DisplayedPlayer } from "~/server/domain/player";
 import { useTRPC } from "~/trpc/react";
 
