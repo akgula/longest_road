@@ -13,7 +13,9 @@ export const groupName = z.string().trim().min(1).max(GROUP_NAME_MAX_LENGTH);
 
 export type Group = typeof groups.$inferSelect;
 
-export type GroupRole = "owner" | (typeof memberRole.enumValues)[number];
+export type MemberRole = (typeof memberRole.enumValues)[number];
+
+export type GroupRole = "owner" | MemberRole;
 
 export function isOwnerOf(group: Pick<Group, "ownerUserId">, userId: string) {
   return group.ownerUserId === userId;
@@ -25,7 +27,7 @@ export function isAdminRole(role: GroupRole) {
 
 export function roleIn(
   group: Pick<Group, "ownerUserId">,
-  member: { userId: string; role: Exclude<GroupRole, "owner"> },
+  member: { userId: string; role: MemberRole },
 ): GroupRole {
   return isOwnerOf(group, member.userId) ? "owner" : member.role;
 }

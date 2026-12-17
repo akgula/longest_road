@@ -16,7 +16,7 @@ import { useTRPC } from "~/trpc/react";
 const ADMIN_POWERS =
   "add Guests, send Invites, edit and delete Games, and share the Leaderboard";
 
-function changeFor(player: DisplayedPlayer) {
+function roleChangeFor(player: DisplayedPlayer) {
   const name = firstName(player.name);
   if (player.role === "admin") {
     return {
@@ -48,7 +48,7 @@ export function ChangeRole({
   const trpc = useTRPC();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
-  const change = changeFor(player);
+  const change = roleChangeFor(player);
 
   const changeRole = useMutation(
     trpc.player.changeRole.mutationOptions({

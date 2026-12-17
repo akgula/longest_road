@@ -2,11 +2,18 @@ import { and, eq, isNotNull, ne } from "drizzle-orm";
 
 import { type PlayerIdentity } from "~/lib/player-identity";
 import { type Database } from "~/server/db/database";
-import { type memberRole, players } from "~/server/db/schema";
-import { type Group, type GroupRole } from "~/server/domain/group";
+import { players } from "~/server/db/schema";
+import {
+  type Group,
+  type GroupRole,
+  type MemberRole,
+} from "~/server/domain/group";
 import { RuleViolation } from "~/server/domain/rule-violation";
 
-export type ChangeableRole = (typeof memberRole.enumValues)[number];
+export interface RoleChange {
+  playerId: string;
+  role: MemberRole;
+}
 
 export function canChangeRole(viewerRole: GroupRole, player: PlayerIdentity) {
   return (
@@ -18,7 +25,7 @@ export function canChangeRole(viewerRole: GroupRole, player: PlayerIdentity) {
 export async function changeRole(
   db: Database,
   group: Pick<Group, "id" | "ownerUserId">,
-  { playerId, role }: { playerId: string; role: ChangeableRole },
+  { playerId, role }: RoleChange,
 ) {
   const [changed] = await db
     .update(players)
