@@ -6,7 +6,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { createCaller } from "~/server/api/root";
 import { databaseOptions } from "~/server/db/database";
 import { invites, players } from "~/server/db/schema";
-import { type GroupRole } from "~/server/domain/group";
+import { type MemberRole } from "~/server/domain/group";
 import {
   type Profile,
   type ProfileLookup,
@@ -17,7 +17,7 @@ export interface TestApp {
   anonymousCaller(): ReturnType<typeof createCaller>;
   addMember(
     groupId: string,
-    member: { userId: string; role: Exclude<GroupRole, "owner"> },
+    member: { userId: string; role: MemberRole },
   ): Promise<void>;
   addLiveInvite(invite: {
     token: string;

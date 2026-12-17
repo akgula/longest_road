@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { playerPath } from "~/components/app/group-tabs";
 import { PlayerRow } from "~/components/app/player-row";
+import { RoleBadge } from "~/components/app/role-badge";
 import { type DisplayedPlayer } from "~/server/domain/player";
 
 export function PlayerList({
@@ -23,7 +24,10 @@ export function PlayerList({
             <PlayerRow
               player={player}
               trailing={
-                <ChevronRightIcon className="size-5 text-muted-foreground" />
+                <span className="flex items-center gap-2">
+                  <RoleBadge player={player} />
+                  <ChevronRightIcon className="size-5 text-muted-foreground" />
+                </span>
               }
             />
           </Link>

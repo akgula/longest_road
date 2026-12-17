@@ -9,6 +9,7 @@ import {
 import { isAdminRole } from "~/server/domain/group";
 import { canInviteGuest } from "~/server/domain/invite";
 import { publicStatsOf } from "~/server/domain/public-stats";
+import { canChangeRole } from "~/server/domain/role";
 import {
   headToHeadOf,
   leaderboardOf,
@@ -48,6 +49,7 @@ export const statsRouter = createTRPCRouter({
         ...summary,
         viewerPlayerId: ctx.player.id,
         canInvite: canInviteGuest(ctx.role, summary.player),
+        canChangeRole: canChangeRole(ctx.role, summary.player),
       };
     }),
 

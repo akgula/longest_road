@@ -100,6 +100,7 @@ Set by #3, see [3-leaderboard-and-player-stats.md](3-leaderboard-and-player-stat
 - **Later tickets add to this page** rather than adding menus to the lists: Head-to-Head (#4), Invite a Guest (#5), Roles (#9).
 - #5 adds an Admin-only full-width outline **Invite {Guest}** button on a Guest's page, under Head-to-Head with you. See [5-invites-and-claims.md](5-invites-and-claims.md#invite-a-guest).
 - #4 adds a full-width outline **Head-to-Head with you** button between the Stat figures and Victories, hidden on your own page. See [4-head-to-head.md](4-head-to-head.md#player-page-head-to-head-with-you).
+- #9 adds the [Role badge](#p15--role-badge) under the name, and an Owner-only full-width outline **Make Admin** / **Remove Admin** button under Head-to-Head with you, on the page of any Member or Admin other than the Owner. See [9-roles.md](9-roles.md#change-a-role).
 
 ### P8 · Avatar strip
 
@@ -140,9 +141,9 @@ Set by #7, see [7-correcting-games.md](7-correcting-games.md#delete-confirmation
 
 <img src="img/delete-game.png" width="260" alt="Delete this Game? dialog with a mini Game card and a red Delete Game button over Cancel">
 
-- **Anything that can't be undone asks first**, in a centred shadcn `AlertDialog`: a question as the title, one line saying what will happen, an optional small picture of what's affected, then a full-width primary button named after the action over an outline **Cancel**.
+- **Anything that can't be undone, or that changes who holds power in the Group (added by #9), asks first**, in a centred shadcn `AlertDialog`: a question as the title, one line saying what will happen, an optional small picture of what's affected, then a full-width primary button named after the action over an outline **Cancel**.
 - The action button uses the **primary** colour, not shadcn's `destructive` red, so the app keeps one accent.
-- Actions that can be redone (e.g. Make a new link in #5) don't ask.
+- Other actions that can be redone (e.g. Make a new link in #5) don't ask. Changing a role does ask, both ways (see [9-roles.md](9-roles.md#role-confirmation)).
 
 ### P14 · Leaderboard board
 
@@ -154,6 +155,14 @@ Set by #8, see [8-public-stats-page.md](8-public-stats-page.md#leaderboard-podiu
 - Then #3's compact table from 4th down, then the muted note "Level on wins? Head-to-Head decides, then Win Rate."
 - Used by the Leaderboard tab (spots and rows open Player pages) and the Public Stats Page (nothing to tap).
 - **Ranking**: wins, then Head-to-Head among those level on wins, then Win Rate, then most recent win, then name. **No shared ranks.** See [Ranking and tie-breaks](8-public-stats-page.md#ranking-and-tie-breaks).
+
+### P15 · Role badge
+
+Set by #9, see [9-roles.md](9-roles.md#shared-patterns-this-ticket-sets).
+
+<img src="img/roles-players.png" width="260" alt="Players tab with an outline Owner badge on Ahmet's row and an outline Admin badge on Deniz's row, before the chevron">
+
+- An outline `Badge` in muted text, **"Owner"** or **"Admin"**; a Member has none. Shown to everyone, only on the Players tab's rows (before the chevron) and under the name on the [Player page](#p7--player-page). It is **not** part of the [Player row](#p4--player-row-player-picker-and-player-order), so other screens don't show roles.
 
 ## Screens
 
@@ -167,6 +176,6 @@ Each ticket links its screens here once its design step is done.
 | #5 Invites and Claims           | Invite a Guest, accept Invite                     | [Agreed](5-invites-and-claims.md)           |
 | #7 Correcting Games             | Game page, Edit Game, delete confirmation         | [Agreed](7-correcting-games.md)             |
 | #8 Public Stats Page            | Public Stats Page, share link, Leaderboard podium | [Agreed](8-public-stats-page.md)            |
-| #9 Roles                        | Roles on the Players screen                       | _not designed yet_                          |
+| #9 Roles                        | Role badges, Make / Remove Admin, confirmation    | [Agreed](9-roles.md)                        |
 
 Sign-in, sign-up and Profile use Clerk's prebuilt components with Clerk's shadcn theme, and get no design of their own.

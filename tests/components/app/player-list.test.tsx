@@ -16,4 +16,31 @@ describe("PlayerList", () => {
       "/groups/g1/players/ben?from=players",
     );
   });
+
+  it("marks the Owner and Admins, and no one else", () => {
+    renderWithApp(
+      <PlayerList
+        groupId="g1"
+        players={[
+          { ...member("Ahmet"), role: "owner" },
+          { ...member("Deniz"), role: "admin" },
+          member("Cem"),
+          { id: "mert", name: "Mert", imageUrl: null, role: "guest" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: /Ahmet/ })).toHaveTextContent(
+      "AhmetOwner",
+    );
+    expect(screen.getByRole("link", { name: /Deniz/ })).toHaveTextContent(
+      "DenizAdmin",
+    );
+    expect(screen.getByRole("link", { name: /Cem/ })).toHaveTextContent(
+      /^CCem$/,
+    );
+    expect(screen.getByRole("link", { name: /Mert/ })).toHaveTextContent(
+      /^MMertGuest$/,
+    );
+  });
 });
