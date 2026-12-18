@@ -9,6 +9,7 @@ import {
 } from "~/lib/game-rules";
 import { type PlayerPair } from "~/lib/head-to-head";
 import { isTimeZone, todayIn } from "~/lib/played-on";
+import { type GameStory, storiesOf } from "~/lib/storylines";
 import { type Database } from "~/server/db/database";
 import { gamePlayers, games, players } from "~/server/db/schema";
 import { type Group } from "~/server/domain/group";
@@ -196,11 +197,7 @@ export async function listGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
-  {
-    gameId,
-    wonBy,
-    sharedBy,
-  }: { gameId?: string; wonBy?: string; sharedBy?: PlayerPair } = {},
+  { wonBy, sharedBy }: { wonBy?: string; sharedBy?: PlayerPair } = {},
 ): Promise<RecordedGame[]> {
   const gameRows = await db
     .select()
@@ -208,7 +205,6 @@ export async function listGamesOf(
     .where(
       and(
         eq(games.groupId, group.id),
-        gameId === undefined ? undefined : eq(games.id, gameId),
         wonBy === undefined ? undefined : eq(games.winnerPlayerId, wonBy),
         sharedBy === undefined
           ? undefined
@@ -254,12 +250,28 @@ export async function listGamesOf(
   }));
 }
 
-export async function findGameOf(
+export interface StoriedGame extends RecordedGame, GameStory {}
+
+export async function listStoriedGamesOf(
+  db: Database,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
+): Promise<StoriedGame[]> {
+  const newestFirst = await listGamesOf(db, profiles, group);
+  const stories = storiesOf([...newestFirst].reverse());
+  return newestFirst.map((game) => {
+    const story = stories.get(game.id);
+    if (!story) throw new Error("A listed Game has no story");
+    return { ...game, ...story };
+  });
+}
+
+export async function findStoriedGameOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
   gameId: string,
-): Promise<RecordedGame | null> {
-  const [game] = await listGamesOf(db, profiles, group, { gameId });
-  return game ?? null;
+): Promise<StoriedGame | null> {
+  const games = await listStoriedGamesOf(db, profiles, group);
+  return games.find((game) => game.id === gameId) ?? null;
 }
