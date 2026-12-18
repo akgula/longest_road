@@ -27,7 +27,7 @@ const scored: StoriedGame = {
   storylines: [
     { kind: "streak-broken", text: "Ended Ahmet's 2-game run" },
     { kind: "debut-win", text: "Won on debut" },
-    { kind: "revenge", text: "Revenge on Ahmet" },
+    { kind: "group-milestone", text: "Group's 50th game" },
     { kind: "close-game", text: "Won by 2 points" },
     { kind: "debut", text: "Deniz's first game" },
     { kind: "debut", text: "Mert's first game" },

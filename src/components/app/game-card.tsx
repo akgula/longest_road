@@ -54,7 +54,7 @@ export function GameCard({ game, href }: { game: StoriedGame; href: string }) {
           storylines={game.storylines}
           size="sm"
           max={MAX_TAGS_ON_CARD}
-          className="pointer-events-auto self-start"
+          className="pointer-events-auto relative self-start"
         />
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-sm text-muted-foreground">

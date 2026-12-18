@@ -49,19 +49,19 @@ describe("Storyline tags on Games", () => {
     );
   }
 
-  it("numbers Games by date and tells each one's story, newest first", async () => {
+  it("numbers Games by date and tells each story once, from the Games before it when it was recorded", async () => {
     await record("2026-12-06", anaId);
     await record("2026-12-01", anaId);
     await record("2026-12-03", anaId);
 
     expect(await storyOf()).toEqual([
-      { number: 3, storylines: ["3rd win in a row"] },
+      { number: 3, storylines: ["First win!"] },
       { number: 2, storylines: ["2nd win in a row"] },
       { number: 1, storylines: ["First win!"] },
     ]);
   });
 
-  it("retells the stories when a Game is corrected or deleted", async () => {
+  it("retells only the corrected Game, and leaves the others' stories when one is deleted", async () => {
     const first = await record("2026-12-01", anaId);
     const second = await record("2026-12-03", anaId);
     await record("2026-12-06", anaId);
@@ -78,14 +78,14 @@ describe("Storyline tags on Games", () => {
       winnerPlayerId: benId,
     });
     expect(await storyOf()).toEqual([
-      { number: 3, storylines: ["Ana's 2nd win"] },
+      { number: 3, storylines: ["3rd win in a row"] },
       { number: 2, storylines: ["First win!"] },
       { number: 1, storylines: ["First win!"] },
     ]);
 
     await app.callerFor("user_ana").game.delete({ groupId, gameId: first.id });
     expect(await storyOf()).toEqual([
-      { number: 2, storylines: ["First win!"] },
+      { number: 2, storylines: ["3rd win in a row"] },
       { number: 1, storylines: ["First win!"] },
     ]);
   });
@@ -101,6 +101,17 @@ describe("Storyline tags on Games", () => {
     expect(game.number).toBe(2);
     expect(game.storylines).toEqual([
       { kind: "streak", text: "2nd win in a row" },
+    ]);
+  });
+
+  it("tells the stories of Games recorded before Storylines were stored", async () => {
+    await record("2026-12-01", anaId);
+    await record("2026-12-03", anaId);
+    await app.forgetStorylines();
+
+    expect(await storyOf()).toEqual([
+      { number: 2, storylines: ["2nd win in a row"] },
+      { number: 1, storylines: ["First win!"] },
     ]);
   });
 });

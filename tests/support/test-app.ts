@@ -5,7 +5,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 
 import { createCaller } from "~/server/api/root";
 import { databaseOptions } from "~/server/db/database";
-import { invites, players } from "~/server/db/schema";
+import { gameStorylines, invites, players } from "~/server/db/schema";
 import { type MemberRole } from "~/server/domain/group";
 import {
   type Profile,
@@ -25,6 +25,7 @@ export interface TestApp {
     playerId: string;
     createdByUserId: string;
   }): Promise<void>;
+  forgetStorylines(): Promise<void>;
   reset(): Promise<void>;
 }
 
@@ -62,6 +63,9 @@ export async function createTestApp(
     },
     async addLiveInvite(invite) {
       await db.insert(invites).values(invite);
+    },
+    async forgetStorylines() {
+      await db.delete(gameStorylines);
     },
     async reset() {
       const { rows } = await client.query<{ tablename: string }>(

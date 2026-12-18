@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { storiesOf } from "~/lib/storylines";
+import { shortNames } from "~/lib/short-names";
+import { storiesOf, tell } from "~/lib/storylines";
 import { type RecordedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
 import { member } from "@tests/support/players";
@@ -29,11 +30,23 @@ function game(
   };
 }
 
+function shortNameOf(history: RecordedGame[]) {
+  const playersById = new Map(
+    history.flatMap((played) =>
+      played.players.map((player) => [player.id, player.name] as const),
+    ),
+  );
+  const names = shortNames([...playersById.values()]);
+  const byId = new Map([...playersById.keys()].map((id, i) => [id, names[i]!]));
+  return (playerId: string) => byId.get(playerId) ?? playerId;
+}
+
 function texts(history: RecordedGame[]) {
   const stories = storiesOf(history);
+  const nameOf = shortNameOf(history);
   return history
-    .map((played) => stories.get(played.id)?.storylines ?? [])
-    .map((storylines) => storylines.map((storyline) => storyline.text));
+    .map((played) => stories.get(played.id)?.facts ?? [])
+    .map((facts) => facts.map((fact) => tell(fact, nameOf).text));
 }
 
 function lastTexts(history: RecordedGame[]) {
@@ -146,29 +159,6 @@ describe("storiesOf", () => {
     ).toEqual(["Ana's 2nd win"]);
   });
 
-  it("calls it revenge only on someone who won their last two or more Shared Games", () => {
-    expect(
-      lastTexts([
-        game(ana, [ben, cem, dan]),
-        game(ben, [ana, cem]),
-        game(cem, [ben, dan]),
-        game(ben, [ana, dan]),
-        game(ana, [ben, dan]),
-      ]),
-    ).toEqual(["Revenge on Ben"]);
-    expect(
-      lastTexts([game(ana, [ben]), game(ben, [ana]), game(ana, [ben])]),
-    ).toEqual(["Ana's 2nd win"]);
-    expect(
-      lastTexts([
-        game(ana, [ben]),
-        game(ben, [ana]),
-        game(ben, [ana]),
-        game(ana, [ben]),
-      ]),
-    ).toEqual(["Ended Ben's 2-game run"]);
-  });
-
   it("tells close Games and blowouts by the Winner's lead over the next recorded Final Score", () => {
     const opener = game(cem, [ana, ben]);
 
@@ -203,9 +193,9 @@ describe("storiesOf", () => {
     });
 
     expect(lastTexts(tenthWin)).toEqual(["Ana's 10th win", "2nd win in a row"]);
-    expect(
-      storiesOf(tenthWin).get(tenthWin.at(-1)!.id)?.storylines[0]?.kind,
-    ).toBe("win-milestone");
+    expect(storiesOf(tenthWin).get(tenthWin.at(-1)!.id)?.facts[0]?.kind).toBe(
+      "win-milestone",
+    );
     expect(lastTexts(rotating)).toEqual(["Group's 50th game"]);
   });
 });

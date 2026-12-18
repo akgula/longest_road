@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -9,9 +9,22 @@ import {
 } from "~/lib/game-rules";
 import { type PlayerPair } from "~/lib/head-to-head";
 import { isTimeZone, todayIn } from "~/lib/played-on";
-import { type GameStory, storiesOf } from "~/lib/storylines";
+import { shortNames } from "~/lib/short-names";
+import {
+  type GameFacts,
+  type GameStory,
+  type ScoredGame,
+  storiesOf,
+  type Storyline,
+  tell,
+} from "~/lib/storylines";
 import { type Database } from "~/server/db/database";
-import { gamePlayers, games, players } from "~/server/db/schema";
+import {
+  gamePlayers,
+  gameStorylines,
+  games,
+  players,
+} from "~/server/db/schema";
 import { type Group } from "~/server/domain/group";
 import { type DisplayedPlayer, listPlayersOf } from "~/server/domain/player";
 import { RuleViolation } from "~/server/domain/rule-violation";
@@ -125,6 +138,7 @@ export async function recordGame(
     if (!recorded) throw new Error("Inserting a Game returned no row");
 
     await insertLineUp(tx, recorded.id, game);
+    await tellStoryOf(tx, groupId, recorded.id);
 
     return recorded;
   });
@@ -158,6 +172,8 @@ export async function correctGame(
 
     await tx.delete(gamePlayers).where(eq(gamePlayers.gameId, gameId));
     await insertLineUp(tx, gameId, game);
+    await tx.delete(gameStorylines).where(eq(gameStorylines.gameId, gameId));
+    await tellStoryOf(tx, groupId, gameId);
     return true;
   });
 }
@@ -193,11 +209,17 @@ export function sharedGameIds(
     .having(sql`count(*) = 2`);
 }
 
-export async function listGamesOf(
+interface GameFilters {
+  gameId?: string;
+  wonBy?: string;
+  sharedBy?: PlayerPair;
+}
+
+async function gamesAmong(
   db: Database,
-  profiles: ProfileLookup,
-  group: Pick<Group, "id" | "ownerUserId">,
-  { wonBy, sharedBy }: { wonBy?: string; sharedBy?: PlayerPair } = {},
+  group: Pick<Group, "id">,
+  groupPlayers: readonly DisplayedPlayer[],
+  { gameId, wonBy, sharedBy }: GameFilters,
 ): Promise<RecordedGame[]> {
   const gameRows = await db
     .select()
@@ -205,6 +227,7 @@ export async function listGamesOf(
     .where(
       and(
         eq(games.groupId, group.id),
+        gameId === undefined ? undefined : eq(games.id, gameId),
         wonBy === undefined ? undefined : eq(games.winnerPlayerId, wonBy),
         sharedBy === undefined
           ? undefined
@@ -224,10 +247,7 @@ export async function listGamesOf(
       ),
     );
   const playersById = new Map(
-    (await listPlayersOf(db, profiles, group)).map((player) => [
-      player.id,
-      player,
-    ]),
+    groupPlayers.map((player) => [player.id, player]),
   );
 
   return gameRows.map((game) => ({
@@ -250,20 +270,181 @@ export async function listGamesOf(
   }));
 }
 
-export interface StoriedGame extends RecordedGame, GameStory {}
-
-export async function listStoriedGamesOf(
+export async function listGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
+  filters: Omit<GameFilters, "gameId"> = {},
+): Promise<RecordedGame[]> {
+  return gamesAmong(
+    db,
+    group,
+    await listPlayersOf(db, profiles, group),
+    filters,
+  );
+}
+
+const IN_PLAY_ORDER = [
+  asc(games.playedOn),
+  asc(games.createdAt),
+  asc(games.id),
+];
+
+function playedNoLaterThan(gameId: string) {
+  return sql`(${games.playedOn}, ${games.createdAt}, ${games.id}) <= (select played_on, created_at, id from ${games} where id = ${gameId})`;
+}
+
+async function scoredHistoryOf(
+  db: Database,
+  groupId: string,
+  upTo?: string,
+): Promise<ScoredGame[]> {
+  const gameRows = await db
+    .select({ id: games.id, winnerPlayerId: games.winnerPlayerId })
+    .from(games)
+    .where(
+      and(
+        eq(games.groupId, groupId),
+        upTo === undefined ? undefined : playedNoLaterThan(upTo),
+      ),
+    )
+    .orderBy(...IN_PLAY_ORDER);
+  if (gameRows.length === 0) return [];
+
+  const lineUps = await db
+    .select()
+    .from(gamePlayers)
+    .where(
+      inArray(
+        gamePlayers.gameId,
+        gameRows.map((game) => game.id),
+      ),
+    );
+  return gameRows.map((game) => ({
+    id: game.id,
+    players: lineUps
+      .filter((row) => row.gameId === game.id)
+      .map((row) => ({
+        id: row.playerId,
+        finalScore: row.finalScore,
+        isWinner: row.playerId === game.winnerPlayerId,
+      })),
+  }));
+}
+
+async function storeFacts(
+  db: Database,
+  stories: Map<string, GameFacts>,
+  gameIds: readonly string[],
+) {
+  const rows = gameIds.flatMap((gameId) =>
+    (stories.get(gameId)?.facts ?? []).map((fact, position) => ({
+      gameId,
+      position,
+      ...fact,
+    })),
+  );
+  if (rows.length > 0) {
+    await db.insert(gameStorylines).values(rows).onConflictDoNothing();
+  }
+}
+
+async function tellStoryOf(tx: Transaction, groupId: string, gameId: string) {
+  const history = await scoredHistoryOf(tx, groupId, gameId);
+  await storeFacts(tx, storiesOf(history), [gameId]);
+}
+
+async function tellUntoldStoriesOf(db: Database, groupId: string) {
+  const untold = await db
+    .select({ id: games.id })
+    .from(games)
+    .leftJoin(gameStorylines, eq(gameStorylines.gameId, games.id))
+    .where(and(eq(games.groupId, groupId), isNull(gameStorylines.gameId)));
+  if (untold.length === 0) return;
+  const history = await scoredHistoryOf(db, groupId);
+  await storeFacts(
+    db,
+    storiesOf(history),
+    untold.map((game) => game.id),
+  );
+}
+
+async function numbersOf(db: Database, groupId: string) {
+  const rows = await db
+    .select({
+      id: games.id,
+      number:
+        sql<number>`row_number() over (order by ${games.playedOn}, ${games.createdAt}, ${games.id})`.mapWith(
+          Number,
+        ),
+    })
+    .from(games)
+    .where(eq(games.groupId, groupId));
+  return new Map(rows.map((row) => [row.id, row.number]));
+}
+
+async function storiesOfGames(
+  db: Database,
+  group: Pick<Group, "id">,
+  gameIds: readonly string[],
+  groupPlayers: readonly DisplayedPlayer[],
+): Promise<Map<string, GameStory>> {
+  if (gameIds.length === 0) return new Map();
+  const names = shortNames(groupPlayers.map((player) => player.name));
+  const shortNameById = new Map(
+    groupPlayers.map((player, index) => [player.id, names[index]!]),
+  );
+  const nameOf = (playerId: string) => shortNameById.get(playerId) ?? "?";
+
+  const numbers = await numbersOf(db, group.id);
+  const storylineRows = await db
+    .select()
+    .from(gameStorylines)
+    .where(inArray(gameStorylines.gameId, [...gameIds]))
+    .orderBy(asc(gameStorylines.gameId), asc(gameStorylines.position));
+
+  return new Map(
+    gameIds.map((id) => {
+      const number = numbers.get(id);
+      if (number === undefined) throw new Error("A listed Game has no number");
+      const storylines: Storyline[] = storylineRows
+        .filter((row) => row.gameId === id)
+        .map((row) => tell(row, nameOf));
+      return [id, { number, storylines }];
+    }),
+  );
+}
+
+export interface StoriedGame extends RecordedGame, GameStory {}
+
+async function storiedGamesAmong(
+  db: Database,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
+  filters: GameFilters,
 ): Promise<StoriedGame[]> {
-  const newestFirst = await listGamesOf(db, profiles, group);
-  const stories = storiesOf([...newestFirst].reverse());
-  return newestFirst.map((game) => {
+  await tellUntoldStoriesOf(db, group.id);
+  const groupPlayers = await listPlayersOf(db, profiles, group);
+  const recorded = await gamesAmong(db, group, groupPlayers, filters);
+  const stories = await storiesOfGames(
+    db,
+    group,
+    recorded.map((game) => game.id),
+    groupPlayers,
+  );
+  return recorded.map((game) => {
     const story = stories.get(game.id);
     if (!story) throw new Error("A listed Game has no story");
     return { ...game, ...story };
   });
+}
+
+export function listStoriedGamesOf(
+  db: Database,
+  profiles: ProfileLookup,
+  group: Pick<Group, "id" | "ownerUserId">,
+): Promise<StoriedGame[]> {
+  return storiedGamesAmong(db, profiles, group, {});
 }
 
 export async function findStoriedGameOf(
@@ -272,6 +453,6 @@ export async function findStoriedGameOf(
   group: Pick<Group, "id" | "ownerUserId">,
   gameId: string,
 ): Promise<StoriedGame | null> {
-  const games = await listStoriedGamesOf(db, profiles, group);
-  return games.find((game) => game.id === gameId) ?? null;
+  const [game] = await storiedGamesAmong(db, profiles, group, { gameId });
+  return game ?? null;
 }
