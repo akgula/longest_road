@@ -104,7 +104,7 @@ describe("Correcting Games", () => {
       number: 1,
       storylines: [
         { kind: "first-win", text: "First win!" },
-        { kind: "close-game", text: "Won by 1 point" },
+        { kind: "close-game", text: "Won by 1 VP" },
       ],
       players: [
         expect.objectContaining({ id: anaId, isWinner: true, finalScore: 10 }),

@@ -60,6 +60,10 @@ function nthWin({ playerId, count }: StorylineFact, nameOf: NameOf) {
   return `${nameOf(playerId!)}'s ${ordinal(count!)} win`;
 }
 
+function wonBy({ count }: StorylineFact) {
+  return `Won by ${count} VP`;
+}
+
 const TEXT_OF: Record<
   StorylineKind,
   (fact: StorylineFact, nameOf: NameOf) => string
@@ -71,8 +75,8 @@ const TEXT_OF: Record<
   "drought-over": ({ count }) => `First win in ${count} games`,
   "debut-win": () => "Won on debut",
   "first-win": () => "First win!",
-  "close-game": () => "Won by 1 point",
-  blowout: ({ count }) => `Won by ${count}`,
+  "close-game": wonBy,
+  blowout: wonBy,
   "group-milestone": ({ count }) => `Group's ${ordinal(count!)} game`,
   debut: ({ playerId }, nameOf) => `${nameOf(playerId!)}'s first game`,
   "win-count": nthWin,

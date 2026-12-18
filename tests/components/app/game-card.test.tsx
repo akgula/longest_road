@@ -36,8 +36,8 @@ function game(
 const sixStorylines: Storyline[] = [
   { kind: "streak-broken", text: "Ended Cem's 2-game run" },
   { kind: "debut-win", text: "Won on debut" },
-  { kind: "blowout", text: "Won by 6" },
-  { kind: "close-game", text: "Won by 1 point" },
+  { kind: "blowout", text: "Won by 6 VP" },
+  { kind: "close-game", text: "Won by 1 VP" },
   { kind: "debut", text: "Deniz's first game" },
   { kind: "debut", text: "Mert's first game" },
 ];
@@ -142,8 +142,8 @@ describe("GameCard", () => {
     ).toEqual([
       "Ended Cem's 2-game run",
       "Won on debut",
-      "Won by 6",
-      "Won by 1 point",
+      "Won by 6 VP",
+      "Won by 1 VP",
     ]);
     expect(within(tags).getByText("+2")).toBeInTheDocument();
   });
@@ -158,10 +158,10 @@ describe("GameCard", () => {
       />,
     );
 
-    const icon = screen.getByRole("button", { name: "Won by 6" });
+    const icon = screen.getByRole("button", { name: "Won by 6 VP" });
     expect(screen.getByRole("link")).not.toContainElement(icon);
     await user.click(icon);
 
-    expect(await screen.findByRole("dialog")).toHaveTextContent("Won by 6");
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Won by 6 VP");
   });
 });

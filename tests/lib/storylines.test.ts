@@ -177,10 +177,10 @@ describe("storiesOf", () => {
 
     expect(
       lastTexts([opener, game(ana, [ben, cem], { ana: 10, ben: 9, cem: 4 })]),
-    ).toEqual(["First win!", "Won by 1 point"]);
+    ).toEqual(["First win!", "Won by 1 VP"]);
     expect(
       lastTexts([opener, game(ana, [ben, cem], { ana: 12, ben: 7 })]),
-    ).toEqual(["First win!", "Won by 5"]);
+    ).toEqual(["First win!", "Won by 5 VP"]);
     expect(
       lastTexts([opener, game(ana, [ben, cem], { ana: 10, ben: 8 })]),
     ).toEqual(["First win!"]);

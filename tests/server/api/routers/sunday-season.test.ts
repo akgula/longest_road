@@ -81,7 +81,7 @@ describe("A Sunday season of Games", () => {
         number: 3,
         storylines: [
           { kind: "first-win", text: "First win!" },
-          { kind: "close-game", text: "Won by 1 point" },
+          { kind: "close-game", text: "Won by 1 VP" },
         ],
         players: [
           {
