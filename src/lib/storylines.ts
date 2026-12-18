@@ -85,31 +85,21 @@ export function tell(fact: StorylineFact, nameOf: NameOf): Storyline {
 interface PlayerRecord {
   played: number;
   wins: number;
-  streak: number;
   sinceWin: number;
+}
+
+interface Run {
+  playerId: string;
+  wins: number;
 }
 
 function recordOf(records: Map<string, PlayerRecord>, playerId: string) {
   let record = records.get(playerId);
   if (!record) {
-    record = { played: 0, wins: 0, streak: 0, sinceWin: 0 };
+    record = { played: 0, wins: 0, sinceWin: 0 };
     records.set(playerId, record);
   }
   return record;
-}
-
-function longestRunAmong(
-  players: readonly ScoredPlayer[],
-  records: Map<string, PlayerRecord>,
-) {
-  let longest: { playerId: string; streak: number } | null = null;
-  for (const player of players) {
-    const streak = records.get(player.id)?.streak ?? 0;
-    if (streak >= 2 && streak > (longest?.streak ?? 0)) {
-      longest = { playerId: player.id, streak };
-    }
-  }
-  return longest;
 }
 
 function winningMargin(winner: ScoredPlayer, others: readonly ScoredPlayer[]) {
@@ -131,6 +121,7 @@ export function storiesOf(
   historyOldestFirst: readonly ScoredGame[],
 ): Map<string, GameFacts> {
   const records = new Map<string, PlayerRecord>();
+  let run: Run | null = null;
   const stories = new Map<string, GameFacts>();
 
   historyOldestFirst.forEach((game, index) => {
@@ -141,7 +132,7 @@ export function storiesOf(
       const { winner, others } = standing;
       const winnerRecord = recordOf(records, winner.id);
       const wins = winnerRecord.wins + 1;
-      const streak = winnerRecord.streak + 1;
+      const streak = run?.playerId === winner.id ? run.wins + 1 : 1;
 
       if (WIN_MILESTONES.has(wins)) {
         facts.push(fact("win-milestone", { playerId: winner.id, count: wins }));
@@ -149,12 +140,16 @@ export function storiesOf(
       if (streak >= 2) {
         facts.push(fact("streak", { count: streak }));
       }
-      const endedRun = longestRunAmong(others, records);
-      if (endedRun) {
+      const endedRun = run;
+      if (
+        endedRun &&
+        endedRun.wins >= 2 &&
+        others.some((other) => other.id === endedRun.playerId)
+      ) {
         facts.push(
           fact("streak-broken", {
             playerId: endedRun.playerId,
-            count: endedRun.streak,
+            count: endedRun.wins,
           }),
         );
       }
@@ -187,11 +182,10 @@ export function storiesOf(
       }
 
       winnerRecord.wins = wins;
-      winnerRecord.streak = streak;
+      run = { playerId: winner.id, wins: streak };
       winnerRecord.sinceWin = 0;
       for (const other of others) {
         const otherRecord = recordOf(records, other.id);
-        otherRecord.streak = 0;
         otherRecord.sinceWin += 1;
       }
       for (const player of game.players)

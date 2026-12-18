@@ -91,30 +91,43 @@ describe("storiesOf", () => {
     ).toEqual(["Ahmet B.'s 2nd win"]);
   });
 
-  it("counts a win streak across the Winner's own Games, ignoring Games they missed", () => {
+  it("counts a win streak over the Group's Games in a row, which sitting one out ends", () => {
     expect(
       lastTexts([
         game(cem, [ana, ben]),
         game(ana, [ben, cem]),
-        game(ben, [cem]),
         game(ana, [ben, cem]),
-        game(ana, [ben, cem]),
+        game(ana, [ben]),
       ]),
     ).toEqual(["3rd win in a row"]);
+    expect(
+      lastTexts([
+        game(ana, [ben, cem]),
+        game(ana, [ben, cem]),
+        game(ben, [cem]),
+        game(ana, [ben, cem]),
+      ]),
+    ).toEqual(["Ana's 3rd win"]);
   });
 
-  it("tells when the Winner ended someone's run, naming the longest run", () => {
+  it("tells when the Winner ended someone's run of two or more, but not when they sat out", () => {
     expect(
       lastTexts([
         game(dan, [ana]),
         game(ben, [ana, cem, dan]),
         game(ben, [ana, cem]),
         game(ben, [ana, cem]),
-        game(cem, [ana]),
-        game(cem, [ana]),
         game(dan, [ana, ben, cem]),
       ]),
     ).toEqual(["Ended Ben's 3-game run"]);
+    expect(
+      lastTexts([
+        game(dan, [ana]),
+        game(ben, [ana, cem, dan]),
+        game(ben, [ana, cem]),
+        game(dan, [ana, cem]),
+      ]),
+    ).toEqual(["Dan's 2nd win"]);
   });
 
   it("marks debuts, but not in the Group's first Game, where everyone debuts", () => {
