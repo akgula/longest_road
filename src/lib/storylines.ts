@@ -13,7 +13,7 @@ export type StorylineKind =
   | "debut"
   | "win-count";
 
-export interface StorylineFact {
+interface StorylineFact {
   kind: StorylineKind;
   playerId: string | null;
   count: number | null;
@@ -34,7 +34,7 @@ export interface GameFacts {
   facts: StorylineFact[];
 }
 
-export interface ScoredPlayer extends StandingPlayer {
+interface ScoredPlayer extends StandingPlayer {
   id: string;
   finalScore: number | null;
 }
@@ -46,7 +46,7 @@ export interface ScoredGame {
 
 const MILESTONES = new Set([10, 25, 50, 100, 250, 500, 1000]);
 
-export function ordinal(n: number) {
+function ordinal(n: number) {
   const lastTwo = n % 100;
   if (lastTwo >= 11 && lastTwo <= 13) return `${n}th`;
   const suffix = ["th", "st", "nd", "rd"][n % 10] ?? "th";
