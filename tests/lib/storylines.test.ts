@@ -210,5 +210,6 @@ describe("storiesOf", () => {
       "win-milestone",
     );
     expect(lastTexts(rotating)).toEqual(["Group's 50th game"]);
+    expect(lastTexts(rotating.slice(0, 10))).toEqual(["Group's 10th game"]);
   });
 });

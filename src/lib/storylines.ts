@@ -44,8 +44,7 @@ export interface ScoredGame {
   players: ScoredPlayer[];
 }
 
-const WIN_MILESTONES = new Set([10, 25, 50, 100, 250]);
-const GROUP_MILESTONES = new Set([50, 100, 250, 500, 1000]);
+const MILESTONES = new Set([10, 25, 50, 100, 250, 500, 1000]);
 
 export function ordinal(n: number) {
   const lastTwo = n % 100;
@@ -138,7 +137,7 @@ export function storiesOf(
       const wins = winnerRecord.wins + 1;
       const streak = run?.playerId === winner.id ? run.wins + 1 : 1;
 
-      if (WIN_MILESTONES.has(wins)) {
+      if (MILESTONES.has(wins)) {
         facts.push(fact("win-milestone", { playerId: winner.id, count: wins }));
       }
       if (streak >= 2) {
@@ -172,7 +171,7 @@ export function storiesOf(
       } else if (margin !== null && margin >= 5) {
         facts.push(fact("blowout", { count: margin }));
       }
-      if (GROUP_MILESTONES.has(number)) {
+      if (MILESTONES.has(number)) {
         facts.push(fact("group-milestone", { count: number }));
       }
       if (!isGroupsFirstGame) {
