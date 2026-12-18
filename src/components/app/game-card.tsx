@@ -6,6 +6,7 @@ import { PlayedOn } from "~/components/app/played-on";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { StorylineTags } from "~/components/app/storyline-tags";
 import { Card } from "~/components/ui/card";
+import { countOfVp } from "~/lib/count-of-vp";
 import { standingOf } from "~/lib/game-standing";
 import { type GamePlayer, type StoriedGame } from "~/server/domain/game";
 
@@ -15,7 +16,7 @@ function summaryOf(winner: GamePlayer, playerCount: number) {
   const players = `${playerCount} players`;
   return winner.finalScore === null
     ? players
-    : `${winner.finalScore} VP · ${players}`;
+    : `${countOfVp(winner.finalScore)} · ${players}`;
 }
 
 export function GameCard({ game, href }: { game: StoriedGame; href: string }) {

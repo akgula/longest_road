@@ -49,7 +49,7 @@ The victory points (VP) a **Player** held when a **Game** ended, shown as e.g. "
 _Avoid_: Points, result
 
 **Storyline**:
-A short tag on a **Game**, such as "3rd win in a row" or "Revenge on Sam", worked out from the **Group**'s earlier **Games** when the **Game** is recorded, and again only when that **Game** is corrected; other **Games** being corrected or deleted never change it. A **Game** shows its **Storylines** highest priority first; when nothing else applies it gets the **Winner**'s win count.
+A short tag on a **Game**, such as "3rd win in a row" or "Ended Sam's 3-game run", worked out from the **Group**'s earlier **Games** when the **Game** is recorded, and again only when that **Game** is corrected; other **Games** being corrected or deleted never change it. A **Game** shows its **Storylines** highest priority first; when nothing else applies it gets the **Winner**'s win count.
 _Avoid_: Badge, achievement, label
 
 ### Stats

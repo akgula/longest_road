@@ -1,22 +1,73 @@
+import { countOfVp } from "~/lib/count-of-vp";
 import { standingOf, type StandingPlayer } from "~/lib/game-standing";
 
-export type StorylineKind =
-  | "win-milestone"
-  | "streak"
-  | "streak-broken"
-  | "drought-over"
-  | "debut-win"
-  | "first-win"
-  | "close-game"
-  | "blowout"
-  | "group-milestone"
-  | "debut"
-  | "win-count";
+interface PlayerCountFact {
+  kind: "win-milestone" | "streak-broken" | "win-count";
+  playerId: string;
+  count: number;
+}
 
-interface StorylineFact {
+interface CountFact {
+  kind:
+    "streak" | "drought-over" | "close-game" | "blowout" | "group-milestone";
+  count: number;
+}
+
+interface PlayerFact {
+  kind: "debut";
+  playerId: string;
+}
+
+interface BareFact {
+  kind: "debut-win" | "first-win";
+}
+
+export type StorylineFact = PlayerCountFact | CountFact | PlayerFact | BareFact;
+
+export type StorylineKind = StorylineFact["kind"];
+
+export interface StoredFact {
   kind: StorylineKind;
   playerId: string | null;
   count: number | null;
+}
+
+export function storedFact(fact: StorylineFact): StoredFact {
+  return {
+    kind: fact.kind,
+    playerId: "playerId" in fact ? fact.playerId : null,
+    count: "count" in fact ? fact.count : null,
+  };
+}
+
+export function factFromStored({
+  kind,
+  playerId,
+  count,
+}: StoredFact): StorylineFact {
+  switch (kind) {
+    case "win-milestone":
+    case "streak-broken":
+    case "win-count":
+      if (playerId !== null && count !== null) {
+        return { kind, playerId, count };
+      }
+      break;
+    case "streak":
+    case "drought-over":
+    case "close-game":
+    case "blowout":
+    case "group-milestone":
+      if (count !== null) return { kind, count };
+      break;
+    case "debut":
+      if (playerId !== null) return { kind, playerId };
+      break;
+    case "debut-win":
+    case "first-win":
+      return { kind };
+  }
+  throw new Error(`A stored ${kind} Storyline is missing its Player or count`);
 }
 
 export interface Storyline {
@@ -27,11 +78,6 @@ export interface Storyline {
 export interface GameStory {
   number: number;
   storylines: Storyline[];
-}
-
-export interface GameFacts {
-  number: number;
-  facts: StorylineFact[];
 }
 
 interface ScoredPlayer extends StandingPlayer {
@@ -55,34 +101,33 @@ function ordinal(n: number) {
 
 type NameOf = (playerId: string) => string;
 
-function nthWin({ playerId, count }: StorylineFact, nameOf: NameOf) {
-  return `${nameOf(playerId!)}'s ${ordinal(count!)} win`;
+function textOf(fact: StorylineFact, nameOf: NameOf): string {
+  switch (fact.kind) {
+    case "win-milestone":
+    case "win-count":
+      return `${nameOf(fact.playerId)}'s ${ordinal(fact.count)} win`;
+    case "streak":
+      return `${ordinal(fact.count)} win in a row`;
+    case "streak-broken":
+      return `Ended ${nameOf(fact.playerId)}'s ${fact.count}-game run`;
+    case "drought-over":
+      return `First win in ${fact.count} games`;
+    case "debut-win":
+      return "Won on debut";
+    case "first-win":
+      return "First win!";
+    case "close-game":
+    case "blowout":
+      return `Won by ${countOfVp(fact.count)}`;
+    case "group-milestone":
+      return `Group's ${ordinal(fact.count)} game`;
+    case "debut":
+      return `${nameOf(fact.playerId)}'s first game`;
+  }
 }
-
-function wonBy({ count }: StorylineFact) {
-  return `Won by ${count} VP`;
-}
-
-const TEXT_OF: Record<
-  StorylineKind,
-  (fact: StorylineFact, nameOf: NameOf) => string
-> = {
-  "win-milestone": nthWin,
-  streak: ({ count }) => `${ordinal(count!)} win in a row`,
-  "streak-broken": ({ playerId, count }, nameOf) =>
-    `Ended ${nameOf(playerId!)}'s ${count}-game run`,
-  "drought-over": ({ count }) => `First win in ${count} games`,
-  "debut-win": () => "Won on debut",
-  "first-win": () => "First win!",
-  "close-game": wonBy,
-  blowout: wonBy,
-  "group-milestone": ({ count }) => `Group's ${ordinal(count!)} game`,
-  debut: ({ playerId }, nameOf) => `${nameOf(playerId!)}'s first game`,
-  "win-count": nthWin,
-};
 
 export function tell(fact: StorylineFact, nameOf: NameOf): Storyline {
-  return { kind: fact.kind, text: TEXT_OF[fact.kind](fact, nameOf) };
+  return { kind: fact.kind, text: textOf(fact, nameOf) };
 }
 
 interface PlayerRecord {
@@ -113,19 +158,12 @@ function winningMargin(winner: ScoredPlayer, others: readonly ScoredPlayer[]) {
   return winner.finalScore - Math.max(...otherScores);
 }
 
-function fact(
-  kind: StorylineKind,
-  { playerId = null, count = null }: Partial<StorylineFact> = {},
-): StorylineFact {
-  return { kind, playerId, count };
-}
-
-export function storiesOf(
+export function factsOf(
   historyOldestFirst: readonly ScoredGame[],
-): Map<string, GameFacts> {
+): Map<string, StorylineFact[]> {
   const records = new Map<string, PlayerRecord>();
   let run: Run | null = null;
-  const stories = new Map<string, GameFacts>();
+  const factsByGame = new Map<string, StorylineFact[]>();
 
   historyOldestFirst.forEach((game, index) => {
     const number = index + 1;
@@ -138,10 +176,10 @@ export function storiesOf(
       const streak = run?.playerId === winner.id ? run.wins + 1 : 1;
 
       if (MILESTONES.has(wins)) {
-        facts.push(fact("win-milestone", { playerId: winner.id, count: wins }));
+        facts.push({ kind: "win-milestone", playerId: winner.id, count: wins });
       }
       if (streak >= 2) {
-        facts.push(fact("streak", { count: streak }));
+        facts.push({ kind: "streak", count: streak });
       }
       const endedRun = run;
       if (
@@ -149,39 +187,38 @@ export function storiesOf(
         endedRun.wins >= 2 &&
         others.some((other) => other.id === endedRun.playerId)
       ) {
-        facts.push(
-          fact("streak-broken", {
-            playerId: endedRun.playerId,
-            count: endedRun.wins,
-          }),
-        );
+        facts.push({
+          kind: "streak-broken",
+          playerId: endedRun.playerId,
+          count: endedRun.wins,
+        });
       }
       if (winnerRecord.wins > 0 && winnerRecord.sinceWin >= 5) {
-        facts.push(fact("drought-over", { count: winnerRecord.sinceWin + 1 }));
+        facts.push({ kind: "drought-over", count: winnerRecord.sinceWin + 1 });
       }
       const isGroupsFirstGame = index === 0;
       if (winnerRecord.played === 0 && !isGroupsFirstGame) {
-        facts.push(fact("debut-win"));
+        facts.push({ kind: "debut-win" });
       } else if (winnerRecord.wins === 0) {
-        facts.push(fact("first-win"));
+        facts.push({ kind: "first-win" });
       }
       const margin = winningMargin(winner, others);
       if (margin === 1) {
-        facts.push(fact("close-game", { count: margin }));
+        facts.push({ kind: "close-game", count: margin });
       } else if (margin !== null && margin >= 5) {
-        facts.push(fact("blowout", { count: margin }));
+        facts.push({ kind: "blowout", count: margin });
       }
       if (MILESTONES.has(number)) {
-        facts.push(fact("group-milestone", { count: number }));
+        facts.push({ kind: "group-milestone", count: number });
       }
       if (!isGroupsFirstGame) {
         for (const other of others) {
           if ((records.get(other.id)?.played ?? 0) > 0) continue;
-          facts.push(fact("debut", { playerId: other.id }));
+          facts.push({ kind: "debut", playerId: other.id });
         }
       }
       if (facts.length === 0) {
-        facts.push(fact("win-count", { playerId: winner.id, count: wins }));
+        facts.push({ kind: "win-count", playerId: winner.id, count: wins });
       }
 
       winnerRecord.wins = wins;
@@ -194,8 +231,8 @@ export function storiesOf(
       for (const player of game.players)
         recordOf(records, player.id).played += 1;
     }
-    stories.set(game.id, { number, facts });
+    factsByGame.set(game.id, facts);
   });
 
-  return stories;
+  return factsByGame;
 }

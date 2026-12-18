@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { shortNames } from "~/lib/short-names";
-import { storiesOf, tell } from "~/lib/storylines";
+import { factsOf, tell } from "~/lib/storylines";
 import { type RecordedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
 import { member } from "@tests/support/players";
@@ -42,10 +42,10 @@ function shortNameOf(history: RecordedGame[]) {
 }
 
 function texts(history: RecordedGame[]) {
-  const stories = storiesOf(history);
+  const factsByGame = factsOf(history);
   const nameOf = shortNameOf(history);
   return history
-    .map((played) => stories.get(played.id)?.facts ?? [])
+    .map((played) => factsByGame.get(played.id) ?? [])
     .map((facts) => facts.map((fact) => tell(fact, nameOf).text));
 }
 
@@ -53,17 +53,7 @@ function lastTexts(history: RecordedGame[]) {
   return texts(history).at(-1);
 }
 
-describe("storiesOf", () => {
-  it("numbers each Game in date order, oldest first", () => {
-    const history = [game(ana, [ben]), game(ben, [ana]), game(ana, [ben])];
-
-    const stories = storiesOf(history);
-
-    expect(history.map((played) => stories.get(played.id)?.number)).toEqual([
-      1, 2, 3,
-    ]);
-  });
-
+describe("factsOf", () => {
   it("falls back to the Winner's win count when nothing else applies", () => {
     expect(
       lastTexts([
@@ -206,7 +196,7 @@ describe("storiesOf", () => {
     });
 
     expect(lastTexts(tenthWin)).toEqual(["Ana's 10th win", "2nd win in a row"]);
-    expect(storiesOf(tenthWin).get(tenthWin.at(-1)!.id)?.facts[0]?.kind).toBe(
+    expect(factsOf(tenthWin).get(tenthWin.at(-1)!.id)?.[0]?.kind).toBe(
       "win-milestone",
     );
     expect(lastTexts(rotating)).toEqual(["Group's 50th game"]);
