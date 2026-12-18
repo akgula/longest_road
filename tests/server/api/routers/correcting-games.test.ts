@@ -80,6 +80,8 @@ describe("Correcting Games", () => {
     expect(asMember.game).toEqual({
       id: gameId,
       playedOn: "2026-12-06",
+      number: 1,
+      storylines: [{ kind: "first-win", text: "First win!" }],
       players: [
         expect.objectContaining({ id: cemId, isWinner: true, finalScore: 10 }),
         expect.objectContaining({ id: anaId, isWinner: false, finalScore: 8 }),
@@ -99,6 +101,11 @@ describe("Correcting Games", () => {
     expect(game).toEqual({
       id: gameId,
       playedOn: "2026-12-05",
+      number: 1,
+      storylines: [
+        { kind: "first-win", text: "First win!" },
+        { kind: "close-game", text: "Won by 1 VP" },
+      ],
       players: [
         expect.objectContaining({ id: anaId, isWinner: true, finalScore: 10 }),
         expect.objectContaining({ id: cemId, isWinner: false, finalScore: 9 }),

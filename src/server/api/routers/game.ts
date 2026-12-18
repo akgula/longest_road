@@ -9,9 +9,9 @@ import {
 import {
   correctGame,
   deleteGame,
-  findGameOf,
+  findStoriedGameOf,
   type GameRef,
-  listGamesOf,
+  listStoriedGamesOf,
   recordGame,
   recordGameInput,
 } from "~/server/domain/game";
@@ -46,12 +46,12 @@ export const gameRouter = createTRPCRouter({
     }),
 
   list: memberProcedure.query(({ ctx }) =>
-    listGamesOf(ctx.db, ctx.profiles, ctx.group),
+    listStoriedGamesOf(ctx.db, ctx.profiles, ctx.group),
   ),
 
   get: memberProcedure.input(gameInput).query(async ({ ctx, input }) => {
     const game = throwUnlessFound(
-      await findGameOf(ctx.db, ctx.profiles, ctx.group, input.gameId),
+      await findStoriedGameOf(ctx.db, ctx.profiles, ctx.group, input.gameId),
     );
     return { game, canCorrect: isAdminRole(ctx.role) };
   }),

@@ -9,6 +9,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
+import { type StorylineKind } from "~/lib/storylines";
+
 export const memberRole = pgEnum("member_role", ["admin", "member"]);
 
 export const groups = pgTable("group", (d) => ({
@@ -86,6 +88,21 @@ export const gamePlayers = pgTable(
     primaryKey({ columns: [t.gameId, t.playerId] }),
     check("game_player_final_score_not_negative", sql`${t.finalScore} >= 0`),
   ],
+);
+
+export const gameStorylines = pgTable(
+  "game_storyline",
+  (d) => ({
+    gameId: d
+      .uuid()
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    position: d.integer().notNull(),
+    kind: d.text().$type<StorylineKind>().notNull(),
+    playerId: d.uuid().references(() => players.id),
+    count: d.integer(),
+  }),
+  (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
 export const invites = pgTable(

@@ -18,8 +18,8 @@ export interface GroupTab {
 }
 
 export const GROUP_TABS: readonly GroupTab[] = [
-  { segment: "games", label: "Games", icon: ListIcon },
   { segment: "leaderboard", label: "Leaderboard", icon: TrophyIcon },
+  { segment: "games", label: "Games", icon: ListIcon },
   { segment: "head-to-head", label: "Head-to-Head", icon: SwordsIcon },
   { segment: "players", label: "Players", icon: UsersIcon },
 ];

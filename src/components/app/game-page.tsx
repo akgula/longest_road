@@ -13,10 +13,15 @@ import {
 import { tabLabel } from "~/components/app/group-tabs";
 import { PlayerAvatar } from "~/components/app/player-avatar";
 import { PlayerRow } from "~/components/app/player-row";
+import { StorylineTags } from "~/components/app/storyline-tags";
 import { Button } from "~/components/ui/button";
 import { standingOf } from "~/lib/game-standing";
 import { cn } from "~/lib/utils";
-import { type GamePlayer, type RecordedGame } from "~/server/domain/game";
+import {
+  type GamePlayer,
+  type RecordedGame,
+  type StoriedGame,
+} from "~/server/domain/game";
 
 interface WayBack {
   origin: GamePageOrigin;
@@ -66,7 +71,7 @@ export function GamePage({
   canCorrect,
 }: {
   groupId: string;
-  game: RecordedGame;
+  game: StoriedGame;
   origin: GamePageOrigin;
   canCorrect: boolean;
 }) {
@@ -91,6 +96,11 @@ export function GamePage({
           {winner.name} won
         </h1>
         <FullDate playedOn={game.playedOn} className="text-muted-foreground" />
+        <StorylineTags
+          storylines={game.storylines}
+          size="lg"
+          className="mt-2 flex-wrap justify-center gap-2"
+        />
       </div>
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">

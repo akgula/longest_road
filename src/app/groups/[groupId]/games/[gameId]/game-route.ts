@@ -5,7 +5,7 @@ import {
   type GamePageOrigin,
   type GamePageSearch,
 } from "~/components/app/game-page-origin";
-import { type GameRef, type RecordedGame } from "~/server/domain/game";
+import { type GameRef, type StoriedGame } from "~/server/domain/game";
 import { orNotFound } from "~/trpc/or-not-found";
 import { api } from "~/trpc/server";
 
@@ -16,7 +16,7 @@ export interface GameRouteProps {
 
 export interface LoadedGameRoute {
   ref: GameRef;
-  game: RecordedGame;
+  game: StoriedGame;
   canCorrect: boolean;
   origin: GamePageOrigin;
 }

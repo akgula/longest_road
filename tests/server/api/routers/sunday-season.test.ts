@@ -78,6 +78,11 @@ describe("A Sunday season of Games", () => {
       {
         id: rematch.id,
         playedOn: "2026-12-06",
+        number: 3,
+        storylines: [
+          { kind: "first-win", text: "First win!" },
+          { kind: "close-game", text: "Won by 1 VP" },
+        ],
         players: [
           {
             id: cemId,
@@ -116,6 +121,11 @@ describe("A Sunday season of Games", () => {
       {
         id: firstTonight.id,
         playedOn: "2026-12-06",
+        number: 2,
+        storylines: [
+          { kind: "first-win", text: "First win!" },
+          { kind: "debut", text: "Deniz's first game" },
+        ],
         players: [
           expect.objectContaining({
             id: anaId,
@@ -132,6 +142,8 @@ describe("A Sunday season of Games", () => {
       {
         id: lastSunday.id,
         playedOn: "2026-11-29",
+        number: 1,
+        storylines: [{ kind: "first-win", text: "First win!" }],
         players: [
           expect.objectContaining({
             id: sara.id,

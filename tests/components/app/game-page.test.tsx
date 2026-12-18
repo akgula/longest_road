@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type GamePageOrigin } from "~/components/app/game-page-origin";
 import { GamePage } from "~/components/app/game-page";
-import { type RecordedGame } from "~/server/domain/game";
+import { type StoriedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
 import { fakeRouter } from "@tests/support/fakes";
 import { member } from "@tests/support/players";
@@ -20,9 +20,18 @@ const mert: DisplayedPlayer = {
   role: "guest",
 };
 
-const scored: RecordedGame = {
+const scored: StoriedGame = {
   id: "game-1",
   playedOn: "2026-12-16",
+  number: 6,
+  storylines: [
+    { kind: "streak-broken", text: "Ended Ahmet's 2-game run" },
+    { kind: "debut-win", text: "Won on debut" },
+    { kind: "group-milestone", text: "Group's 50th game" },
+    { kind: "close-game", text: "Won by 1 VP" },
+    { kind: "debut", text: "Deniz's first game" },
+    { kind: "debut", text: "Mert's first game" },
+  ],
   players: [
     { ...cem, finalScore: 10, isWinner: true },
     { ...ahmet, finalScore: 8, isWinner: false },
@@ -31,9 +40,11 @@ const scored: RecordedGame = {
   ],
 };
 
-const unscored: RecordedGame = {
+const unscored: StoriedGame = {
   id: "game-2",
   playedOn: "2025-12-28",
+  number: 2,
+  storylines: [{ kind: "first-win", text: "First win!" }],
   players: [
     { ...mert, finalScore: null, isWinner: true },
     { ...ahmet, finalScore: null, isWinner: false },
@@ -46,7 +57,7 @@ function renderPage({
   canCorrect = true,
   procedures = {},
 }: {
-  game?: RecordedGame;
+  game?: StoriedGame;
   origin?: GamePageOrigin;
   canCorrect?: boolean;
   procedures?: FakeProcedures;
@@ -88,6 +99,18 @@ describe("GamePage", () => {
         .getAllByRole("listitem")
         .map((row) => row.textContent),
     ).toEqual(["CCem10", "AAhmet8", "DDeniz–", "MMertGuest5"]);
+  });
+
+  it("shows every Storyline tag, and opens a tag's bubble from its icon", async () => {
+    const { user } = renderPage();
+
+    const tags = screen.getByRole("list", { name: "Storylines" });
+    expect(within(tags).getAllByRole("button")).toHaveLength(6);
+    expect(within(tags).queryByText(/^\+/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Won on debut" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Won on debut");
   });
 
   it("leaves out the Final Score column when nobody has one, and adds the year for a past year", () => {

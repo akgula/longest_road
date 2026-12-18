@@ -45,8 +45,12 @@ The single **Player** who won a **Game**. Every **Game** has exactly one.
 _Avoid_: Champion, first place
 
 **Final Score**:
-The victory points a **Player** held when a **Game** ended. It is optional and may be unrecorded for any **Player**. The **Winner**'s recorded **Final Score** must be higher than every other **Player**'s, with no ties; when the **Winner**'s is unrecorded there is nothing to compare.
-_Avoid_: Points, VP, result
+The victory points (VP) a **Player** held when a **Game** ended, shown as e.g. "15 VP". It is optional and may be unrecorded for any **Player**. The **Winner**'s recorded **Final Score** must be higher than every other **Player**'s, with no ties; when the **Winner**'s is unrecorded there is nothing to compare.
+_Avoid_: Points, result
+
+**Storyline**:
+A short tag on a **Game**, such as "3rd win in a row" or "Ended Sam's 3-game run", worked out from the **Group**'s earlier **Games** when the **Game** is recorded, and again only when that **Game** is corrected; other **Games** being corrected or deleted never change it. A **Game** shows its **Storylines** highest priority first; when nothing else applies it gets the **Winner**'s win count.
+_Avoid_: Badge, achievement, label
 
 ### Stats
 
