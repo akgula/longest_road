@@ -1,5 +1,6 @@
 import {
   ListIcon,
+  PlusIcon,
   SwordsIcon,
   TrophyIcon,
   UsersIcon,
@@ -8,8 +9,19 @@ import {
 
 import { type HeadToHeadPicks } from "~/lib/head-to-head";
 
-export type GroupSegment =
-  "games" | "leaderboard" | "head-to-head" | "players" | "record";
+const GROUP_SEGMENTS = [
+  "games",
+  "leaderboard",
+  "head-to-head",
+  "players",
+  "record",
+] as const;
+
+export type GroupSegment = (typeof GROUP_SEGMENTS)[number];
+
+export function isGroupSegment(segment: string): segment is GroupSegment {
+  return GROUP_SEGMENTS.some((known) => known === segment);
+}
 
 export interface GroupTab {
   segment: GroupSegment;
@@ -24,11 +36,22 @@ export const GROUP_TABS: readonly GroupTab[] = [
   { segment: "players", label: "Players", icon: UsersIcon },
 ];
 
-export function tabLabel(segment: GroupSegment) {
-  return GROUP_TABS.find((tab) => tab.segment === segment)?.label ?? segment;
-}
+export const LEADERBOARD_SEGMENT: GroupSegment = "leaderboard";
 
-export const RECORD_GAME_SEGMENT: GroupSegment = "record";
+export const RECORD_GAME_TAB: GroupTab = {
+  segment: "record",
+  label: "Record Game",
+  icon: PlusIcon,
+};
+
+export const RECORD_GAME_SEGMENT = RECORD_GAME_TAB.segment;
+
+export function tabLabel(segment: GroupSegment) {
+  return (
+    [...GROUP_TABS, RECORD_GAME_TAB].find((tab) => tab.segment === segment)
+      ?.label ?? segment
+  );
+}
 
 export interface CurrentGroup {
   id: string;

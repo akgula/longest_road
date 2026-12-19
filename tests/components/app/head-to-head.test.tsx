@@ -2,7 +2,8 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { HeadToHead } from "~/components/app/head-to-head";
-import { type RecordedGame } from "~/server/domain/game";
+import { type Storyline } from "~/lib/storylines";
+import { type StoriedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
 import { type HeadToHeadRecord } from "~/server/domain/stats";
 import { fakeRouter } from "@tests/support/fakes";
@@ -26,10 +27,13 @@ function game(
   playedOn: string,
   lineUp: DisplayedPlayer[],
   winner: DisplayedPlayer,
-): RecordedGame {
+  storylines: Storyline[] = [],
+): StoriedGame {
   return {
     id,
+    number: Number(id.slice(1)),
     playedOn,
+    storylines,
     players: lineUp.map((player) => ({
       ...player,
       finalScore: null,
@@ -43,7 +47,9 @@ const anaVsCem: HeadToHeadRecord = {
   losses: 1,
   draws: 1,
   sharedGames: [
-    game("g4", "2025-12-14", [ana, cem], ana),
+    game("g4", "2025-12-14", [ana, cem], ana, [
+      { kind: "streak", text: "3rd win in a row" },
+    ]),
     game("g3", "2025-12-07", [ana, cem, sara], sara),
     game("g2", "2025-11-30", [cem, ana], cem),
     game("g1", "2025-10-26", [ana, cem, elifD], ana),
@@ -279,6 +285,10 @@ describe("HeadToHead", () => {
     ).not.toBeInTheDocument();
   });
 
+  function sharedGameCards() {
+    return screen.getAllByRole("article");
+  }
+
   it("shows every Shared Game as Recent form from Player 1's side, oldest first, with the newest selected", () => {
     renderWithApp(
       <HeadToHead
@@ -307,12 +317,9 @@ describe("HeadToHead", () => {
     ]);
     expect(dots[3]).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Ana's side · newest →")).toBeInTheDocument();
-
-    const card = screen.getByRole("article", { name: "Selected Game" });
-    expect(within(card).getByText("Ana won")).toBeInTheDocument();
   });
 
-  it("opens the selected Game's page, remembering the pair to come back to", () => {
+  it("shows every Shared Game as a card, newest first, tagged with its result in place of its number", () => {
     renderWithApp(
       <HeadToHead
         groupId="g1"
@@ -323,14 +330,71 @@ describe("HeadToHead", () => {
       />,
     );
 
-    const card = screen.getByRole("article", { name: "Selected Game" });
-    expect(card.closest("a")).toHaveAttribute(
+    const cards = sharedGameCards();
+    expect(cards.map((card) => card.getAttribute("aria-label"))).toEqual([
+      "Game #4",
+      "Game #3",
+      "Game #2",
+      "Game #1",
+    ]);
+    expect(within(cards[0]!).getByText("Ana won")).toBeInTheDocument();
+    expect(within(cards[1]!).getByText("Draw")).toBeInTheDocument();
+    expect(within(cards[2]!).getByText("Cem won")).toBeInTheDocument();
+    expect(within(cards[0]!).queryByText("#4")).not.toBeInTheDocument();
+  });
+
+  it("keeps each Shared Game's Storylines on its card", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={anaVsCem}
+      />,
+    );
+
+    const [newest] = sharedGameCards();
+    expect(
+      within(newest!).getByRole("button", { name: "3rd win in a row" }),
+    ).toBeInTheDocument();
+  });
+
+  it("marks the newest Game's card as selected", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={anaVsCem}
+      />,
+    );
+
+    const [newest, ...older] = sharedGameCards();
+    expect(newest).toHaveAttribute("aria-current", "true");
+    for (const card of older) expect(card).not.toHaveAttribute("aria-current");
+  });
+
+  it("opens a Game's page from its card, remembering the pair to come back to", () => {
+    renderWithApp(
+      <HeadToHead
+        groupId="g1"
+        players={players}
+        first={ana.id}
+        second={cem.id}
+        record={anaVsCem}
+      />,
+    );
+
+    const [newest] = sharedGameCards();
+    expect(within(newest!).getByRole("link")).toHaveAttribute(
       "href",
       "/groups/g1/games/g4?from=head-to-head&a=ana+santos&b=cem+y%C4%B1lmaz",
     );
   });
 
-  it("shows the Game behind a dot when it is tapped", async () => {
+  it("selects the Game behind a dot when it is tapped", async () => {
     const { user } = renderWithApp(
       <HeadToHead
         groupId="g1"
@@ -348,12 +412,12 @@ describe("HeadToHead", () => {
     expect(
       screen.getByRole("button", { name: "Draw, Sun 7 Dec 2025" }),
     ).toHaveAttribute("aria-pressed", "true");
-    const card = screen.getByRole("article", { name: "Selected Game" });
-    expect(within(card).getByText("Draw")).toBeInTheDocument();
-    expect(within(card).getByText("Sara")).toBeInTheDocument();
+    const selected = screen.getByRole("article", { current: true });
+    expect(selected).toHaveAttribute("aria-label", "Game #3");
+    expect(within(selected).getByText("Sara")).toBeInTheDocument();
   });
 
-  it("names the Winner of the selected Game by their short name", () => {
+  it("names the Winner of a Shared Game by their short name", () => {
     renderWithApp(
       <HeadToHead
         groupId="g1"
@@ -369,8 +433,8 @@ describe("HeadToHead", () => {
       />,
     );
 
-    const card = screen.getByRole("article", { name: "Selected Game" });
-    expect(within(card).getByText("Elif D.")).toBeInTheDocument();
-    expect(within(card).queryByText("Elif Demir")).not.toBeInTheDocument();
+    const [card] = sharedGameCards();
+    expect(within(card!).getByText("Elif D.")).toBeInTheDocument();
+    expect(within(card!).queryByText("Elif Demir")).not.toBeInTheDocument();
   });
 });

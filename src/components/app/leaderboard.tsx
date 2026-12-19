@@ -6,20 +6,16 @@ import { groupPath, RECORD_GAME_SEGMENT } from "~/components/app/group-tabs";
 import { LeaderboardBoard } from "~/components/app/leaderboard-board";
 import { ShareLeaderboard } from "~/components/app/share-leaderboard";
 import { Button } from "~/components/ui/button";
-import { type LeaderboardEntry } from "~/server/domain/stats";
+import { type RouterOutputs } from "~/trpc/react";
+
+export type LeaderboardView = RouterOutputs["stats"]["leaderboard"];
 
 export function Leaderboard({
   groupId,
-  groupName,
-  entries,
-  viewerPlayerId,
-  canShare,
+  board: { groupName, entries, viewerPlayerId, canShare },
 }: {
   groupId: string;
-  groupName: string;
-  entries: LeaderboardEntry[];
-  viewerPlayerId: string;
-  canShare: boolean;
+  board: LeaderboardView;
 }) {
   return (
     <div className="flex flex-col gap-6">

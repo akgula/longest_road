@@ -5,6 +5,7 @@ import { cache } from "react";
 
 import { AppFrame } from "~/components/app/app-frame";
 import { groupPath } from "~/components/app/group-tabs";
+import { PageColumn } from "~/components/app/page-column";
 import { PlainFrame } from "~/components/app/plain-frame";
 import { PublicStats } from "~/components/app/public-stats";
 import { countOfWins } from "~/lib/count-of-wins";
@@ -68,8 +69,15 @@ export default async function PublicStatsPage({ params }: PublicStatsParams) {
 
   const { current, groups } = await viewersOwnGroup();
   return (
-    <AppFrame current={current} groups={groups} noTabLit>
-      <PublicStats view={view} slug={slug} signedIn />
+    <AppFrame
+      current={current}
+      groups={groups}
+      noTabLit
+      title="Public Leaderboard"
+    >
+      <PageColumn>
+        <PublicStats view={view} slug={slug} signedIn />
+      </PageColumn>
     </AppFrame>
   );
 }

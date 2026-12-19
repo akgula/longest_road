@@ -1,7 +1,9 @@
 import {
   groupPath,
   headToHeadPath,
+  isGroupSegment,
   playerPath,
+  type GroupSegment,
   type PlayerPageOrigin,
 } from "~/components/app/group-tabs";
 import {
@@ -102,8 +104,9 @@ export function gameOriginPath(groupId: string, origin: GamePageOrigin) {
 export function litTab(
   segments: readonly string[],
   search: URLSearchParams,
-): string | undefined {
+): GroupSegment | undefined {
   const [segment, gameId] = segments;
+  if (segment === undefined || !isGroupSegment(segment)) return undefined;
   if (segment !== "games" || gameId === undefined) return segment;
   return gamePageOrigin({
     from: search.get("from") ?? undefined,

@@ -1,6 +1,5 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
@@ -8,13 +7,13 @@ import { litTab } from "~/components/app/game-page-origin";
 import {
   GROUP_TABS,
   groupPath,
-  RECORD_GAME_SEGMENT,
+  RECORD_GAME_TAB,
   type GroupTab,
 } from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
-function useLitTab(noTabLit: boolean) {
+export function useLitTab(noTabLit: boolean) {
   const lit = litTab(useSelectedLayoutSegments(), useSearchParams());
   return noTabLit ? undefined : lit;
 }
@@ -56,6 +55,7 @@ export function BottomNav({
   noTabLit?: boolean;
 }) {
   const segment = useLitTab(noTabLit);
+  const RecordIcon = RECORD_GAME_TAB.icon;
   const tabLinks = GROUP_TABS.map((tab) => (
     <TabLink
       key={tab.segment}
@@ -76,52 +76,15 @@ export function BottomNav({
         <div className="flex justify-center">
           <Button
             nativeButton={false}
-            aria-label="Record Game"
+            aria-label={RECORD_GAME_TAB.label}
             className="size-12 rounded-full [&_svg:not([class*='size-'])]:size-6"
-            render={<Link href={groupPath(groupId, RECORD_GAME_SEGMENT)} />}
+            render={<Link href={groupPath(groupId, RECORD_GAME_TAB.segment)} />}
           >
-            <PlusIcon />
+            <RecordIcon />
           </Button>
         </div>
         {tabLinks.slice(2)}
       </div>
     </nav>
-  );
-}
-
-export function TopNav({
-  groupId,
-  noTabLit = false,
-}: {
-  groupId: string;
-  noTabLit?: boolean;
-}) {
-  const segment = useLitTab(noTabLit);
-
-  return (
-    <nav aria-label="Group" className="hidden items-center gap-1 md:flex">
-      {GROUP_TABS.map((tab) => (
-        <TabLink
-          key={tab.segment}
-          groupId={groupId}
-          tab={tab}
-          active={segment === tab.segment}
-          className="h-9 px-3"
-        />
-      ))}
-    </nav>
-  );
-}
-
-export function RecordGameButton({ groupId }: { groupId: string }) {
-  return (
-    <Button
-      nativeButton={false}
-      className="hidden h-9 px-3 md:inline-flex"
-      render={<Link href={groupPath(groupId, RECORD_GAME_SEGMENT)} />}
-    >
-      <PlusIcon />
-      Record Game
-    </Button>
   );
 }

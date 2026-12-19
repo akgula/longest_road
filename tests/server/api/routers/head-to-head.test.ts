@@ -93,6 +93,29 @@ describe("Head-to-Head", () => {
     ]);
   });
 
+  it("numbers each Shared Game among all the Group's Games and tells its story", async () => {
+    const sara = await guest("Sara");
+    await play([anaId, cemId], anaId, "2026-12-01");
+    await play([anaId, sara.id], anaId, "2026-12-03");
+    await play([anaId, cemId], anaId, "2026-12-06");
+
+    const { sharedGames } = await app.callerFor("user_cem").stats.headToHead({
+      groupId,
+      firstPlayerId: anaId,
+      secondPlayerId: cemId,
+    });
+
+    expect(
+      sharedGames.map((game) => ({
+        number: game.number,
+        storylines: game.storylines.map((storyline) => storyline.text),
+      })),
+    ).toEqual([
+      { number: 3, storylines: ["3rd win in a row"] },
+      { number: 1, storylines: ["First win!"] },
+    ]);
+  });
+
   it("is an empty record for two Players with no Shared Games", async () => {
     const sara = await guest("Sara");
     await play([anaId, cemId], anaId);

@@ -446,8 +446,9 @@ export function listStoriedGamesOf(
   db: Database,
   profiles: ProfileLookup,
   group: Pick<Group, "id" | "ownerUserId">,
+  filters: Omit<GameFilters, "gameId"> = {},
 ): Promise<StoriedGame[]> {
-  return storiedGamesAmong(db, profiles, group, {});
+  return storiedGamesAmong(db, profiles, group, filters);
 }
 
 export async function findStoriedGameOf(

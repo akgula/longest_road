@@ -113,7 +113,7 @@ export function StorylineTags({
       className={cn("flex items-center gap-1.5", className)}
     >
       {shown.map((storyline, order) => (
-        <li key={`${storyline.kind}-${storyline.text}`} className="flex">
+        <li key={`${order}-${storyline.kind}`} className="flex">
           <StorylineTag storyline={storyline} size={size} order={order} />
         </li>
       ))}

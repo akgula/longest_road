@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { GameForm, startOf } from "~/components/app/game-form";
+import { useRefreshPinnedLeaderboard } from "~/components/app/pinned-leaderboard";
 import { browserTimeZone } from "~/lib/played-on";
 import { type RecordedGame } from "~/server/domain/game";
 import { type DisplayedPlayer } from "~/server/domain/player";
@@ -25,11 +26,13 @@ export function EditGameForm({
 }) {
   const trpc = useTRPC();
   const router = useRouter();
+  const refreshPinnedLeaderboard = useRefreshPinnedLeaderboard();
   const updateGame = useMutation(
     trpc.game.update.mutationOptions({
       onSuccess: () => {
         toast.success("Game updated");
         router.push(gameHref);
+        refreshPinnedLeaderboard();
       },
       onError: () => {
         toast.error("Couldn't save the Game. Try again.");

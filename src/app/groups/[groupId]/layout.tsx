@@ -32,7 +32,7 @@ export default async function GroupLayout({
   const groups = await api.group.listMine();
 
   return (
-    <AppFrame current={group} groups={groups}>
+    <AppFrame current={group} groups={groups} pinLeaderboard>
       {children}
     </AppFrame>
   );

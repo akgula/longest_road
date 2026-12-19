@@ -7,8 +7,17 @@ import { PlayerAvatar } from "~/components/app/player-avatar";
 import { StorylineTags } from "~/components/app/storyline-tags";
 import { Card } from "~/components/ui/card";
 import { countOfVp } from "~/lib/count-of-vp";
-import { standingOf } from "~/lib/game-standing";
+import { standingOf, type GameStanding } from "~/lib/game-standing";
+import {
+  OUTCOME_COLOURS,
+  outcomeLabel,
+  outcomeOfGame,
+  type Outcome,
+  type PlayerPair,
+} from "~/lib/head-to-head";
+import { cn } from "~/lib/utils";
 import { type GamePlayer, type StoriedGame } from "~/server/domain/game";
+import { type DisplayedPlayer } from "~/server/domain/player";
 
 const MAX_TAGS_ON_CARD = 4;
 
@@ -19,33 +28,126 @@ function summaryOf(winner: GamePlayer, playerCount: number) {
     : `${countOfVp(winner.finalScore)} · ${players}`;
 }
 
-export function GameCard({ game, href }: { game: StoriedGame; href: string }) {
+interface HeadToHeadSpotlight {
+  pair: PlayerPair;
+  shortNameOf: (playerId: string) => string;
+  selected: boolean;
+}
+
+interface GameCardProps {
+  game: StoriedGame;
+  href: string;
+  headToHead?: HeadToHeadSpotlight;
+}
+
+function GameNumberTag({ number }: { number: number }) {
+  return (
+    <span className="text-sm font-medium text-muted-foreground tabular-nums">
+      #{number}
+    </span>
+  );
+}
+
+function ResultTag({ outcome, label }: { outcome: Outcome; label: string }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        OUTCOME_COLOURS[outcome],
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+function plainView(
+  game: StoriedGame,
+  { winner, others }: GameStanding<GamePlayer>,
+) {
+  return {
+    winnerName: winner.name,
+    winnerDimmed: false,
+    others,
+    avatarClassName: "size-8",
+    linkLabel: `Game #${game.number}, won by ${winner.name}`,
+    tag: <GameNumberTag number={game.number} />,
+    selected: false,
+  };
+}
+
+function spotlightView(
+  game: StoriedGame,
+  { winner, others }: GameStanding<GamePlayer>,
+  { pair, shortNameOf, selected }: HeadToHeadSpotlight,
+) {
+  const isLit = (playerId: string) => pair.includes(playerId);
+  const outcome = outcomeOfGame(game, pair);
+  const result = outcomeLabel(outcome, pair, shortNameOf);
+  return {
+    winnerName: shortNameOf(winner.id),
+    winnerDimmed: !isLit(winner.id),
+    others: [...others].sort(
+      (a, b) => Number(isLit(b.id)) - Number(isLit(a.id)),
+    ),
+    avatarClassName: (player: DisplayedPlayer) =>
+      cn(
+        "size-8",
+        isLit(player.id) ? "ring-2 ring-foreground" : "opacity-35 grayscale",
+      ),
+    linkLabel: `Game #${game.number}: ${result}`,
+    tag: <ResultTag outcome={outcome} label={result} />,
+    selected,
+  };
+}
+
+export function GameCard({ game, href, headToHead }: GameCardProps) {
   const standing = standingOf(game);
   if (!standing) return null;
-  const { winner, others } = standing;
+  const { winner } = standing;
+  const {
+    winnerName,
+    winnerDimmed,
+    others,
+    avatarClassName,
+    linkLabel,
+    tag,
+    selected,
+  } = headToHead
+    ? spotlightView(game, standing, headToHead)
+    : plainView(game, standing);
 
   return (
-    <Card className="relative flex-row items-center gap-6 px-4 py-4">
+    <Card
+      role="article"
+      aria-label={`Game #${game.number}`}
+      aria-current={selected ? "true" : undefined}
+      className={cn(
+        "relative flex-row items-center gap-6 px-4 py-4",
+        selected && "md:ring-2 md:ring-primary",
+      )}
+    >
       <GameLink href={href} className="absolute inset-0">
-        <span className="sr-only">
-          Game #{game.number}, won by {winner.name}
-        </span>
+        <span className="sr-only">{linkLabel}</span>
       </GameLink>
-      <div className="pointer-events-none flex w-20 shrink-0 flex-col items-center gap-1">
+      <div
+        className={cn(
+          "pointer-events-none flex w-20 shrink-0 flex-col items-center gap-1",
+          winnerDimmed && "opacity-60",
+        )}
+      >
         <CrownIcon
           aria-label="Winner"
           className="size-5 fill-primary/15 text-primary"
         />
         <PlayerAvatar player={winner} className="size-14 ring-2 ring-primary" />
         <span className="w-full truncate text-center text-sm font-semibold">
-          {winner.name}
+          {winnerName}
         </span>
       </div>
       <div className="pointer-events-none flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-sm font-medium text-muted-foreground tabular-nums">
-            #{game.number}
-          </span>
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          {tag}
           <PlayedOn
             playedOn={game.playedOn}
             className="text-sm text-muted-foreground"
@@ -61,7 +163,7 @@ export function GameCard({ game, href }: { game: StoriedGame; href: string }) {
           <span className="truncate text-sm text-muted-foreground">
             {summaryOf(winner, game.players.length)}
           </span>
-          <AlsoPlayed players={others} avatarClassName="size-8" />
+          <AlsoPlayed players={others} avatarClassName={avatarClassName} />
         </div>
       </div>
     </Card>

@@ -1,4 +1,5 @@
 import { RecordGameForm } from "~/components/app/record-game-form";
+import { PageColumn } from "~/components/app/page-column";
 import { api } from "~/trpc/server";
 
 export default async function RecordGamePage({
@@ -10,10 +11,12 @@ export default async function RecordGamePage({
   const { players, canAddGuests } = await api.group.get({ groupId });
 
   return (
-    <RecordGameForm
-      groupId={groupId}
-      players={players}
-      canAddGuests={canAddGuests}
-    />
+    <PageColumn>
+      <RecordGameForm
+        groupId={groupId}
+        players={players}
+        canAddGuests={canAddGuests}
+      />
+    </PageColumn>
   );
 }
