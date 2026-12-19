@@ -18,12 +18,14 @@ export async function AppFrame({
   current,
   groups,
   noTabLit = false,
+  title,
   pinLeaderboard = false,
   children,
 }: {
   current: SwitcherGroup;
   groups: RouterOutputs["group"]["listMine"];
   noTabLit?: boolean;
+  title?: string;
   pinLeaderboard?: boolean;
   children: React.ReactNode;
 }) {
@@ -48,7 +50,7 @@ export async function AppFrame({
               orientation="vertical"
               className="mr-2 h-4 self-center"
             />
-            <FrameTitle noTabLit={noTabLit} />
+            <FrameTitle noTabLit={noTabLit} title={title} />
           </header>
           <div className="flex flex-1 md:min-h-0">
             <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:overflow-y-auto md:px-8 md:pb-6">
