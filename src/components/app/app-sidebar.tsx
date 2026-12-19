@@ -1,6 +1,5 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
 import { SidebarAccountMenu } from "~/components/app/account-menu";
@@ -8,10 +7,12 @@ import { useLitTab } from "~/components/app/group-nav";
 import {
   GROUP_TABS,
   groupPath,
-  RECORD_GAME_SEGMENT,
+  LEADERBOARD_SEGMENT,
+  RECORD_GAME_TAB,
+  type GroupTab,
   type SwitcherGroup,
 } from "~/components/app/group-tabs";
-import { GroupSwitcher } from "~/components/app/group-switcher";
+import { SidebarGroupSwitcher } from "~/components/app/group-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -26,9 +27,11 @@ import {
 import { cn } from "~/lib/utils";
 import { type RouterOutputs } from "~/trpc/react";
 
+const isLeaderboard = (tab: GroupTab) => tab.segment === LEADERBOARD_SEGMENT;
+
 const SIDEBAR_TABS = [
-  ...GROUP_TABS.filter((tab) => tab.segment !== "leaderboard"),
-  ...GROUP_TABS.filter((tab) => tab.segment === "leaderboard"),
+  ...GROUP_TABS.filter((tab) => !isLeaderboard(tab)),
+  ...GROUP_TABS.filter(isLeaderboard),
 ];
 
 export function AppSidebar({
@@ -41,13 +44,14 @@ export function AppSidebar({
   noTabLit: boolean;
 }) {
   const lit = useLitTab(noTabLit);
+  const RecordIcon = RECORD_GAME_TAB.icon;
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <GroupSwitcher current={current} groups={groups} inSidebar />
+            <SidebarGroupSwitcher current={current} groups={groups} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -57,14 +61,16 @@ export function AppSidebar({
             <SidebarMenu className="gap-1">
               <SidebarMenuItem className="mb-1">
                 <SidebarMenuButton
-                  tooltip="Record Game"
+                  tooltip={RECORD_GAME_TAB.label}
                   render={
-                    <Link href={groupPath(current.id, RECORD_GAME_SEGMENT)} />
+                    <Link
+                      href={groupPath(current.id, RECORD_GAME_TAB.segment)}
+                    />
                   }
                   className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
                 >
-                  <PlusIcon />
-                  <span>Record Game</span>
+                  <RecordIcon />
+                  <span>{RECORD_GAME_TAB.label}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {SIDEBAR_TABS.map((tab) => {
@@ -73,9 +79,7 @@ export function AppSidebar({
                 return (
                   <SidebarMenuItem
                     key={tab.segment}
-                    className={cn(
-                      tab.segment === "leaderboard" && !active && "xl:hidden",
-                    )}
+                    className={cn(isLeaderboard(tab) && !active && "xl:hidden")}
                   >
                     <SidebarMenuButton
                       isActive={active}

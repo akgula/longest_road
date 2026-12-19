@@ -15,11 +15,10 @@ export default async function PlayersPage({
   const { players, canAddGuests } = await api.group.get({ groupId });
 
   return (
-    <PageColumn>
-      <div className="flex items-center justify-between gap-2 md:justify-end">
-        <h1 className="text-2xl font-semibold md:sr-only">Players</h1>
-        {canAddGuests && <AddGuestButton groupId={groupId} />}
-      </div>
+    <PageColumn
+      title="Players"
+      action={canAddGuests && <AddGuestButton groupId={groupId} />}
+    >
       <PlayerList groupId={groupId} players={players} />
       {players.length === 1 && (
         <EmptyState icon={UserPlusIcon} title="Just you so far">

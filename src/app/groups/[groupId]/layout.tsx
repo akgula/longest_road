@@ -2,7 +2,6 @@ import { TRPCError } from "@trpc/server";
 import { notFound } from "next/navigation";
 
 import { AppFrame } from "~/components/app/app-frame";
-import { Leaderboard } from "~/components/app/leaderboard";
 import { api } from "~/trpc/server";
 
 async function openGroup(groupId: string) {
@@ -30,26 +29,10 @@ export default async function GroupLayout({
 }>) {
   const { groupId } = await params;
   const group = await openGroup(groupId);
-  const [groups, { groupName, entries, viewerPlayerId, canShare }] =
-    await Promise.all([
-      api.group.listMine(),
-      api.stats.leaderboard({ groupId }),
-    ]);
+  const groups = await api.group.listMine();
 
   return (
-    <AppFrame
-      current={group}
-      groups={groups}
-      leaderboard={
-        <Leaderboard
-          groupId={groupId}
-          groupName={groupName}
-          entries={entries}
-          viewerPlayerId={viewerPlayerId}
-          canShare={canShare}
-        />
-      }
-    >
+    <AppFrame current={group} groups={groups} pinLeaderboard>
       {children}
     </AppFrame>
   );

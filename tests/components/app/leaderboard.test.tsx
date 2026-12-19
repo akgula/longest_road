@@ -1,7 +1,10 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Leaderboard } from "~/components/app/leaderboard";
+import {
+  Leaderboard,
+  type LeaderboardView,
+} from "~/components/app/leaderboard";
 import { type LeaderboardEntry } from "~/server/domain/stats";
 import { member } from "@tests/support/players";
 import { renderWithApp } from "@tests/support/render";
@@ -22,18 +25,19 @@ const entries = [
   entry(4, "Mert Kaya", 3, 9),
 ];
 
-const group = { groupId: "g1", groupName: "Sunday Catan" };
+function board(overrides: Partial<LeaderboardView> = {}): LeaderboardView {
+  return {
+    groupName: "Sunday Catan",
+    entries,
+    viewerPlayerId: "burak",
+    canShare: false,
+    ...overrides,
+  };
+}
 
 describe("Leaderboard tab", () => {
   it("opens a Player's page from the podium and the table, coming from the Leaderboard", () => {
-    renderWithApp(
-      <Leaderboard
-        {...group}
-        entries={entries}
-        viewerPlayerId="burak"
-        canShare={false}
-      />,
-    );
+    renderWithApp(<Leaderboard groupId="g1" board={board()} />);
 
     expect(screen.getByRole("link", { name: /^1\. Cem Kaya/ })).toHaveAttribute(
       "href",
@@ -45,14 +49,7 @@ describe("Leaderboard tab", () => {
   });
 
   it("marks the viewer", () => {
-    renderWithApp(
-      <Leaderboard
-        {...group}
-        entries={entries}
-        viewerPlayerId="burak"
-        canShare={false}
-      />,
-    );
+    renderWithApp(<Leaderboard groupId="g1" board={board()} />);
 
     expect(screen.getByRole("link", { name: /^3\. Burak/ })).toHaveAttribute(
       "aria-current",
@@ -62,12 +59,7 @@ describe("Leaderboard tab", () => {
 
   it("lets an Admin share the Leaderboard", () => {
     renderWithApp(
-      <Leaderboard
-        {...group}
-        entries={entries}
-        viewerPlayerId="burak"
-        canShare
-      />,
+      <Leaderboard groupId="g1" board={board({ canShare: true })} />,
     );
 
     expect(
@@ -76,14 +68,7 @@ describe("Leaderboard tab", () => {
   });
 
   it("doesn't offer sharing to Members who aren't Admins", () => {
-    renderWithApp(
-      <Leaderboard
-        {...group}
-        entries={entries}
-        viewerPlayerId="burak"
-        canShare={false}
-      />,
-    );
+    renderWithApp(<Leaderboard groupId="g1" board={board()} />);
 
     expect(
       screen.queryByRole("button", { name: "Share the Leaderboard" }),
@@ -92,7 +77,10 @@ describe("Leaderboard tab", () => {
 
   it("invites recording the first Game when nobody has played yet, and still lets an Admin share", () => {
     renderWithApp(
-      <Leaderboard {...group} entries={[]} viewerPlayerId="burak" canShare />,
+      <Leaderboard
+        groupId="g1"
+        board={board({ entries: [], canShare: true })}
+      />,
     );
 
     expect(screen.getByText("No Games yet")).toBeInTheDocument();

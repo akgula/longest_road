@@ -27,8 +27,7 @@ export default async function HeadToHeadPage({
       : null;
 
   return (
-    <PageColumn wide>
-      <h1 className="text-2xl font-semibold md:sr-only">Head-to-Head</h1>
+    <PageColumn wide title="Head-to-Head">
       <HeadToHead
         groupId={groupId}
         players={players}

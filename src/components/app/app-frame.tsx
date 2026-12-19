@@ -18,13 +18,13 @@ export async function AppFrame({
   current,
   groups,
   noTabLit = false,
-  leaderboard,
+  pinLeaderboard = false,
   children,
 }: {
   current: SwitcherGroup;
   groups: RouterOutputs["group"]["listMine"];
   noTabLit?: boolean;
-  leaderboard?: React.ReactNode;
+  pinLeaderboard?: boolean;
   children: React.ReactNode;
 }) {
   const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== "false";
@@ -54,9 +54,7 @@ export async function AppFrame({
             <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:overflow-y-auto md:px-8 md:pb-6">
               {children}
             </main>
-            {leaderboard && (
-              <PinnedLeaderboard>{leaderboard}</PinnedLeaderboard>
-            )}
+            {pinLeaderboard && <PinnedLeaderboard groupId={current.id} />}
           </div>
         </div>
         <BottomNav groupId={current.id} noTabLit={noTabLit} />

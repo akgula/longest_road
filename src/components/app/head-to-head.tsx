@@ -13,7 +13,7 @@ import {
 import { AvatarStrip } from "~/components/app/avatar-strip";
 import { EmptyState } from "~/components/app/empty-state";
 import { FormStrip } from "~/components/app/form-strip";
-import { HeadToHeadGameCard } from "~/components/app/game-card";
+import { GameCard } from "~/components/app/game-card";
 import { GameGrid } from "~/components/app/game-grid";
 import { gamePath } from "~/components/app/game-page-origin";
 import { headToHeadPath } from "~/components/app/group-tabs";
@@ -87,14 +87,16 @@ function RecentForm({
               data-game-id={game.id}
               className={cn(
                 "scroll-m-4",
-                game.id !== selected && "max-md:hidden",
+                game.id === selected ? "max-md:col-span-full" : "max-md:hidden",
               )}
             >
-              <HeadToHeadGameCard
+              <GameCard
                 game={game}
-                pair={pair}
-                shortNameOf={shortNameOf}
-                selected={game.id === selected}
+                headToHead={{
+                  pair,
+                  shortNameOf,
+                  selected: game.id === selected,
+                }}
                 href={gamePath(
                   { groupId, gameId: game.id },
                   { from: "head-to-head", pair: picksOf(pair) },

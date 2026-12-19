@@ -21,37 +21,58 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "~/components/ui/drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "~/components/ui/sidebar";
 import { cn } from "~/lib/utils";
 import { type RouterOutputs } from "~/trpc/react";
 
-export function GroupSwitcher({
-  current,
-  groups,
-  inSidebar = false,
-}: {
+interface GroupSwitcherProps {
   current: SwitcherGroup;
   groups: RouterOutputs["group"]["listMine"];
-  inSidebar?: boolean;
-}) {
-  const [switcherOpen, setSwitcherOpen] = useState(false);
-  const [form, setForm] = useState<GroupNameAction>("new");
-  const [formOpen, setFormOpen] = useState(false);
+}
 
-  function openForm(next: GroupNameAction) {
-    setSwitcherOpen(false);
-    setForm(next);
-    setFormOpen(true);
-  }
+function useGroupNameForm(current: SwitcherGroup) {
+  const [form, setForm] = useState<GroupNameAction>("new");
+  const [open, setOpen] = useState(false);
+
+  return {
+    openForm: (next: GroupNameAction) => {
+      setForm(next);
+      setOpen(true);
+    },
+    formDrawer: (
+      <GroupNameDrawer
+        form={form}
+        open={open}
+        onOpenChange={setOpen}
+        current={current}
+      />
+    ),
+  };
+}
+
+export function SidebarGroupSwitcher({ current, groups }: GroupSwitcherProps) {
+  const { openForm, formDrawer } = useGroupNameForm(current);
 
   return (
     <>
-      {inSidebar ? (
-        <SidebarMenuButton
-          size="lg"
-          tooltip={current.name}
-          onClick={() => setSwitcherOpen(true)}
-          className="text-lg font-semibold"
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <SidebarMenuButton
+              size="lg"
+              tooltip={current.name}
+              className="text-lg font-semibold data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+            />
+          }
         >
           <span
             aria-hidden
@@ -62,18 +83,69 @@ export function GroupSwitcher({
           <span className="truncate group-data-[collapsible=icon]:sr-only">
             {current.name}
           </span>
-          <ChevronsUpDownIcon className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
-        </SidebarMenuButton>
-      ) : (
-        <Button
-          variant="ghost"
-          onClick={() => setSwitcherOpen(true)}
-          className="h-11 max-w-[70vw] min-w-0 justify-start gap-2 px-2 text-lg font-semibold md:max-w-xs"
-        >
-          <span className="truncate">{current.name}</span>
-          <ChevronsUpDownIcon className="text-muted-foreground" />
-        </Button>
-      )}
+          <ChevronsUpDownIcon className="ml-auto text-muted-foreground group-data-[collapsible=icon]:hidden" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="right" align="start" className="min-w-56">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Your Groups</DropdownMenuLabel>
+            {groups.map((group) => {
+              const isCurrent = group.id === current.id;
+              return (
+                <DropdownMenuItem
+                  key={group.id}
+                  aria-current={isCurrent ? "page" : undefined}
+                  render={<Link href={groupPath(group.id, "games")} />}
+                >
+                  <CheckIcon
+                    aria-hidden
+                    className={cn(!isCurrent && "invisible")}
+                  />
+                  <span
+                    className={cn("truncate", isCurrent && "font-semibold")}
+                  >
+                    {group.name}
+                  </span>
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          {current.canRename && (
+            <DropdownMenuItem onClick={() => openForm("rename")}>
+              <PencilIcon />
+              Rename Group
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onClick={() => openForm("new")}>
+            <PlusIcon />
+            New Group
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {formDrawer}
+    </>
+  );
+}
+
+export function GroupSwitcher({ current, groups }: GroupSwitcherProps) {
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const groupNameForm = useGroupNameForm(current);
+
+  function openForm(next: GroupNameAction) {
+    setSwitcherOpen(false);
+    groupNameForm.openForm(next);
+  }
+
+  return (
+    <>
+      <Button
+        variant="ghost"
+        onClick={() => setSwitcherOpen(true)}
+        className="h-11 max-w-[70vw] min-w-0 justify-start gap-2 px-2 text-lg font-semibold md:max-w-xs"
+      >
+        <span className="truncate">{current.name}</span>
+        <ChevronsUpDownIcon className="text-muted-foreground" />
+      </Button>
 
       <Drawer open={switcherOpen} onOpenChange={setSwitcherOpen}>
         <DrawerContent>
@@ -133,12 +205,7 @@ export function GroupSwitcher({
         </DrawerContent>
       </Drawer>
 
-      <GroupNameDrawer
-        form={form}
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        current={current}
-      />
+      {groupNameForm.formDrawer}
     </>
   );
 }

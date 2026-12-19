@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { ConfirmationDialog } from "~/components/app/confirmation-dialog";
 import { MiniGameCard } from "~/components/app/mini-game-card";
+import { useRefreshPinnedLeaderboard } from "~/components/app/pinned-leaderboard";
 import { Button } from "~/components/ui/button";
 import { type RecordedGame } from "~/server/domain/game";
 import { useTRPC } from "~/trpc/react";
@@ -23,6 +24,7 @@ export function DeleteGame({
 }) {
   const trpc = useTRPC();
   const router = useRouter();
+  const refreshPinnedLeaderboard = useRefreshPinnedLeaderboard();
   const [confirming, setConfirming] = useState(false);
 
   const deleteGame = useMutation(
@@ -31,7 +33,7 @@ export function DeleteGame({
         toast.success("Game deleted");
         setConfirming(false);
         router.push(afterDeleteHref);
-        router.refresh();
+        refreshPinnedLeaderboard();
       },
       onError: () => {
         toast.error("Couldn't delete the Game. Try again.");

@@ -19,8 +19,7 @@ export default async function GamesPage({
   const games = await api.game.list({ groupId });
 
   return (
-    <PageColumn wide>
-      <h1 className="text-2xl font-semibold md:sr-only">Games</h1>
+    <PageColumn wide title="Games">
       {games.length === 0 ? (
         <EmptyState
           icon={DicesIcon}

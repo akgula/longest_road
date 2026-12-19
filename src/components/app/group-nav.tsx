@@ -1,6 +1,5 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams, useSelectedLayoutSegments } from "next/navigation";
 
@@ -8,7 +7,7 @@ import { litTab } from "~/components/app/game-page-origin";
 import {
   GROUP_TABS,
   groupPath,
-  RECORD_GAME_SEGMENT,
+  RECORD_GAME_TAB,
   type GroupTab,
 } from "~/components/app/group-tabs";
 import { Button } from "~/components/ui/button";
@@ -56,6 +55,7 @@ export function BottomNav({
   noTabLit?: boolean;
 }) {
   const segment = useLitTab(noTabLit);
+  const RecordIcon = RECORD_GAME_TAB.icon;
   const tabLinks = GROUP_TABS.map((tab) => (
     <TabLink
       key={tab.segment}
@@ -76,11 +76,11 @@ export function BottomNav({
         <div className="flex justify-center">
           <Button
             nativeButton={false}
-            aria-label="Record Game"
+            aria-label={RECORD_GAME_TAB.label}
             className="size-12 rounded-full [&_svg:not([class*='size-'])]:size-6"
-            render={<Link href={groupPath(groupId, RECORD_GAME_SEGMENT)} />}
+            render={<Link href={groupPath(groupId, RECORD_GAME_TAB.segment)} />}
           >
-            <PlusIcon />
+            <RecordIcon />
           </Button>
         </div>
         {tabLinks.slice(2)}

@@ -8,7 +8,7 @@ export function GameGrid({
   return (
     <ul
       aria-label={label}
-      className="flex flex-col gap-3 md:grid md:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]"
+      className="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-3"
     >
       {children}
     </ul>

@@ -8,19 +8,11 @@ export default async function LeaderboardPage({
   params: Promise<{ groupId: string }>;
 }) {
   const { groupId } = await params;
-  const { groupName, entries, viewerPlayerId, canShare } =
-    await api.stats.leaderboard({ groupId });
+  const board = await api.stats.leaderboard({ groupId });
 
   return (
-    <PageColumn>
-      <h1 className="text-2xl font-semibold md:sr-only">Leaderboard</h1>
-      <Leaderboard
-        groupId={groupId}
-        groupName={groupName}
-        entries={entries}
-        viewerPlayerId={viewerPlayerId}
-        canShare={canShare}
-      />
+    <PageColumn title="Leaderboard">
+      <Leaderboard groupId={groupId} board={board} />
     </PageColumn>
   );
 }
