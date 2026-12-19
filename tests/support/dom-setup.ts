@@ -17,6 +17,10 @@ vi.mock("@clerk/nextjs", () => ({
   useClerk: () => fakeClerk.useClerk(),
 }));
 
+vi.mock("embla-carousel-react", () => ({
+  default: () => [() => undefined, undefined],
+}));
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
