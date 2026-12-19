@@ -31,6 +31,7 @@ export function DeleteGame({
         toast.success("Game deleted");
         setConfirming(false);
         router.push(afterDeleteHref);
+        router.refresh();
       },
       onError: () => {
         toast.error("Couldn't delete the Game. Try again.");

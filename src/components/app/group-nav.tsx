@@ -14,7 +14,7 @@ import {
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
-function useLitTab(noTabLit: boolean) {
+export function useLitTab(noTabLit: boolean) {
   const lit = litTab(useSelectedLayoutSegments(), useSearchParams());
   return noTabLit ? undefined : lit;
 }
@@ -86,42 +86,5 @@ export function BottomNav({
         {tabLinks.slice(2)}
       </div>
     </nav>
-  );
-}
-
-export function TopNav({
-  groupId,
-  noTabLit = false,
-}: {
-  groupId: string;
-  noTabLit?: boolean;
-}) {
-  const segment = useLitTab(noTabLit);
-
-  return (
-    <nav aria-label="Group" className="hidden items-center gap-1 md:flex">
-      {GROUP_TABS.map((tab) => (
-        <TabLink
-          key={tab.segment}
-          groupId={groupId}
-          tab={tab}
-          active={segment === tab.segment}
-          className="h-9 px-3"
-        />
-      ))}
-    </nav>
-  );
-}
-
-export function RecordGameButton({ groupId }: { groupId: string }) {
-  return (
-    <Button
-      nativeButton={false}
-      className="hidden h-9 px-3 md:inline-flex"
-      render={<Link href={groupPath(groupId, RECORD_GAME_SEGMENT)} />}
-    >
-      <PlusIcon />
-      Record Game
-    </Button>
   );
 }

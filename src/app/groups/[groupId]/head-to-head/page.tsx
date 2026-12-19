@@ -1,4 +1,5 @@
 import { HeadToHead } from "~/components/app/head-to-head";
+import { PageColumn } from "~/components/app/page-column";
 import { type HeadToHeadSearch, pickedPair } from "~/lib/head-to-head";
 import { api } from "~/trpc/server";
 
@@ -26,8 +27,8 @@ export default async function HeadToHeadPage({
       : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Head-to-Head</h1>
+    <PageColumn wide>
+      <h1 className="text-2xl font-semibold md:sr-only">Head-to-Head</h1>
       <HeadToHead
         groupId={groupId}
         players={players}
@@ -35,6 +36,6 @@ export default async function HeadToHeadPage({
         second={second}
         record={record}
       />
-    </div>
+    </PageColumn>
   );
 }

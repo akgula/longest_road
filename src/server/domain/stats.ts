@@ -4,8 +4,10 @@ import { type Database } from "~/server/db/database";
 import { gamePlayers, games } from "~/server/db/schema";
 import {
   listGamesOf,
+  listStoriedGamesOf,
   type RecordedGame,
   sharedGameIds,
+  type StoriedGame,
 } from "~/server/domain/game";
 import { type Group } from "~/server/domain/group";
 import { type PlayerPair } from "~/lib/head-to-head";
@@ -40,7 +42,7 @@ export interface HeadToHeadRecord {
   wins: number;
   losses: number;
   draws: number;
-  sharedGames: RecordedGame[];
+  sharedGames: StoriedGame[];
 }
 
 async function countGamesAndWins(
@@ -200,6 +202,8 @@ export async function headToHeadOf(
     wins: counts?.wins ?? 0,
     losses: counts?.losses ?? 0,
     draws: counts?.draws ?? 0,
-    sharedGames: await listGamesOf(db, profiles, group, { sharedBy: pair }),
+    sharedGames: await listStoriedGamesOf(db, profiles, group, {
+      sharedBy: pair,
+    }),
   };
 }

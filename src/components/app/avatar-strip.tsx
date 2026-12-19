@@ -26,10 +26,13 @@ export function AvatarStrip({
 
   return (
     <div className="flex flex-col gap-2">
-      <span id={labelId} className="text-sm text-muted-foreground">
+      <span
+        id={labelId}
+        className="text-sm text-muted-foreground md:text-center"
+      >
         {label}
       </span>
-      <SideStrip role="radiogroup" aria-labelledby={labelId}>
+      <SideStrip role="radiogroup" aria-labelledby={labelId} centredOnDesktop>
         {players.map((player) => {
           const isPicked = player.id === picked;
           const isUnavailable = player.id === unavailable;

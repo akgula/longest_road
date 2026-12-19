@@ -30,6 +30,7 @@ export function EditGameForm({
       onSuccess: () => {
         toast.success("Game updated");
         router.push(gameHref);
+        router.refresh();
       },
       onError: () => {
         toast.error("Couldn't save the Game. Try again.");

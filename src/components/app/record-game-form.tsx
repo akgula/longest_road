@@ -26,6 +26,7 @@ export function RecordGameForm({
       onSuccess: () => {
         toast.success("Game recorded");
         router.push(groupPath(groupId, "games"));
+        router.refresh();
       },
       onError: () => {
         toast.error("Couldn't save the Game. Try again.");

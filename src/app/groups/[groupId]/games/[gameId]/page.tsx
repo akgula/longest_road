@@ -1,4 +1,5 @@
 import { GamePage } from "~/components/app/game-page";
+import { PageColumn } from "~/components/app/page-column";
 
 import {
   type GameRouteProps,
@@ -9,11 +10,13 @@ export default async function GameRoute(props: GameRouteProps) {
   const { ref, game, canCorrect, origin } = await loadGameRoute(props);
 
   return (
-    <GamePage
-      groupId={ref.groupId}
-      game={game}
-      origin={origin}
-      canCorrect={canCorrect}
-    />
+    <PageColumn>
+      <GamePage
+        groupId={ref.groupId}
+        game={game}
+        origin={origin}
+        canCorrect={canCorrect}
+      />
+    </PageColumn>
   );
 }

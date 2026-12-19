@@ -3,8 +3,10 @@ import Link from "next/link";
 
 import { EmptyState } from "~/components/app/empty-state";
 import { GameCard } from "~/components/app/game-card";
+import { GameGrid } from "~/components/app/game-grid";
 import { gamePath, GAMES_ORIGIN } from "~/components/app/game-page-origin";
 import { groupPath, RECORD_GAME_SEGMENT } from "~/components/app/group-tabs";
+import { PageColumn } from "~/components/app/page-column";
 import { Button } from "~/components/ui/button";
 import { api } from "~/trpc/server";
 
@@ -17,8 +19,8 @@ export default async function GamesPage({
   const games = await api.game.list({ groupId });
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Games</h1>
+    <PageColumn wide>
+      <h1 className="text-2xl font-semibold md:sr-only">Games</h1>
       {games.length === 0 ? (
         <EmptyState
           icon={DicesIcon}
@@ -38,7 +40,7 @@ export default async function GamesPage({
           it.
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <GameGrid>
           {games.map((game) => (
             <li key={game.id}>
               <GameCard
@@ -47,8 +49,8 @@ export default async function GamesPage({
               />
             </li>
           ))}
-        </ul>
+        </GameGrid>
       )}
-    </div>
+    </PageColumn>
   );
 }

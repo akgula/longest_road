@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { EditGameForm } from "~/components/app/edit-game-form";
+import { PageColumn } from "~/components/app/page-column";
 import { gamePath } from "~/components/app/game-page-origin";
 import { api } from "~/trpc/server";
 
@@ -17,12 +18,14 @@ export default async function EditGameRoute(props: GameRouteProps) {
   });
 
   return (
-    <EditGameForm
-      groupId={ref.groupId}
-      game={game}
-      players={players}
-      canAddGuests={canAddGuests}
-      gameHref={gamePath(ref, origin)}
-    />
+    <PageColumn>
+      <EditGameForm
+        groupId={ref.groupId}
+        game={game}
+        players={players}
+        canAddGuests={canAddGuests}
+        gameHref={gamePath(ref, origin)}
+      />
+    </PageColumn>
   );
 }

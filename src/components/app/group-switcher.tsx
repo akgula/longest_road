@@ -21,15 +21,18 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "~/components/ui/drawer";
+import { SidebarMenuButton } from "~/components/ui/sidebar";
 import { cn } from "~/lib/utils";
 import { type RouterOutputs } from "~/trpc/react";
 
 export function GroupSwitcher({
   current,
   groups,
+  inSidebar = false,
 }: {
   current: SwitcherGroup;
   groups: RouterOutputs["group"]["listMine"];
+  inSidebar?: boolean;
 }) {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [form, setForm] = useState<GroupNameAction>("new");
@@ -43,14 +46,34 @@ export function GroupSwitcher({
 
   return (
     <>
-      <Button
-        variant="ghost"
-        onClick={() => setSwitcherOpen(true)}
-        className="h-11 max-w-[70vw] min-w-0 justify-start gap-2 px-2 text-lg font-semibold md:max-w-xs"
-      >
-        <span className="truncate">{current.name}</span>
-        <ChevronsUpDownIcon className="text-muted-foreground" />
-      </Button>
+      {inSidebar ? (
+        <SidebarMenuButton
+          size="lg"
+          tooltip={current.name}
+          onClick={() => setSwitcherOpen(true)}
+          className="text-lg font-semibold"
+        >
+          <span
+            aria-hidden
+            className="hidden aspect-square size-8 items-center justify-center rounded-lg bg-primary text-sm text-primary-foreground group-data-[collapsible=icon]:flex"
+          >
+            {current.name.charAt(0).toUpperCase()}
+          </span>
+          <span className="truncate group-data-[collapsible=icon]:sr-only">
+            {current.name}
+          </span>
+          <ChevronsUpDownIcon className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
+        </SidebarMenuButton>
+      ) : (
+        <Button
+          variant="ghost"
+          onClick={() => setSwitcherOpen(true)}
+          className="h-11 max-w-[70vw] min-w-0 justify-start gap-2 px-2 text-lg font-semibold md:max-w-xs"
+        >
+          <span className="truncate">{current.name}</span>
+          <ChevronsUpDownIcon className="text-muted-foreground" />
+        </Button>
+      )}
 
       <Drawer open={switcherOpen} onOpenChange={setSwitcherOpen}>
         <DrawerContent>

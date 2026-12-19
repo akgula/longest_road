@@ -2,15 +2,22 @@
 
 import { ArrowLeftRightIcon, SwordsIcon, UsersIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
 import { AvatarStrip } from "~/components/app/avatar-strip";
 import { EmptyState } from "~/components/app/empty-state";
 import { FormStrip } from "~/components/app/form-strip";
+import { HeadToHeadGameCard } from "~/components/app/game-card";
+import { GameGrid } from "~/components/app/game-grid";
 import { gamePath } from "~/components/app/game-page-origin";
 import { headToHeadPath } from "~/components/app/group-tabs";
 import { HeadToHeadScoreboard } from "~/components/app/head-to-head-scoreboard";
-import { SpotlightGameCard } from "~/components/app/spotlight-game-card";
 import { Button } from "~/components/ui/button";
 import {
   type HeadToHeadPicks,
@@ -37,7 +44,15 @@ function RecentForm({
 }) {
   const oldestFirst = [...record.sharedGames].reverse();
   const [selected, setSelected] = useState(oldestFirst.at(-1)?.id ?? null);
-  const selectedGame = oldestFirst.find((game) => game.id === selected);
+  const [picked, setPicked] = useState(false);
+  const cardsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!picked || !selected) return;
+    cardsRef.current
+      ?.querySelector(`[data-game-id="${selected}"]`)
+      ?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  }, [picked, selected]);
 
   return (
     <section className="flex flex-col gap-3">
@@ -59,19 +74,36 @@ function RecentForm({
           };
         })}
         selected={selected}
-        onSelect={setSelected}
+        onSelect={(id) => {
+          setSelected(id);
+          setPicked(true);
+        }}
       />
-      {selectedGame && (
-        <SpotlightGameCard
-          game={selectedGame}
-          pair={pair}
-          shortNameOf={shortNameOf}
-          href={gamePath(
-            { groupId, gameId: selectedGame.id },
-            { from: "head-to-head", pair: picksOf(pair) },
-          )}
-        />
-      )}
+      <div ref={cardsRef}>
+        <GameGrid label="Shared Games">
+          {record.sharedGames.map((game) => (
+            <li
+              key={game.id}
+              data-game-id={game.id}
+              className={cn(
+                "scroll-m-4",
+                game.id !== selected && "max-md:hidden",
+              )}
+            >
+              <HeadToHeadGameCard
+                game={game}
+                pair={pair}
+                shortNameOf={shortNameOf}
+                selected={game.id === selected}
+                href={gamePath(
+                  { groupId, gameId: game.id },
+                  { from: "head-to-head", pair: picksOf(pair) },
+                )}
+              />
+            </li>
+          ))}
+        </GameGrid>
+      </div>
     </section>
   );
 }
